@@ -235,7 +235,8 @@ export function createAccount({ pinyinApi, backend, fetchImpl = (...a) => fetch(
     if (typeof path !== 'string' || !/^\/admin\/[a-z0-9/?&=_%+@.,:-]+$/i.test(path === '/me' ? '/admin/whoami' : path) || path.includes('..') || /%2f|%5c|%2e/i.test(path))
       throw new AccountError('Unknown admin request.', 'bad_admin_path')
     const inboxEditorRequest = (method === 'POST' && path === '/admin/inbox') ||
-      (method === 'PUT' && /^\/admin\/inbox\/[a-f0-9-]+\/draft$/i.test(path))
+      (method === 'PUT' && /^\/admin\/inbox\/[a-f0-9-]+\/draft$/i.test(path)) ||
+      (['POST','PUT'].includes(method) && /^\/admin\/outreach\/messages(?:\/[a-f0-9-]+\/draft)?$/i.test(path))
     const bodyLimit = inboxEditorRequest ? 8 * 1024 * 1024 : 1_000_000
     if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method) || (body !== undefined && (typeof body !== 'string' || body.length > bodyLimit)))
       throw new AccountError('Invalid admin request.', 'bad_admin_request')
@@ -251,7 +252,7 @@ export function createAccount({ pinyinApi, backend, fetchImpl = (...a) => fetch(
     } catch { throw new AccountError('Could not reach Super Admin. Check your connection and try again.', 'network') }
     let result = {}
     try { result = await response.json() } catch { /* non-JSON errors remain errors */ }
-    if (path === '/me') result = { ...result, isAdmin: response.ok && result.superAdmin === true }
+    if (path === '/me') result = { ...result, isAdmin: response.ok && (result.superAdmin === true || result.permissions?.includes('campaign.view')) }
     return { status: response.status, body: result }
   }
 
@@ -259,7 +260,7 @@ export function createAccount({ pinyinApi, backend, fetchImpl = (...a) => fetch(
     const result = await adminRequest('/admin/whoami')
     if ([401, 403, 404].includes(result.status)) return null
     if (result.status !== 200) throw new AccountError('Could not check Super Admin access. Try again.', 'admin_unavailable')
-    return result.body.superAdmin === true ? result.body : null
+    return result.body.superAdmin === true || result.body.permissions?.includes('campaign.view') ? result.body : null
   }
 
   // Couple and Family plans (One LiANN account C3). A 404 means AlongSide has households switched off.

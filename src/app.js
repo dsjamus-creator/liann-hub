@@ -6,7 +6,7 @@ import { createClassroomController } from './classroom.js'
 import { initInstall, currentMode, onInstallChange, promptInstall } from './pwa.js'
 import { config, NAV, CODE_LENGTH, TYPO } from './config.js'
 import { createAccount } from './account.js'
-import { adminSection, bindAdminBridge } from './admin.js'
+import { adminSection, bindAdminBridge, canUseAdmin, allowedAdminSection } from './admin.js'
 import { selectedCampaign } from './campaigns.js'
 import { loadDownloads } from './downloads.js'
 import { createBook, webglOK } from './book3d.js'
@@ -77,7 +77,7 @@ function render() {
   const formFocus=activeForm&&document.activeElement.name?{form:activeForm.id,name:document.activeElement.name,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd}:null
   const adminFrame = $('#admin-frame')
   let parking
-  if (adminFrame && S.view === 'hub' && S.page === 'admin' && S.admin?.superAdmin && !S.learner && document.body.moveBefore) {
+  if (adminFrame && S.view === 'hub' && S.page === 'admin' && canUseAdmin(S.admin) && !S.learner && document.body.moveBefore) {
     parking = document.createElement('div'); parking.hidden = true; document.body.append(parking); parking.moveBefore(adminFrame, null)
   }
   // The tutor calendar frame signs in with a one-time pass in its address. Rebuilding it from innerHTML reloads that
@@ -138,12 +138,12 @@ async function enterHub(user, access, workspaceAccess) {
   }
   if (parts[0] === 'my-calendar') {
     S.page = 'my-calendar'
-  } else if (S.admin?.superAdmin) {
+  } else if (canUseAdmin(S.admin)) {
     if (parts[0] === 'workspace' && roles.includes(parts[1]) && !S.learner) {
       S.page = 'workspace'; S.workspaceRole = parts[1]; S.workspaceSection = workspaceSection(parts[1], parts[2]);
       history.replaceState(null, '', '#workspace/' + S.workspaceRole + '/' + S.workspaceSection)
     } else {
-      S.page = 'admin'; S.adminSection = adminSection(parts[1]); history.replaceState(null, '', '#admin/' + S.adminSection + (/^[a-f0-9-]{36}$/i.test(parts[2] || '') ? '/' + parts[2] : ''))
+      S.page = 'admin'; S.adminSection = allowedAdminSection(parts[1], S.admin); history.replaceState(null, '', '#admin/' + S.adminSection + (/^[a-f0-9-]{36}$/i.test(parts[2] || '') ? '/' + parts[2] : ''))
     }
   } else if(parts[0]==='hskcontent'&&!S.learner){
     S.page='hskcontent'
@@ -184,7 +184,7 @@ function navigateWorkspace(section, role = S.workspaceRole) {
 function switchRole(role) {
   if (S.learner || S.institutional) return
   if (role === 'super_admin') {
-    if (!S.admin?.superAdmin) return
+    if (!canUseAdmin(S.admin)) return
     classroom.close(); hsk.reset(); ++workspaceRequest; S.workspaceLoading = false; S.workspaceData = null; S.page = 'admin'; S.adminSection = adminSection(S.adminSection)
     S.more = false; S.notif = false; S.appear = false
     history.replaceState(null, '', '#admin/' + S.adminSection); render(); return
@@ -640,7 +640,7 @@ function bind() {
         const user = await account.verifyCode(S.email, code())
         if (!user) throw new Error('Sign-in did not complete. Try again.')
         const access = await account.adminAccess().catch(error => { S.adminError = error.message; return null })
-        if (access?.superAdmin) await enterHub(user, access)
+        if (canUseAdmin(access)) await enterHub(user, access)
         else { const workspace = await account.workspaceAccess().catch(() => null); if (workspace?.roles?.length) await enterHub(user, access, workspace); else go('who', { user }) }
       }
       catch (error) { S.busy = false; S.error = error.message; render() }
@@ -704,8 +704,8 @@ function bind() {
   const workspaceRefresh = $('#refresh-workspace'); if (workspaceRefresh) workspaceRefresh.onclick = () => { loadWorkspace(); loadLearningProgress() }
   document.querySelectorAll('[data-workspace-open]').forEach(b => { b.onclick = () => openWorkspaceAction(b.dataset.workspaceOpen) })
   document.querySelectorAll('[data-admin]').forEach(b => { b.onclick = () => {
-    if (!S.admin?.superAdmin || S.learner) return
-    S.page = 'admin'; S.adminSection = adminSection(b.dataset.admin); S.more = false; S.appear = false; S.notif = false
+    if (!canUseAdmin(S.admin) || S.learner) return
+    S.page = 'admin'; S.adminSection = allowedAdminSection(b.dataset.admin, S.admin); S.more = false; S.appear = false; S.notif = false
     history.replaceState(null, '', '#admin/' + S.adminSection); render()
   } })
   const retryAdmin = $('#retry-admin'); if (retryAdmin) retryAdmin.onclick = () => { $('#admin-frame')?.remove(); enterHub(S.user) }
@@ -773,7 +773,7 @@ function showTour() {
   $('#tskip').onclick = () => { store.set('liann-hub-tour-done', true); showTour() }
 }
 
-window.addEventListener('hashchange', () => { if (S.view === 'hub') { S.page = pageFromHash(); if (S.page === 'workspace') { const parts = location.hash.slice(1).split('/'); navigateWorkspace(parts[2], parts[1]); } S.adminSection = adminSection(hashParts()[1]); S.openList = null; render(); openFromHash() } })
+window.addEventListener('hashchange', () => { if (S.view === 'hub') { S.page = pageFromHash(); if (S.page === 'workspace') { const parts = location.hash.slice(1).split('/'); navigateWorkspace(parts[2], parts[1]); } S.adminSection = allowedAdminSection(hashParts()[1], S.admin); S.openList = null; render(); openFromHash() } })
 
 async function start() {
   // Returning from the sign-in link in the email: take the session out of the address before the hub reads it as a page.

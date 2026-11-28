@@ -8,6 +8,8 @@ export const ADMIN_SECTIONS = [
   ['compliance', 'Safeguarding', 'shield'], ['finance', 'Finance', 'plan'], ['comms', 'Communications', 'bell'],
   ['waitlist', 'Waitlist', 'library'], ['reports', 'Reports', 'downloads'], ['staff', 'Staff', 'settings'],
 ]
+export const canUseAdmin = a => a?.superAdmin === true || a?.permissions?.includes('campaign.view') === true
+export const allowedAdminSection = (value, access) => access?.superAdmin || ['inbox','campaign','campaign-work','calendar'].includes(value) ? adminSection(value) : 'campaign'
 const campaignViews = new Set(['campaign-work', 'tutor-outreach'])
 export const adminSection = value => campaignViews.has(value) || ADMIN_SECTIONS.some(([id]) => id === value) ? value : 'overview'
 export const adminRailSection = value => campaignViews.has(value) ? 'campaign' : adminSection(value)
@@ -20,7 +22,7 @@ export function bindAdminBridge({ account, state, onDenied }) {
   let inboxState = { open: false, dirty: false, busy: false }
   const currentInboxFrame = () => {
     const s = state(), frame = document.querySelector('#admin-frame')
-    return s.page === 'admin' && s.adminSection === 'inbox' && s.admin?.superAdmin && !s.learner ? frame : null
+    return s.page === 'admin' && canUseAdmin(s.admin) && !s.learner ? frame : null
   }
   const warnBeforeLeaving = event => {
     if (currentInboxFrame()?.contentWindow !== inboxFrame || !inboxState.dirty) return
@@ -50,15 +52,15 @@ export function bindAdminBridge({ account, state, onDenied }) {
   }, true)
   const navigate = () => {
     const s = state(), frame = document.querySelector('#admin-frame')
-    if (!frame || !s.admin?.superAdmin || s.learner) return
-    const section = adminSection(s.adminSection)
-    const target = section === 'campaign-work' ? 'outreach' : section === 'tutor-outreach' ? 'campaign' : section
+    if (!frame || !canUseAdmin(s.admin) || s.learner) return
+    const section = allowedAdminSection(s.adminSection, s.admin)
+    const target = ['campaign-work','campaign'].includes(section) ? 'outreach' : section === 'tutor-outreach' ? 'campaign' : section
     const record = location.hash.split('/')[2]
     frame.contentWindow.postMessage({ type: 'liann-admin:navigate', section: target, theme: s.theme, record }, backendOrigin)
   }
   window.addEventListener('message', async event => {
     const frame = document.querySelector('#admin-frame'), s = state()
-    if (!frame || event.source !== frame.contentWindow || event.origin !== backendOrigin || !s.admin?.superAdmin || s.learner) return
+    if (!frame || event.source !== frame.contentWindow || event.origin !== backendOrigin || !canUseAdmin(s.admin) || s.learner) return
     const data = event.data
     if (data?.type === 'liann-admin:ready') {
       rememberInboxState(event.source, { open: false, dirty: false, busy: false })
@@ -71,7 +73,7 @@ export function bindAdminBridge({ account, state, onDenied }) {
       return
     }
     if (data?.type === 'liann-admin:open-record') {
-      if (typeof data.hash === 'string' && /^#admin\/(?:inbox|campaign-work|campaign|recruitment|finance|tutor-outreach)(?:\/[0-9a-f-]{36})?$/i.test(data.hash) && closeInboxForNavigation(currentInboxFrame())) {
+      if (typeof data.hash === 'string' && /^#admin\/(?:inbox|campaign-work|campaign|calendar|recruitment|finance|tutor-outreach)(?:\/[0-9a-f-]{36})?$/i.test(data.hash) && closeInboxForNavigation(currentInboxFrame())) {
         location.hash = data.hash
       }
       return
