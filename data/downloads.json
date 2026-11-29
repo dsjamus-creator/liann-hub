@@ -11,6 +11,7 @@
     "hubSlot": "dualsubs/extension",
     "sourceRepo": "dsjamus-creator/Dual-subs",
     "sourceCommit": "d3a4e104a32af6e2b23dd8451180bb0b255bbdff",
+    "sourceRef": "refs/heads/release/hub-0.16.120",
     "buildCommand": "scripts/build-release-candidate.ps1 -Candidate hub-public-20261021",
     "licenceNotes": "Hanken Grotesk and Spectral fonts: SIL OFL 1.1; CC-CEDICT adapted word data: CC BY-SA 4.0; notices included in ZIP.",
     "notes": "Public preview for developer installation. Unzip, open chrome://extensions, turn on Developer mode, and choose Load unpacked. Not yet distributed through the Chrome Web Store or Edge Add-ons.",
@@ -28,6 +29,7 @@
     "hubSlot": "lyricsync/extension",
     "sourceRepo": "dsjamus-creator/lyricsync",
     "sourceCommit": "3a3e6f2a293b41ab0770153f3ba4d1d423649f58",
+    "sourceRef": "refs/heads/release/hub-0.9.31",
     "buildCommand": "node scripts/package-extension.mjs dist/LyricSync-v0.9.31-hub-public-20261021; Compress-Archive folder contents to LyricSync-v0.9.31-hub-public-20261021.zip",
     "licenceNotes": "PaddleOCR models, ONNX Runtime and CC-CEDICT-derived dictionary data are bundled with attribution notices. Unreviewed song text was removed from this preview package.",
     "notes": "Preview build for testers. Unzip, open chrome://extensions, turn on Developer mode, choose Load unpacked. The public release will come from the Chrome Web Store and Edge Add-ons.",
@@ -510,3 +512,4 @@
     "producer": "codex"
   }
 ]
+
