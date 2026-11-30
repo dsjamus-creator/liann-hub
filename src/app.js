@@ -1,4 +1,5 @@
 import { mountPersonalCalendar } from './personal-calendar.js'
+import { startHubUpdates, mountAppsUpdates } from './updates.js'
 import { createHskContentController } from './hsk-content.js'
 import { workspaceSection } from './workspace.js'
 import { createHskController } from './hsk.js'
@@ -71,6 +72,7 @@ async function householdDo(method, path, body, done) {
 }
 
 function render() {
+  S.appsTab = ['updates','school','releases'].includes(hashParts()[1]) ? hashParts()[1] : 'all'
   const view = { loading: vLoading, email: vEmail, code: vCode, who: vWho, hub: vHub }[S.view]
   const focused = document.activeElement?.id
   const activeForm=document.activeElement?.closest('#followup-form,#followup-review')
@@ -100,6 +102,10 @@ function render() {
   const liveCalendar = $('#tutor-calendar-frame')
   if (liveCalendar && !liveCalendar.dataset.watched) { liveCalendar.dataset.watched = '1'; liveCalendar.addEventListener('load', () => { liveCalendar.dataset.loaded = '1' }) }
   bind()
+  if (S.view === 'hub') {
+    startHubUpdates(account, () => S)
+    if (S.page === 'apps' && S.appsTab !== 'all') void mountAppsUpdates($('#apps-updates'), {account, tab:S.appsTab, superAdmin:canUseAdmin(S.admin)})
+  }
   syncAdmin()
   const tracker = $('#campaign-tracker')
   if (tracker) selectedCampaign(S.campaignId).loadTracker(tracker, account.adminRequest)
@@ -715,6 +721,7 @@ function bind() {
   } })
   document.querySelectorAll('[data-install]').forEach(b => { b.onclick = () => { promptInstall() } })
   document.querySelectorAll('[data-appf]').forEach(b => { b.onclick = () => { S.appf = b.dataset.appf; render() } })
+  document.querySelectorAll('[data-apps-tab]').forEach(b => { b.onclick = () => { location.hash = 'apps/' + b.dataset.appsTab } })
   document.querySelectorAll('[data-open]').forEach(a => { a.onclick = () => {
     S.recent = [a.dataset.open, ...S.recent.filter(x => x !== a.dataset.open)].slice(0, 3)
     const recentKey = accountKey('liann-hub-recent', S.user)
@@ -804,3 +811,4 @@ async function start() {
   catch (error) { gate({ error: error.message }) }
 }
 start()
+
