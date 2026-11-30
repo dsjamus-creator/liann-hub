@@ -1,5 +1,23 @@
 [
   {
+    "file": "https://downloads.lwliann.com/phrasepath/android/0.1.0-test.2/308cc77ffb95a6df5cc39a34b6297fd9000ac49b/PhrasePath-0.1.0-test.2.apk",
+    "bytes": 3137955,
+    "sha256": "ae3349c2e1170306fdc587ce4fd49751d56864dcf5ad033b73debbc86444c221",
+    "builtAt": null,
+    "product": "phrasepath",
+    "name": "PhrasePath for Android — test build",
+    "version": "0.1.0-test.2",
+    "platform": "Android 8.0 or newer · test APK",
+    "hubSlot": "phrasepath/android-test",
+    "sourceRepo": "dsjamus-creator/lwl-backend",
+    "sourceCommit": "308cc77ffb95a6df5cc39a34b6297fd9000ac49b",
+    "buildCommand": "GitHub Actions PhrasePath Android run 46326186338: Gradle assembleDebug",
+    "licenceNotes": "Native Google Fused Location Provider app; Android debug test certificate. Not a Google Play release.",
+    "installNote": "Installs as PhrasePath Test. Live native recording and uploads await service activation. Samsung device testing is pending.",
+    "notes": "Version code 10002; application ID com.lwliann.phrasepath.qa. Public APK size and SHA-256 verified on 30 November 2026. Native endpoints are in backend PR #278, stacked on PR #275.",
+    "producer": "codex"
+  },
+  {
     "file": "https://downloads.lwliann.com/dual-subs/chrome-edge/0.16.120/dual-subs-v0.16.120-free-hub-public-20261021.zip?v=3dbaeb17ccb1",
     "bytes": 73784170,
     "sha256": "3dbaeb17ccb15098404eda376cbfa71190b62867a93e68125d569241ae995e09",
