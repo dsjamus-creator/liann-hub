@@ -289,8 +289,10 @@ test('workspace actions use a constrained one-time pass and reject outside desti
  const account=createAccount({pinyinApi:'https://api.example.test',backend:'https://backend.example.test',storage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},fetchImpl:async(url,options)=>{requests.push({url,options});return Response.json({url:'https://backend.example.test/auth/liann/continue#pass=one-time'})}})
  assert.equal(await account.workspaceLink('/authorboard/'),'https://backend.example.test/auth/liann/continue#pass=one-time')
  assert.equal(requests[0].options.headers.Authorization,'Bearer at');assert.equal(JSON.parse(requests[0].options.body).next,'/authorboard/')
- for(const path of ['https://evil.example','//evil.example','/admin','/authorboard/../admin','/classroom/?lesson=x&role=tutor']) await assert.rejects(()=>account.workspaceLink(path))
- assert.equal(requests.length,1)
+ assert.equal(await account.workspaceLink('/pinyin-challenge/'),'https://backend.example.test/auth/liann/continue#pass=one-time')
+ assert.equal(JSON.parse(requests[1].options.body).next,'/pinyin-challenge/')
+ for(const path of ['https://evil.example','//evil.example','/admin','/authorboard/../admin','/pinyin-challenge/../admin','/pinyin-challenge/?redirect=https://evil.example','/classroom/?lesson=x&role=tutor']) await assert.rejects(()=>account.workspaceLink(path))
+ assert.equal(requests.length,2)
  await assert.rejects(()=>account.workspaceData('admin'))
 })
 

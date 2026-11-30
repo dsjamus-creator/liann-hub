@@ -222,7 +222,7 @@ export function createAccount({ pinyinApi, backend, fetchImpl = (...a) => fetch(
     return json(`${backend}/learning/hsk${path}`,{method:'POST',mode:'cors',credentials:'omit',headers:{Authorization:`Bearer ${token}`,'Content-Type':mime,'X-HSK-Audio':encodeURIComponent(JSON.stringify(meta))},body:file})
   }
   async function workspaceLink(next) {
-    if (typeof next !== 'string' || !/^\/(?:tutor(?:#.*)?|student(?:#.*)?|calendar|authorboard\/|classroom\/\?lesson=[a-zA-Z0-9-]+(?:&hub=1&channel=[a-f0-9-]{36})?)$/.test(next))
+    if (typeof next !== 'string' || !/^\/(?:tutor(?:#.*)?|student(?:#.*)?|calendar|pinyin-challenge\/|authorboard\/|classroom\/\?lesson=[a-zA-Z0-9-]+(?:&hub=1&channel=[a-f0-9-]{36})?)$/.test(next))
       throw new AccountError('Unknown workspace action.', 'bad_workspace_path')
     const result = await backendCall('POST', '/learning/session-pass', { next })
     const url = new URL(result.url)
