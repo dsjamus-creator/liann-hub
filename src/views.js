@@ -617,6 +617,7 @@ function vInstitutionHub(s) {
       ${hasApps ? `<section class="sec"><div class="sechead"><h2>Learning apps</h2></div><p class="muted">These apps are assigned to your school by Learning with LiANN. Each app checks its own permissions when you open school materials or class data.</p><div class="grid">${membershipsWithApps.flatMap(m => m.availableApps).filter((a, i, all) => all.findIndex(x => x.id === a.id) === i).map(a => appCard(a, s)).join('')}</div></section>`
         : '<div class="c"><div class="t">No learning apps assigned yet</div><p class="muted">Your school sign-in is active, but an administrator has not assigned app access to your institution.</p></div>'}`
       : `<div class="c"><div class="t">No active school membership found</div><p class="muted">Your Microsoft sign-in succeeded, but it does not grant class access by itself. Ask your school or Learning with LiANN administrator to confirm your membership.</p></div>`}
+    <section class="sec"><h2>London Colleges Pinyin Challenge</h2><p>Register your college, join your approved class or review results using your LiANN school account. The portal checks your assigned permissions.</p><button class="btn" data-workspace-open="/pinyin-challenge/">Open challenge portal</button>${s.workspaceActionError ? `<p class="err" role="alert">${esc(s.workspaceActionError)}</p>` : ''}</section>
     <div style="margin-top:20px"><button class="btn ghost" id="signout">Sign out</button></div>
   </div></div>`
 }

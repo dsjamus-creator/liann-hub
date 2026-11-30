@@ -289,8 +289,10 @@ test('workspace actions use a constrained one-time pass and reject outside desti
  const account=createAccount({pinyinApi:'https://api.example.test',backend:'https://backend.example.test',storage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},fetchImpl:async(url,options)=>{requests.push({url,options});return Response.json({url:'https://backend.example.test/auth/liann/continue#pass=one-time'})}})
  assert.equal(await account.workspaceLink('/authorboard/'),'https://backend.example.test/auth/liann/continue#pass=one-time')
  assert.equal(requests[0].options.headers.Authorization,'Bearer at');assert.equal(JSON.parse(requests[0].options.body).next,'/authorboard/')
- for(const path of ['https://evil.example','//evil.example','/admin','/authorboard/../admin','/classroom/?lesson=x&role=tutor']) await assert.rejects(()=>account.workspaceLink(path))
- assert.equal(requests.length,1)
+ assert.equal(await account.workspaceLink('/pinyin-challenge/'),'https://backend.example.test/auth/liann/continue#pass=one-time')
+ assert.equal(JSON.parse(requests[1].options.body).next,'/pinyin-challenge/')
+ for(const path of ['https://evil.example','//evil.example','/admin','/authorboard/../admin','/pinyin-challenge/../admin','/pinyin-challenge/?redirect=https://evil.example','/classroom/?lesson=x&role=tutor']) await assert.rejects(()=>account.workspaceLink(path))
+ assert.equal(requests.length,2)
  await assert.rejects(()=>account.workspaceData('admin'))
 })
 
@@ -298,4 +300,21 @@ test('sign-in typo hint catches common email-domain misspellings and never rewri
   for (const [typo, fix] of [['gmial.com', 'gmail.com'], ['gamil.com', 'gmail.com'], ['gmil.com', 'gmail.com'], ['hotmial.com', 'hotmail.com'], ['outlok.com', 'outlook.com']]) assert.equal(TYPO[typo], fix)
   for (const real of ['gmail.com', 'googlemail.com', 'hotmail.com', 'hotmail.co.uk', 'outlook.com', 'yahoo.com', 'yahoo.co.uk', 'icloud.com', 'lwliann.com']) assert.equal(TYPO[real], undefined, `${real} is a real domain`)
   for (const fix of Object.values(TYPO)) assert.equal(TYPO[fix], undefined, `${fix} must not itself be treated as a typo`)
+})
+
+
+test('school challenge entry uses its verified school session without exposing the token in a URL', async t => {
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'sessionStorage')
+ t.after(()=>{if(previous)Object.defineProperty(globalThis,'sessionStorage',previous);else delete globalThis.sessionStorage})
+ const data=new Map([['liann-hub-school-session-v1',JSON.stringify({access_token:'school-token',expires_at:9999999999})]])
+ Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:{getItem:k=>data.get(k),removeItem:k=>data.delete(k)}})
+ const requests=[]
+ const account=createAccount({pinyinApi:'https://api.example.test',backend:'https://backend.example.test',storage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},fetchImpl:async(url,options)=>{requests.push({url,options});return Response.json({url:'https://backend.example.test/auth/liann/continue#pass=one-time'})}})
+ assert.equal(await account.workspaceLink('/pinyin-challenge/'),'https://backend.example.test/auth/liann/continue#pass=one-time')
+ assert.equal(requests[0].url,'https://backend.example.test/api/pinyin-challenge/session-pass')
+ assert.equal(requests[0].options.headers.Authorization,'Bearer school-token')
+ assert.equal(requests[0].options.credentials,'omit')
+ const html=vHub({institutional:true,user:{email:'test@example.invalid'},institutions:[]})
+ assert.match(html,/data-workspace-open="\/pinyin-challenge\/"/)
+ assert(!html.includes('school-token'))
 })
