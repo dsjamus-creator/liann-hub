@@ -190,9 +190,13 @@ function pHome(s) {
 }
 
 function pApps(s) {
+  const tab=s.appsTab || 'all'
+  const tabs=[['all','All apps'],['updates','Updates'],['school','School management'],...(canUseAdmin(s.admin)?[['releases','Release management']]:[])]
+  const navigation='<nav class="chips" aria-label="Apps & Updates">'+tabs.map(([id,label])=>`<button class="chip" data-apps-tab="${id}" aria-pressed="${tab===id}">${label}</button>`).join('')+'</nav>'
+  if(tab!=='all')return navigation+'<section class="sec" id="apps-updates" aria-live="polite"></section>'
   const f = s.appf || 'All'
   const sec = (t, list) => list.length ? `<section class="sec"><div class="sechead"><h2>${t}</h2></div><div class="grid apps-grid">${list.map(a => appCard(a, s)).join('')}</div></section>` : ''
-  return `<section class="sec"><div class="sechead"><h2>Games &amp; apps</h2></div>
+  return `${navigation}<section class="sec"><div class="sechead"><h2>Games &amp; apps</h2></div>
   <div class="chips" style="justify-content:flex-start">${['All', 'Games', 'Apps'].map(c => `<button class="chip" data-appf="${c}" aria-pressed="${c === f}">${c}</button>`).join('')}</div></section>
   ${f !== 'Apps' ? sec('Games', GAMES()) : ''}${f !== 'Games' ? sec('Apps', TOOLS()) : ''}`
 }
@@ -617,3 +621,4 @@ function vInstitutionHub(s) {
     <div style="margin-top:20px"><button class="btn ghost" id="signout">Sign out</button></div>
   </div></div>`
 }
+

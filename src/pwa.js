@@ -1,6 +1,6 @@
 // Installing the hub. It is a website, so "installing" means asking the browser to add it to the device: Chrome and
 // Edge show an Install button, Android adds it to the home screen, and iPhone and iPad use Share, Add to Home Screen.
-// The installed app is the live site in its own window, so a deploy reaches everyone at once; nothing is copied.
+// The installed app loads the hosted site. Open sessions keep their running code until a safe navigation/reload.
 
 // What the Downloads page should offer on this device. 'installed' means the hub is already running as an app (the
 // browser's installed window, or the Windows and Mac app), so nothing is shown.
@@ -44,3 +44,4 @@ export function initInstall(win = globalThis) {
   win.addEventListener?.('appinstalled', () => { deferred = null; notify() })
   registerServiceWorker(win.navigator)
 }
+
