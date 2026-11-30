@@ -49,12 +49,21 @@ export async function mountAppsUpdates(root,{account,tab='updates',superAdmin=fa
   if(tab==='releases'){
    if(!superAdmin){root.innerHTML='<p>Release management requires Super Admin access.</p>';return}
    const data=await request('/admin/app-updates')
-   root.innerHTML='<h2>Release management</h2><p>Register candidates with source and artifact evidence. Publication records a release; deployment uses its verified delivery channel.</p><form id="release-candidate"><label>Candidate JSON<textarea name="candidate" rows="5" style="width:100%" required placeholder="Release ID, product, version, sourceCommit, format, artifactUrl, sha256"></textarea></label><button class="btn">Register candidate</button><p role="status"></p></form>'+
+   const field=(label,name,attrs='')=>'<p><label>'+label+'<input name="'+name+'" '+attrs+' required style="display:block;width:100%;min-height:44px"></label></p>'
+   root.innerHTML='<h2>Release management</h2><p>Register candidates with source and artifact evidence. Publication records a release; deployment uses its verified delivery channel.</p><form id="release-candidate">'+
+    field('Release ID','id','maxlength="120" placeholder="phrasepath-web-20261130"')+
+    '<p><label>App<select name="product" style="display:block;min-height:44px">'+catalog.products.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select></label></p>'+
+    field('Version label','version','maxlength="80"')+
+    '<p><label>Format<select name="format" style="display:block;min-height:44px">'+['web','android','desktop','extension','ios','content'].map(f=>'<option>'+f+'</option>').join('')+'</select></label></p>'+
+    field('Source commit','sourceCommit','pattern="[a-f0-9]{40}" maxlength="40"')+
+    field('Artifact URL','artifactUrl','type="url"')+
+    field('Artifact SHA-256','sha256','pattern="[a-f0-9]{64}" maxlength="64"')+
+    '<p><label><input name="signingVerified" type="checkbox"> Package signature independently verified</label></p><p>Keep unchecked for unsigned previews. Package publication requires verified signing.</p><button class="btn">Register candidate</button><p role="status"></p></form>'+
     data.releases.map(row=>{const r=row.record,next={candidate:'validated',validated:'approved',approved:'published',published:'withdrawn'}[r.state];return '<article class="c"><h3>'+esc(r.product)+' · '+esc(r.version)+'</h3><p>'+esc(r.state)+' · source '+esc(r.sourceCommit.slice(0,12))+'</p>'+(next?'<button class="btn ghost" data-release="'+esc(r.id)+'" data-next="'+next+'" data-revision="'+row.revision+'">'+esc(next)+'</button>':'')+'</article>'}).join('')+
     '<h3>Recent activity</h3>'+data.audit.map(a=>'<p>'+esc(a.action)+' · '+esc(a.entity)+' · '+esc(a.created_at)+'</p>').join('')
    root.querySelector('#release-candidate').onsubmit=async event=>{
     event.preventDefault();const form=event.currentTarget,message=form.querySelector('[role=status]')
-    try{await request('/admin/app-updates/releases','POST',JSON.parse(form.elements.candidate.value));await mountAppsUpdates(root,{account,tab,superAdmin})}catch(e){message.textContent=e.message}
+    try{const candidate=Object.fromEntries(new FormData(form));candidate.signingVerified=form.elements.signingVerified.checked;await request('/admin/app-updates/releases','POST',candidate);await mountAppsUpdates(root,{account,tab,superAdmin})}catch(e){message.textContent=e.message}
    }
    root.querySelectorAll('[data-release]').forEach(button=>button.onclick=async()=>{
     button.disabled=true
