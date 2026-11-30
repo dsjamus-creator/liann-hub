@@ -1,0 +1,36 @@
+{
+  "name": "phrasepath-desktop",
+  "private": true,
+  "version": "0.1.0-test.1",
+  "description": "PhrasePath for Windows — LWL trip planning and journey review",
+  "author": "YOLO TECH LTD",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "prepare:icon": "electron prepare-icon.cjs",
+    "dist:win": "npm run prepare:icon && electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^44.9.3",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "com.lwliann.phrasepath.desktop",
+    "productName": "PhrasePath",
+    "files": ["main.cjs", "policy.cjs", "offline.html", "package.json", "build/icon.png"],
+    "directories": { "output": "dist" },
+    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": false,
+      "artifactName": "PhrasePath-Setup-${version}.${ext}"
+    }
+  }
+}
