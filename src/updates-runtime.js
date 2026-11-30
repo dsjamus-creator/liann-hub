@@ -116,6 +116,7 @@
    another_tab_busy:'Finish saving in the other app tabs before updating.',
    save_failed:'Your work could not be saved. The update was deferred.',
    save_timeout:'Saving took too long. Your app has stayed open.',
+   worker_activation_timeout:'The update could not activate safely. Your app has stayed open.',
    rollout_paused:'Updates are paused by your institution.',
    release_changed_check_again:'The available release changed. Check again.',
    build_not_reported:'This build has not reported its version.',
@@ -153,8 +154,13 @@
    const registration=await root.navigator.serviceWorker?.getRegistration();
    if(!registration?.waiting)return;
    await new Promise((resolve,reject)=>{
-    const timer=root.setTimeout(()=>reject(Error('worker_activation_timeout')),10000);
-    root.navigator.serviceWorker.addEventListener('controllerchange',()=>{root.clearTimeout(timer);resolve();},{once:true});
+    const workers=root.navigator.serviceWorker;
+    const cleanup=()=>{root.clearTimeout(timer);workers.removeEventListener('controllerchange',changed);workers.removeEventListener('message',message);};
+    const changed=()=>{cleanup();resolve();};
+    const message=event=>{if(event.data?.type==='LIANN_UPDATE_DEFERRED'){cleanup();reject(Error('another_tab_busy'));}};
+    const timer=root.setTimeout(()=>{cleanup();reject(Error('worker_activation_timeout'));},10000);
+    workers.addEventListener('controllerchange',changed);
+    workers.addEventListener('message',message);
     registration.waiting.postMessage({type:'LIANN_ACTIVATE_SAVED_RELEASE'});
    });
   }});
