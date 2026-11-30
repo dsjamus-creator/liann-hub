@@ -332,9 +332,9 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
     assert.equal(await page.locator('[data-app="poly"] [data-page="polyflow"]').getAttribute('href'), '/polyflow')
   })
   await step(`${tag}: the menu matches the approved design and every page renders`, async () => {
-    if (tag === 'desktop') assert.deepEqual(await page.locator('nav.rail .lbl').allInnerTexts(), ['Home', 'Apps', 'Library', 'Read', 'Figures', 'DEMOSCENE', 'Kids', 'Shop', 'Downloads', 'Plan'])
+    if (tag === 'desktop') assert.deepEqual(await page.locator('nav.rail .lbl').allInnerTexts(), ['Home', 'Apps & Updates', 'Library', 'Read', 'Figures', 'DEMOSCENE', 'Kids', 'Shop', 'Downloads', 'Plan'])
     else {
-      assert.deepEqual(await page.locator('nav.tabs .lbl').allInnerTexts(), ['Home', 'Apps', 'Library', 'Downloads', 'More'])
+      assert.deepEqual(await page.locator('nav.tabs .lbl').allInnerTexts(), ['Home', 'Apps & Updates', 'Library', 'Downloads', 'More'])
       await page.click('#morebtn'); assert.deepEqual(await page.locator('nav.moresheet .lbl').allInnerTexts(), ['Read', 'Figures', 'DEMOSCENE', 'Kids', 'Shop', 'Plan'])
       await shot(page, 'phone-more')
       await page.click('nav.moresheet [data-nav="shop"]'); await page.locator('[data-shopf]').first().waitFor(); assert.equal(await page.locator('nav.moresheet').count(), 0)
@@ -619,3 +619,4 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
 await browser.close(); server.close(() => {})
 if (failures) { console.log(`${failures} smoke step(s) failed`); process.exit(1) }
 console.log('Smoke test passed')
+

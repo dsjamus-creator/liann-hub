@@ -47,4 +47,5 @@ export const TYPO = {
 export const appUrl = app => app.url || (app.path ? new URL(app.path, config.gamesOrigin).href : null)
 
 // The menu of the approved hub design (claude.ai/artifact/VtAytf4capbkRU6NDA35yh).
-export const NAV = [['home', 'Home'], ['apps', 'Apps'], ['library', 'Library'], ['read', 'Read'], ['figures', 'Figures'], ['discover', 'DEMOSCENE'], ['kids', 'Kids'], ['shop', 'Shop'], ['downloads', 'Downloads'], ['plan', 'Plan']]
+export const NAV = [['home', 'Home'], ['apps', 'Apps & Updates'], ['library', 'Library'], ['read', 'Read'], ['figures', 'Figures'], ['discover', 'DEMOSCENE'], ['kids', 'Kids'], ['shop', 'Shop'], ['downloads', 'Downloads'], ['plan', 'Plan']]
+
