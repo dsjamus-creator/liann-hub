@@ -8,7 +8,7 @@ export function startHubUpdates(account,getState) {
  client=window.LiannUpdates.create({product:'liann-hub',buildId:HUB_BUILD,apiBase:config.backend,manifestUrl:'/build-info.json',credentials:'omit',
   getHeaders:async()=>{const t=await account.accessToken();return t?{Authorization:'Bearer '+t}:{}},
   adapter:{
-   async getState(){const s=getState();const frame=document.querySelector('#admin-frame,#tutor-calendar-frame,#classroom-frame');return {safeToSwitch:!frame&&!s.followupDraft&&!s.followupReviewDraft&&!s.busy&&!s.followupBusy,reason:frame?'lesson':'unsaved_work'};},
+   async getState(){const s=getState();const frame=document.querySelector('iframe:not([data-update-ignore])');return {safeToSwitch:!frame&&!s.followupDraft&&!s.followupReviewDraft&&!s.busy&&!s.followupBusy,reason:frame?'app_busy':'unsaved_work'};},
    async checkpoint(){return {durable:true,targetCanReadPendingData:true}}
   }})
  window.LiannUpdates.current=client
@@ -25,6 +25,8 @@ export async function mountAppsUpdates(root,{account,tab='updates',superAdmin=fa
  }
  try{
   const catalog=await request('/api/app-updates/catalog')
+  const hub=catalog.products.find(p=>p.id==='liann-hub')
+  if(hub){try{const response=await fetch('/build-info.json',{cache:'no-store'});if(response.ok){const build=await response.json(),id=build.buildId||build.commit;if(/^[a-f0-9]{40}$/.test(id||''))hub.release={...hub.release,buildId:id}}}catch{}}
   let own=null,ownError=''
   try{own=await request('/api/app-updates/state')}catch(e){ownError=e.message}
   if(!root.isConnected)return

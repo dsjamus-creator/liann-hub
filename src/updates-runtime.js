@@ -148,7 +148,9 @@
  }
  const shared={version:VERSION,create};root.LiannUpdates=shared;
  const script=root.document?.currentScript;
- if(script?.dataset.product){
+ // The containing PolyFlow app owns checkpointing its editor/player frames.
+ // Nested clients must not independently request a worker activation or veto their parent.
+ if(script?.dataset.product&&!(script.dataset.product==='polyflow'&&root.self!==root.top)){
   const client=create({product:script.dataset.product,buildId:script.dataset.build,apiBase:script.dataset.api||'',readOnly:false,activate:async()=>{
    if(script.dataset.product!=='polyflow')return;
    const registration=await root.navigator.serviceWorker?.getRegistration();
