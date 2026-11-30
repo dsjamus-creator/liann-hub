@@ -27,6 +27,7 @@ export function normaliseEntry(raw, base) {
     sourceRepo: raw.sourceRepo ? String(raw.sourceRepo) : null,
     sourceCommit: raw.sourceCommit ? String(raw.sourceCommit) : null,
     licenceNotes: raw.licenceNotes ? String(raw.licenceNotes) : null,
+    installNote: raw.installNote ? String(raw.installNote) : null,
     href, bytes, sha256,
     available: Boolean(href && bytes && sha256),
   }

@@ -151,11 +151,12 @@ export function statusOf(app, downloads) {
 export function appCard(app, s) {
   const st = statusOf(app, s.downloads)
   const url = appUrl(app)
-  const act = app.st === 'ok' ? `${app.slot ? '<button class="btn ghost" data-nav="downloads">Install</button>' : ''}<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-open="${app.id}">Open</a>`
+  const download = Array.isArray(s.downloads) ? s.downloads.find(d => d.slot === app.slot) : null
+  const act = app.st === 'ok' ? `${app.slot ? `<button class="btn ghost" data-nav="downloads">${esc(app.installLabel || 'Install')}</button>` : ''}<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-open="${app.id}">Open</a>`
     : app.st === 'soon' ? '<button class="btn ghost" disabled>Coming soon</button>'
       : `<button class="btn ghost" data-nav="downloads">Get</button>`
   return `<div class="c app-card" data-app="${app.id}">${app.yt ? `<div class="app-preview" style="position:relative">${art(app.id)}<span class="ytb">▶ YouTube app</span></div>` : `<div class="app-preview">${art(app.id)}</div>`}<div class="h"><div class="tile">${app.icon ? `<img src="${esc(app.icon)}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit">` : app.g}</div><div><div class="t">${esc(app.name)}</div><div class="s">${esc(app.kind)}</div></div></div>
-  <div class="status ${st.cls}">${esc(st.text)}</div><div class="d">${esc(app.desc)}</div><div class="acts">${app.page ? `<a class="btn ghost" href="/${esc(app.page)}" data-page="${esc(app.page)}">Details</a>` : ''}${act}</div></div>`
+  <div class="status ${st.cls}">${esc(st.text)}</div><div class="d">${esc(app.desc)}</div>${download?.installNote ? `<p class="d">${esc(download.installNote)}</p>` : ''}<div class="acts">${app.page ? `<a class="btn ghost" href="/${esc(app.page)}" data-page="${esc(app.page)}">Details</a>` : ''}${act}</div></div>`
 }
 
 const GAMES = () => APPS.filter(a => a.kind.startsWith('Game'))
@@ -235,9 +236,9 @@ function pLibrary(s) {
   return `${learningProgressPanel(s)}<section class="sec"><div class="sechead"><h2>Library</h2><span class="muted">${whose}</span></div>${body}</section>`
 }
 
-const PRODUCT_GLYPH = { 'dual-subs': '字', lyricsync: '歌', polyflow: '琴', 'mahjong-tones': '声', 'alongside-mobile': '伴', 'alongside-dashboard': '伴', 'pinyin-tiles': '拼', 'pinyin-puzzle': '谜', 'bella-liann': '漫', kids: '小', figures: '偶' }
+const PRODUCT_GLYPH = { 'dual-subs': '字', lyricsync: '歌', polyflow: '琴', phrasepath: '旅', 'mahjong-tones': '声', 'alongside-mobile': '伴', 'alongside-dashboard': '伴', 'pinyin-tiles': '拼', 'pinyin-puzzle': '谜', 'bella-liann': '漫', kids: '小', figures: '偶' }
 
-const DOWNLOAD_ART = { 'dual-subs': 'dual', lyricsync: 'lyric', polyflow: 'poly', 'mahjong-tones': 'tones', 'alongside-mobile': 'dash', 'alongside-dashboard': 'dash', 'pinyin-tiles': 'tiles', 'pinyin-puzzle': 'puzzle', 'bella-liann': 'read', 'kids/colouring/flight': 'kid:cb1', kids: 'kid:sp1' }
+const DOWNLOAD_ART = { 'dual-subs': 'dual', lyricsync: 'lyric', polyflow: 'poly', phrasepath: 'phrasepath', 'mahjong-tones': 'tones', 'alongside-mobile': 'dash', 'alongside-dashboard': 'dash', 'pinyin-tiles': 'tiles', 'pinyin-puzzle': 'puzzle', 'bella-liann': 'read', 'kids/colouring/flight': 'kid:cb1', kids: 'kid:sp1' }
 
 // licenceNotes in the manifest are reviewer notes for whoever publishes the file; they are not shown to learners.
 function downloadCard(d) {
@@ -246,7 +247,7 @@ function downloadCard(d) {
     : '<div class="status" style="color:var(--muted)">Waiting for the latest file</div><div class="d" style="font-size:.78rem">Version, size and checksum appear here when the file arrives.</div>'
   const act = d.available ? `<a class="btn" href="${esc(d.href)}" download rel="noopener">Download</a>` : '<button class="btn ghost" disabled>Download</button>'
   const pic = art(DOWNLOAD_ART[d.slot] || DOWNLOAD_ART[d.product] || '')
-  return `<div class="c" data-slot="${esc(d.slot)}">${d.product === 'dual-subs' || d.product === 'lyricsync' ? `<div style="position:relative">${pic}<span class="ytb">▶ YouTube app</span></div>` : pic}<div class="h"><div class="tile">${esc(PRODUCT_GLYPH[d.product] || d.name.trim()[0])}</div><div><div class="t">${esc(d.name)}</div><div class="s">${esc(d.platform)}</div></div></div>${meta}<div class="acts">${act}</div></div>`
+  return `<div class="c" data-slot="${esc(d.slot)}">${d.product === 'dual-subs' || d.product === 'lyricsync' ? `<div style="position:relative">${pic}<span class="ytb">▶ YouTube app</span></div>` : pic}<div class="h"><div class="tile">${esc(PRODUCT_GLYPH[d.product] || d.name.trim()[0])}</div><div><div class="t">${esc(d.name)}</div><div class="s">${esc(d.platform)}</div></div></div>${meta}${d.installNote ? `<p class="d">${esc(d.installNote)}</p>` : ''}<div class="acts">${act}</div></div>`
 }
 
 function downloadsFor(s, filter) {
