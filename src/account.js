@@ -224,7 +224,11 @@ export function createAccount({ pinyinApi, backend, fetchImpl = (...a) => fetch(
   async function workspaceLink(next) {
     if (typeof next !== 'string' || !/^\/(?:tutor(?:#.*)?|student(?:#.*)?|calendar|pinyin-challenge\/|authorboard\/|classroom\/\?lesson=[a-zA-Z0-9-]+(?:&hub=1&channel=[a-f0-9-]{36})?)$/.test(next))
       throw new AccountError('Unknown workspace action.', 'bad_workspace_path')
-    const result = await backendCall('POST', '/learning/session-pass', { next })
+    const school = next === '/pinyin-challenge/' ? schoolSession() : null
+    const result = school
+      ? await json(`${backend}/api/pinyin-challenge/session-pass`, { method: 'POST', mode: 'cors', credentials: 'omit',
+        headers: { 'content-type': 'application/json', Authorization: `Bearer ${school.access_token}` }, body: '{}' })
+      : await backendCall('POST', '/learning/session-pass', { next })
     const url = new URL(result.url)
     if (url.origin !== new URL(backend).origin || url.pathname !== '/auth/liann/continue') throw new AccountError('Invalid sign-in link.', 'bad_pass')
     return url.href
