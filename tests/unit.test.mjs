@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { parseManifest, safeFileUrl, formatBytes } from '../src/downloads.js'
+import { parseManifest, safeFileUrl, formatBytes, downloadPlatform, downloadFunction } from '../src/downloads.js'
 import { parseComics, clampPage, spreadsOf, spreadIndexOf, firstPageOf, visiblePages, lensGeometry } from '../src/comics.js'
 import { createAccount } from '../src/account.js'
 import { APPS, appUrl, config, TYPO } from '../src/config.js'
@@ -9,6 +9,40 @@ import { esc, vHub, vWho, statusOf, profileOf, sourceName } from '../src/views.j
 
 const BASE = 'https://app.lwliann.com/data/downloads.json'
 const SHA = 'a'.repeat(64)
+
+test('downloads separate native operating systems, browser tools and resources', () => {
+  for (const [entry, expected] of [
+    [{slot:'app/android'}, 'android'], [{platform:'TestFlight'}, 'ios'],
+    [{slot:'hub/mac-arm64'}, 'mac'], [{href:'https://cdn.example/app.dmg?v=1'}, 'mac'],
+    [{slot:'app/windows'}, 'windows'], [{href:'https://cdn.example/app.exe'}, 'windows'],
+    [{platform:'Chrome/Edge (developer install)'}, 'desktop-tools'],
+    [{platform:'Offline web'}, 'desktop-tools'], [{platform:'A4 PDF'}, 'resources'],
+  ]) assert.equal(downloadPlatform(entry), expected)
+  for (const [product, expected] of Object.entries({
+    'pinyin-tiles':'word-games', 'pinyin-puzzle':'word-games', 'mahjong-tones':'word-games',
+    polyflow:'music', lyricsync:'music', 'dual-subs':'music', readreveal:'reading',
+    phrasepath:'travel', 'alongside-dashboard':'classroom', 'alongside-mobile':'classroom',
+    'liann-hub':'hub', unknown:'other',
+  })) assert.equal(downloadFunction({product}), expected)
+})
+
+test('downloads prioritise each visitor platform, including touch-enabled iPads', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  try {
+    for (const [userAgent, maxTouchPoints, expected] of [
+      ['Windows NT 10.0',0,'windows'], ['Android',5,'android'],
+      ['Macintosh',0,'mac'], ['iPhone',5,'ios'], ['Macintosh',5,'ios'],
+    ]) {
+      Object.defineProperty(globalThis, 'navigator', {configurable:true, value:{userAgent,maxTouchPoints}})
+      const html = vHub({page:'downloads',user:{email:'qa@example.invalid'},theme:{ds:'liann',t:'light'},downloads:[]})
+      assert.equal(html.match(/data-download-platform="([^"]+)"/)[1], expected)
+      assert.match(html, new RegExp(`data-download-jump="${expected}">[^<]*This device`))
+    }
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'navigator', original)
+    else delete globalThis.navigator
+  }
+})
 
 test('the shipped downloads manifest parses, and nothing without a checksum is offered', async () => {
   const raw = JSON.parse(await readFile(new URL('../data/downloads.json', import.meta.url), 'utf8'))
