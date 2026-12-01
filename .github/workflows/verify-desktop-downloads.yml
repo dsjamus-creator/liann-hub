@@ -1,0 +1,28 @@
+name: Verify public desktop installers
+on:
+  pull_request:
+    paths: ['data/downloads.json', 'scripts/verify-desktop-downloads.mjs', '.github/workflows/verify-desktop-downloads.yml']
+  push:
+    branches: [main]
+    paths: ['data/downloads.json', 'scripts/verify-desktop-downloads.mjs', '.github/workflows/verify-desktop-downloads.yml']
+permissions:
+  contents: read
+concurrency:
+  group: desktop-integrity-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  public-installers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check public release metadata, checksum files and all installer bytes
+        run: node scripts/verify-desktop-downloads.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-download-integrity
+          path: test-results/desktop-download-integrity.json
+          if-no-files-found: error
