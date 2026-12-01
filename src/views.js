@@ -280,7 +280,7 @@ function pDownloads(s) {
   </section>
   ${section('pc', 'Windows PC', 'For Windows PCs and Surface tablets. Check each card for its processor and Windows requirements.', 'Windows downloads will appear after their builds are verified.')}
   ${section('android', 'Android', 'For Android phones, tablets and foldable devices. Google Play links will appear when the store releases are available.', 'Android downloads will appear after their builds are verified.')}
-  ${section('mac', 'Mac', 'Choose Apple silicon for M-series Macs or Intel for Intel-based Macs. Preview signing status is shown on each card.', 'Mac downloads will appear after their builds are verified.')}
+  ${section('mac', 'Mac', 'Choose Apple silicon for M-series Macs or Intel for Intel-based Macs.', 'Mac downloads will appear after their builds are verified.')}
   ${section('ios', 'iOS · iPhone &amp; iPad', 'For iPhone and iPad. Install individual apps through the App Store, or through TestFlight during testing.', 'iPhone and iPad apps are being prepared. App Store and TestFlight installation links will appear here when available.')}
   ${section('extensions', 'Browser apps &amp; extensions', 'Chrome and Edge extensions and browser-based downloads for supported desktop devices.', 'Browser downloads will appear here when available.')}
   ${section('resources', 'Books, artwork &amp; resources', 'Printable activities, artwork and other files for use across your devices.', 'More resources will appear here when available.')}
