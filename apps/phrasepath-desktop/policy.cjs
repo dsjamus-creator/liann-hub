@@ -15,4 +15,15 @@ function locationRequest(contents, permission, details = {}) {
     ['geolocation', 'geolocation-approximate'].includes(permission) &&
     details.isMainFrame === true && inside(details.requestingUrl));
 }
-module.exports = { APP_URL, APP_ORIGIN, PARTITION, inside, outside, locationRequest };
+function microphoneFrame(contents, details = {}) {
+  if (!contents || contents.isDestroyed() || !inside(contents.getURL()) || details.isMainFrame !== true || !inside(details.requestingUrl)) return false;
+  const path = new URL(contents.getURL()).pathname;
+  return path === '/phrasepath' || path.startsWith('/phrasepath/');
+}
+function microphoneRequest(contents, permission, details = {}) {
+  return microphoneFrame(contents, details) && permission === 'media' && Array.isArray(details.mediaTypes) && details.mediaTypes.length === 1 && details.mediaTypes[0] === 'audio';
+}
+function microphoneCheck(contents, permission, details = {}) {
+  return microphoneFrame(contents, details) && permission === 'media' && details.mediaType === 'audio';
+}
+module.exports = { APP_URL, APP_ORIGIN, PARTITION, inside, outside, locationRequest, microphoneRequest, microphoneCheck };
