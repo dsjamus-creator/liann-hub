@@ -383,8 +383,15 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
     assert.match(await page.locator('.prow[data-os="android"] a[download]').getAttribute('href'), /PolyFlow-Android-0\.1\.1\.apk$/)
     assert.equal(await page.locator('.prow[data-os="android"] button[disabled]').innerText(), 'Coming to Google Play')
     await noOverflow(page); await shot(page, `${tag}-product-polyflow`)
-    for (const slug of ['pinyin-tiles', 'pinyin-puzzle', 'mahjong-tones', 'alongside', 'dual-subs', 'lyricsync']) {
-      await page.goto(url + slug); await page.locator('.product .hero h1').waitFor(); await noOverflow(page)
+    for (const slug of ['pinyin-tiles', 'pinyin-puzzle', 'mahjong-tones', 'alongside', 'dual-subs', 'lyricsync', 'readreveal']) {
+      const response = await page.goto(url + slug); assert.equal(response.status(), 200, `${slug} product page exists`)
+      await page.locator('.product .hero h1').waitFor(); await noOverflow(page)
+      if (slug === 'readreveal') {
+        assert.equal(await page.getByRole('heading', {name:'ReadReveal', exact:true}).count(), 1)
+        assert.equal(await page.locator('.prows a[download]').count(), 3)
+        assert.equal(await page.getByRole('link', {name:'Open', exact:true}).getAttribute('href'), 'https://lwl-backend-mhgo.onrender.com/readreveal/desktop.html')
+        assert.match(await page.getByRole('link', {name:'Sign in to ReadReveal', exact:true}).getAttribute('href'), /login\?redirect=%2Freadreveal%2Fdesktop\.html$/)
+      }
     }
     await shot(page, `${tag}-product-alongside`)
     await page.goto(url + '#apps'); await page.locator('[data-app="poly"] [data-page="polyflow"]').waitFor()

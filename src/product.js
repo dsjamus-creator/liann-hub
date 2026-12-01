@@ -85,6 +85,7 @@ function bindThemeSwitch(host, root = document.documentElement) {
 }
 
 export function productHTML(product, downloads, os, others = []) {
+  const artwork = product.app ? art(product.app) : ''
   const rows = orderPlatforms(product.platforms, os).map(p => platformModel(p, downloads))
   const deviceRows = rows.filter(r => r.os === os)
   const deviceCaption = deviceRows.length > 1 ? `Your device options: ${esc(OS[os] || os)}` : deviceRows.length ? `Your device first: ${esc(deviceRows[0].label)}` : 'Every platform'
@@ -93,7 +94,7 @@ export function productHTML(product, downloads, os, others = []) {
   <header class="ptop"><a class="plock" href="/">${LOCKUP}</a>
     <nav class="plinks"><a href="/#apps">All apps</a><a href="/#downloads">Downloads</a>${THEME_SWITCH}</nav></header>
   <main class="pmain">
-    <section class="hero${product.app ? '' : ' solo'}">${product.app ? `<div class="pic">${art(product.app)}</div>` : ''}
+    <section class="hero${artwork ? '' : ' solo'}">${artwork ? `<div class="pic">${artwork}</div>` : ''}
       <div class="txt"><div class="eyebrow">${esc(product.kind)}</div><h1>${product.app ? esc(product.name) : `<span class="l3" aria-hidden="true"><span class="a">Learning with</span> <span class="b">LiANN</span></span><span class="vh">${esc(product.name)}</span>`}</h1><p class="lead">${esc(product.oneLine)}</p><p class="muted">${esc(product.audience)}</p></div></section>
     <section class="sec" id="downloads"><div class="sechead"><h2>Get it</h2><span class="muted" style="font-size:.85rem">${deviceCaption}</span></div>
       <div class="grid prows">${rows.map(m => row(m, product.glyph)).join('')}</div>
