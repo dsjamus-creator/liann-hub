@@ -137,9 +137,12 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
     for (const slot of ['lyricsync/extension', 'dualsubs/extension']) assert.equal(await page.locator(`[data-download-platform="desktop-tools"] [data-download-function="music"] [data-slot="${slot}"]`).count(), 1)
     await page.locator('[data-download-jump="mac"]').click()
     assert.equal(new URL(page.url()).hash, '#downloads', 'platform navigation preserves the Hub route')
-    assert.ok(Math.abs(await page.locator('#downloads-mac').evaluate(el => el.getBoundingClientRect().top)) < 2, 'platform navigation scrolls to the requested heading')
-    assert.equal(await page.locator('[data-slot]').count(), 30, 'the reserved figures and comic slots are hidden from Downloads')
-    assert.equal(await page.locator('[data-slot] a[download]').count(), 22, 'the public downloads include the PhrasePath Android and Windows test apps')
+    assert.ok(await page.locator('#downloads-mac').evaluate(el => {
+      const heading = el.getBoundingClientRect(), main = el.closest('main').getBoundingClientRect()
+      return heading.top >= main.top && heading.bottom <= Math.min(main.bottom, innerHeight)
+    }), 'platform navigation brings the requested heading into the content pane')
+    assert.equal(await page.locator('[data-slot]').count(), 35, 'the reserved figures and comic slots are hidden from Downloads')
+    assert.equal(await page.locator('[data-slot] a[download]').count(), 27, 'the public downloads include the PhrasePath Android and Windows test apps')
     assert.equal(await page.locator('[data-slot="phrasepath/android-test"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/phrasepath/android/0.1.0-test.3/649a7adad45a3a5555d4a35abfb04930afcb1c1e/PhrasePath-0.1.0-test.3.apk')
     assert.match(await page.locator('[data-slot="phrasepath/android-test"]').innerText(), /Samsung device testing is pending/)
     assert.match(await page.locator('[data-slot="phrasepath/windows-test"] a[download]').getAttribute('href'), /PhrasePath-Setup-0\.1\.0-test\.1\.exe$/)
@@ -148,7 +151,16 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
     assert.equal(await page.locator('[data-slot="dualsubs/extension"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/dual-subs/chrome-edge/0.16.120/dual-subs-v0.16.120-free-hub-public-20261021.zip?v=3dbaeb17ccb1')
     for (const slot of ['mahjong-tones/test-build', 'alongside/android-test', 'alongside/windows']) assert.equal(await page.locator(`[data-slot="${slot}"] a[download]`).count(), 0)
     for (const [slot, file] of [['hub/windows', /LiANN-HUB-Setup-0\.1\.0\.exe/], ['hub/mac-x64', /LiANN-HUB-0\.1\.0-x64\.dmg/], ['hub/mac-arm64', /LiANN-HUB-0\.1\.0-arm64\.dmg/]]) assert.match(await page.locator(`[data-slot="${slot}"] a[download]`).getAttribute('href'), file)
-    assert.match(await page.locator('[data-slot="polyflow/windows"] a[download]').getAttribute('href'), /PolyFlow-Setup-0\.1\.1\.exe$/)
+    assert.match(await page.locator('[data-slot="polyflow/windows"] a[download]').getAttribute('href'), /PolyFlow-Setup-0\.1\.2\.exe$/)
+    for (const product of ['polyflow', 'readreveal']) {
+      for (const platform of ['windows', 'mac-x64', 'mac-arm64']) {
+        const os = platform === 'windows' ? 'windows' : 'mac'
+        const category = product === 'polyflow' ? 'music' : 'reading'
+        const card = page.locator(`[data-download-platform="${os}"] [data-download-function="${category}"] [data-slot="${product}/${platform}"]`)
+        assert.equal(await card.locator('a[download]').count(), 1)
+        assert.match(await card.innerText(), /unsigned preview/i)
+      }
+    }
     assert.equal(await page.locator('[data-slot="kids/stickers/bella"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/kids/stickers/2026-10-14/bella-sticker-1440px-upscaled-full.png?v=5ffdac')
     assert.doesNotMatch(await page.locator('main').innerText(), /signing|redistribution/i)
     await noOverflow(page); await shot(page, `${tag}-downloads`)
@@ -334,7 +346,7 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
     assert.match(await page.locator('.pmain').innerText(), /Studio[\s\S]*Performance[\s\S]*Light/)
     const browserOS = await page.evaluate(() => /windows/i.test(navigator.userAgent) ? 'windows' : /android/i.test(navigator.userAgent) ? 'android' : 'web')
     assert.equal(await page.locator('.prows .prow').first().getAttribute('data-os'), browserOS, 'the browser device row leads')
-    assert.match(await page.locator('.prow[data-os="windows"] a[download]').getAttribute('href'), /PolyFlow-Setup-0\.1\.1\.exe$/, 'the Windows file comes from the manifest')
+    assert.match(await page.locator('.prow[data-os="windows"] a[download]').getAttribute('href'), /PolyFlow-Setup-0\.1\.2\.exe$/, 'the Windows file comes from the manifest')
     assert.match(await page.locator('.prow[data-os="android"] a[download]').getAttribute('href'), /PolyFlow-Android-0\.1\.1\.apk$/)
     assert.equal(await page.locator('.prow[data-os="android"] button[disabled]').innerText(), 'Coming to Google Play')
     await noOverflow(page); await shot(page, `${tag}-product-polyflow`)
