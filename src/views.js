@@ -65,7 +65,7 @@ export function art(id) {
   if (id === 'phrasepath') return '<div class="cart phrasepath-art" role="img" aria-label="PhrasePath: Shanghai to Suzhou journey with photo markers and a Chinese travel phrase"><img src="/assets/phrasepath-banner-20261201.webp" alt="" loading="lazy" decoding="async"></div>'
   if (id === 'dash') return img('alongside-1.jpg', 'left top', '#1B1C18', 'AlongSide whiteboard with the import menu and saved words panel')
   if (id === 'poly') return img('polyflow-1.jpg', 'center bottom', '#24211C', 'PolyFlow advancing a lyric line with pinyin and English over a piano keyboard')
-  if (id === 'lyric') return img('lyricsync-1.jpg', 'center', '#D8D2C6', 'LyricSync panels: on-screen subtitles capture and burned-in lyrics OCR')
+  if (id === 'lyric') return '<div class="cart lyricsync-art" role="img" aria-label="LyricSync for YouTube: yellow selection around embedded Hanzi lyrics and a dark OCR results panel with Hanzi, pinyin and English. Capture and edit lyrics from YouTube. Personal use only"><img src="/assets/lyricsync-card-20261201.webp" alt="" loading="lazy" decoding="async"></div>'
   if (id === 'dual') return '<div class="cart dual-subs-art" role="img" aria-label="Dual Subs for YouTube: music video with multilingual subtitles, the Dual Subs toolbar and saved words. Real Videos. MultiLingual subtitles. Curated Lyrics. Saved Words. Personal use only"><img src="/assets/dual-subs-card-20261201.webp" alt="" loading="lazy" decoding="async"></div>'
   if (id === 'read') return img('comic-1.jpg', 'center 35%', '#ddd', 'Bella in the cockpit, from Bella & LiANN')
   if (id === 'comic2') return img('comic-2.jpg', 'center 35%', '#ddd', 'Bella flying over the city, from Bella & LiANN')
@@ -153,10 +153,11 @@ export function appCard(app, s) {
   const url = appUrl(app)
   const download = Array.isArray(s.downloads) ? s.downloads.find(d => d.slot === app.slot) : null
   const extraInstalls = (app.extraInstalls || []).map(item => `<button class="btn ghost" data-nav="downloads">${esc(item.label)}</button>`).join('')
+  const approvedCardPage = app.id === 'dual' ? 'dual-subs' : app.id === 'lyric' ? 'lyricsync' : null
   const act = app.st === 'ok' ? `${app.slot ? `<button class="btn ghost" data-nav="downloads">${esc(app.installLabel || 'Install')}</button>` : ''}${extraInstalls}<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-open="${app.id}">Open</a>`
     : app.st === 'soon' ? '<button class="btn ghost" disabled>Coming soon</button>'
       : `<button class="btn ghost" data-nav="downloads">Get</button>`
-  return `<div class="c app-card" data-app="${app.id}">${app.id === 'dual' ? `<a class="app-preview" href="/dual-subs" data-page="dual-subs" aria-label="Dual Subs details">${art(app.id)}</a>` : app.yt ? `<div class="app-preview" style="position:relative">${art(app.id)}<span class="ytb">▶ YouTube app</span></div>` : `<div class="app-preview">${art(app.id)}</div>`}<div class="h"><div class="tile">${app.icon ? `<img src="${esc(app.icon)}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit">` : app.g}</div><div><div class="t">${esc(app.name)}</div><div class="s">${esc(app.kind)}</div></div></div>
+  return `<div class="c app-card" data-app="${app.id}">${approvedCardPage ? `<a class="app-preview" href="/${approvedCardPage}" data-page="${approvedCardPage}" aria-label="${esc(app.name)} details">${art(app.id)}</a>` : app.yt ? `<div class="app-preview" style="position:relative">${art(app.id)}<span class="ytb">▶ YouTube app</span></div>` : `<div class="app-preview">${art(app.id)}</div>`}<div class="h"><div class="tile">${app.icon ? `<img src="${esc(app.icon)}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit">` : app.g}</div><div><div class="t">${esc(app.name)}</div><div class="s">${esc(app.kind)}</div></div></div>
   <div class="status ${st.cls}">${esc(st.text)}</div><div class="d">${esc(app.desc)}</div>${download?.installNote ? `<p class="d">${esc(download.installNote)}</p>` : ''}<div class="acts">${app.page ? `<a class="btn ghost" href="/${esc(app.page)}" data-page="${esc(app.page)}">Details</a>` : ''}${act}</div></div>`
 }
 
