@@ -19,7 +19,7 @@ test('the shipped downloads manifest parses, and nothing without a checksum is o
 
 test('every app that points at Downloads names a slot that exists in the manifest', async () => {
   const slots = new Set(JSON.parse(await readFile(new URL('../data/downloads.json', import.meta.url), 'utf8')).map(d => d.hubSlot))
-  for (const a of APPS.filter(a => a.slot)) assert.ok(slots.has(a.slot), `${a.id} → ${a.slot}`)
+  for (const a of APPS) for (const slot of [a.slot, ...(a.extraInstalls || []).map(item => item.slot)].filter(Boolean)) assert.ok(slots.has(slot), `${a.id} → ${slot}`)
 })
 
 test('a complete entry is downloadable; unsafe or incomplete ones are not', () => {
