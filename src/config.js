@@ -24,7 +24,7 @@ export const APPS = [
   { id: 'phrasepath-notes', g: '旅', icon: '/assets/phrasepath-notes-icon.svg', name: 'PhrasePath Notes', kind: 'Notes · web', desc: 'Import and organize notes in your LWL account.', st: 'ok', url: 'https://app.lwliann.com/phrasepath/notes' },
   { id: 'phrasepath', g: '旅', icon: '/assets/phrasepath-notes-icon.svg', name: 'PhrasePath', kind: 'Trip tracker · web, Android and Windows tests', desc: 'Track trips, stops and photos with Google Maps or Mapbox.', st: 'ok', url: 'https://lwl-backend-mhgo.onrender.com/phrasepath', slot: 'phrasepath/android-test', installLabel: 'Android test', extraInstalls: [{ slot: 'phrasepath/windows-test', label: 'Windows test' }] },
   { id: 'lyric', page: 'lyricsync', g: '歌', icon: '/assets/lyricsync-icon.svg', name: 'LyricSync', kind: 'YouTube app · Chrome / Edge on desktop', desc: 'Turn any song into a Multi-Lingual Master.', st: 'desk', yt: 1, slot: 'lyricsync/extension' },
-  { id: 'dual', page: 'dual-subs', g: '字', icon: '/assets/dual-subs-icon.svg', name: 'Dual Subs', kind: 'YouTube app · Chrome / Edge on desktop', desc: 'Multiple SubTitled Languages at Once on YouTube.', st: 'desk', yt: 1, slot: 'dualsubs/extension' },
+  { id: 'dual', page: 'dual-subs', g: '字', icon: '/assets/dual-subs-icon.svg', name: 'Dual Subs', kind: 'YouTube app · Chrome / Edge on desktop', desc: 'Real Videos. MultiLingual subtitles. Curated Lyrics. Saved Words. Personal use only', st: 'desk', yt: 1, slot: 'dualsubs/extension' },
   { id: 'trans', g: '练', name: 'TransApp', kind: 'Practice app', desc: 'Practice App Coming Soon.', st: 'soon' },
   { id: 'game', g: '游', name: 'Coming video game', kind: 'Game · native', desc: 'Announced soon.', st: 'soon' },
 ]
