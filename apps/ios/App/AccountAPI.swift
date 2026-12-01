@@ -61,7 +61,7 @@ actor AccountAPI {
         let (base, key) = try await config()
         let out = try await json(URL(string: base + "/auth/v1/verify")!, method: "POST", body: ["email": email, "token": code, "type": "email"], key: key)
         guard let access = out["access_token"] as? String, let refresh = out["refresh_token"] as? String else { throw NativeError.message("Incomplete sign-in response.") }
-        let me = try await json(WebPolicy.backend.appendingPathComponent("api/phrasepath/me"), token: access)
+        let me = try await json(WebPolicy.backend.appendingPathComponent("learning/identity"), token: access)
         guard let account = me["account"] as? [String: Any], let id = account["accountId"] as? String, let confirmed = account["email"] as? String else { throw NativeError.message("Your canonical LWL account could not be verified.") }
         try save(AccountSession(access: access, refresh: refresh, expires: Date().timeIntervalSince1970 + (out["expires_in"] as? Double ?? 3600), service: base, key: key, account: id, email: confirmed))
     }
