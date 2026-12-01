@@ -4,7 +4,7 @@ import { workspaceRail, workspacePage } from './workspace.js'
 import { config, APPS, NAV, CODE_LENGTH, appUrl } from './config.js'
 import { ADMIN_SECTIONS, adminRailSection, canUseAdmin } from './admin.js'
 import { campaigns, selectedCampaign } from './campaigns.js'
-import { formatBytes } from './downloads.js'
+import { formatBytes, downloadPlatform } from './downloads.js'
 import { clampPage, visiblePages } from './comics.js'
 import { watermarkStyle } from './pages.js'
 
@@ -252,11 +252,11 @@ function downloadCard(d) {
   return `<div class="c" data-slot="${esc(d.slot)}">${d.product === 'dual-subs' || d.product === 'lyricsync' ? `<div style="position:relative">${pic}<span class="ytb">▶ YouTube app</span></div>` : pic}<div class="h"><div class="tile">${esc(PRODUCT_GLYPH[d.product] || d.name.trim()[0])}</div><div><div class="t">${esc(d.name)}</div><div class="s">${esc(d.platform)}</div></div></div>${meta}${d.installNote ? `<p class="d">${esc(d.installNote)}</p>` : ''}<div class="acts">${act}</div></div>`
 }
 
-function downloadsFor(s, filter) {
+function downloadsFor(s, filter, empty = 'Nothing here yet.') {
   if (s.downloads instanceof Error) return `<div class="empty">${esc(s.downloads.message)}</div>`
   if (!s.downloads) return '<div class="empty">Loading downloads…</div>'
   const list = s.downloads.filter(filter)
-  return list.length ? `<div class="grid">${list.map(downloadCard).join('')}</div>` : '<div class="empty">Nothing here yet.</div>'
+  return list.length ? `<div class="grid">${list.map(downloadCard).join('')}</div>` : `<div class="empty">${esc(empty)}</div>`
 }
 
 // "Install on this device": the hub as an app on Android, tablets, iPhone, iPad, Windows and Mac. Hidden when it already is one.
@@ -272,10 +272,17 @@ export function installCard(mode) {
 }
 
 function pDownloads(s) {
-  return `<section class="sec"><div class="sechead"><h2>Downloads</h2><span class="muted" style="font-size:.85rem">Latest files, checked and signed off</span></div>
+  const visible = d => d.product !== 'figures' && d.product !== 'bella-liann'
+  const section = (id, title, description, empty) => `<section class="sec" data-download-platform="${id}" aria-labelledby="downloads-${id}"><div class="sechead"><h2 id="downloads-${id}">${title}</h2></div><p class="muted">${description}</p>${downloadsFor(s, d => visible(d) && downloadPlatform(d) === id, empty)}</section>`
+  return `<section class="sec"><div class="sechead"><h2>Downloads</h2><span class="muted" style="font-size:.85rem">Choose your device</span></div>
+  <p class="muted">LiANN Hub brings your apps together. Install the Hub, then choose individual apps for your device. Test builds are labelled on each card.</p>
   ${installCard(s.install) ? `<div class="grid">${installCard(s.install)}</div>` : ''}
-  ${downloadsFor(s, d => d.product !== 'figures' && d.product !== 'bella-liann')}
-  <p class="muted" style="margin:0;font-size:.85rem">Each file is listed from a signed-off manifest with its version, size and source. The manifest (<a href="data/downloads.json" style="color:inherit">downloads.json</a>) carries every file's SHA-256 checksum for anyone who wants to verify a download.</p></section>`
+  </section>
+  ${section('android', 'Android', 'For Android phones, tablets and foldable devices. Google Play links will appear when the store releases are available.', 'Android downloads will appear after their builds are verified.')}
+  ${section('ios', 'iOS · iPhone &amp; iPad', 'For iPhone and iPad. Install individual apps through the App Store, or through TestFlight during testing.', 'iPhone and iPad apps are being prepared. App Store and TestFlight installation links will appear here when available.')}
+  ${section('pc', 'PC', 'Windows PCs and Surface tablets, plus desktop browser extensions. Check each card for its supported platform.', 'PC downloads will appear after their builds are verified.')}
+  ${section('resources', 'Books, artwork &amp; resources', 'Printable activities, artwork and other files for use across your devices.', 'More resources will appear here when available.')}
+  <section class="sec"><p class="muted" style="margin:0;font-size:.85rem">Verified file downloads include their version, size and SHA-256 checksum in the <a href="data/downloads.json" style="color:inherit">downloads manifest</a>. A prepared build is not an App Store, Google Play or Microsoft Store release.</p></section>`
 }
 
 function pRead(s) {
