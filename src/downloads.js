@@ -58,6 +58,29 @@ export function downloadPlatform(entry) {
   return 'resources'
 }
 
+export const DOWNLOAD_FUNCTIONS = [
+  ['word-games', 'Word Games'],
+  ['music', 'Music'],
+  ['reading', 'Reading'],
+  ['travel', 'Travel'],
+  ['classroom', 'Teaching & classroom'],
+  ['video', 'Video & subtitles'],
+  ['hub', 'LiANN Hub'],
+  ['other', 'Other apps'],
+]
+
+export function downloadFunction(entry) {
+  const product = String(entry?.product || '')
+  if (['pinyin-tiles', 'pinyin-puzzle', 'mahjong-tones', 'liann-mahjong-tones'].includes(product)) return 'word-games'
+  if (['polyflow', 'lyricsync', 'lyricflow'].includes(product)) return 'music'
+  if (product === 'readreveal') return 'reading'
+  if (['phrasepath', 'phrasepath-notes'].includes(product)) return 'travel'
+  if (['alongside', 'alongside-mobile', 'alongside-dashboard'].includes(product)) return 'classroom'
+  if (product === 'dual-subs') return 'video'
+  if (product === 'liann-hub') return 'hub'
+  return 'other'
+}
+
 export async function loadDownloads(url, fetchImpl = fetch) {
   const base = new URL(url, globalThis.location?.href || 'https://app.lwliann.com/').href
   const response = await fetchImpl(base, { cache: 'no-cache' })

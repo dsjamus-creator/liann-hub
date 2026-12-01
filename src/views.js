@@ -4,7 +4,7 @@ import { workspaceRail, workspacePage } from './workspace.js'
 import { config, APPS, NAV, CODE_LENGTH, appUrl } from './config.js'
 import { ADMIN_SECTIONS, adminRailSection, canUseAdmin } from './admin.js'
 import { campaigns, selectedCampaign } from './campaigns.js'
-import { formatBytes, downloadPlatform } from './downloads.js'
+import { formatBytes, downloadPlatform, downloadFunction, DOWNLOAD_FUNCTIONS } from './downloads.js'
 import { clampPage, visiblePages } from './comics.js'
 import { watermarkStyle } from './pages.js'
 
@@ -273,9 +273,18 @@ export function installCard(mode) {
 
 function pDownloads(s) {
   const visible = d => d.product !== 'figures' && d.product !== 'bella-liann'
-  const section = (id, title, description, empty) => `<section class="sec" data-download-platform="${id}" aria-labelledby="downloads-${id}"><div class="sechead"><h2 id="downloads-${id}">${title}</h2></div><p class="muted">${description}</p>${downloadsFor(s, d => visible(d) && downloadPlatform(d) === id, empty)}</section>`
+  const byFunction = (id, empty) => {
+    if (s.downloads instanceof Error || !s.downloads) return downloadsFor(s, () => false, empty)
+    const entries = s.downloads.filter(d => visible(d) && downloadPlatform(d) === id)
+    if (!entries.length) return `<div class="empty">${esc(empty)}</div>`
+    return DOWNLOAD_FUNCTIONS.map(([key, title]) => {
+      const list = entries.filter(d => downloadFunction(d) === key)
+      return list.length ? `<section class="download-function" data-download-function="${key}" aria-labelledby="downloads-${id}-${key}"><h3 id="downloads-${id}-${key}">${esc(title)}</h3><div class="grid">${list.map(downloadCard).join('')}</div></section>` : ''
+    }).join('')
+  }
+  const section = (id, title, description, empty) => `<section class="sec" data-download-platform="${id}" aria-labelledby="downloads-${id}"><div class="sechead"><h2 id="downloads-${id}">${title}</h2></div><p class="muted">${description}</p>${id === 'resources' ? downloadsFor(s, d => visible(d) && downloadPlatform(d) === id, empty) : byFunction(id, empty)}</section>`
   return `<section class="sec"><div class="sechead"><h2>Downloads</h2><span class="muted" style="font-size:.85rem">Choose your device</span></div>
-  <p class="muted">LiANN Hub brings your apps together. Install the Hub, then choose individual apps for your device. Test builds are labelled on each card.</p>
+  <p class="muted">Choose your device, then find apps for word games, music, reading or travel. Install the Hub or download individual apps. Test builds are labelled on each card.</p>
   ${installCard(s.install) ? `<div class="grid">${installCard(s.install)}</div>` : ''}
   </section>
   ${section('pc', 'Windows PC', 'For Windows PCs and Surface tablets. Check each card for its processor and Windows requirements.', 'Windows downloads will appear after their builds are verified.')}

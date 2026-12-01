@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { parseManifest, safeFileUrl, formatBytes, downloadPlatform } from '../src/downloads.js'
+import { parseManifest, safeFileUrl, formatBytes, downloadPlatform, downloadFunction } from '../src/downloads.js'
 import { parseComics, clampPage, spreadsOf, spreadIndexOf, firstPageOf, visiblePages, lensGeometry } from '../src/comics.js'
 import { createAccount } from '../src/account.js'
 import { APPS, appUrl, config, TYPO } from '../src/config.js'
@@ -32,11 +32,19 @@ test('downloads separate Windows, Mac, mobile devices and browser extensions', a
   assert.equal(downloadPlatform(list.find(d => d.slot === 'phrasepath/android-test')), 'android')
   assert.equal(downloadPlatform(list.find(d => d.slot === 'dualsubs/extension')), 'extensions')
   assert.equal(downloadPlatform({ platform: 'Chrome/Edge on Windows and Mac' }), 'extensions')
+  assert.equal(downloadFunction({product: 'polyflow'}), 'music')
+  assert.equal(downloadFunction({product: 'readreveal'}), 'reading')
+  assert.equal(downloadFunction({product: 'phrasepath'}), 'travel')
+  assert.equal(downloadFunction({product: 'pinyin-tiles'}), 'word-games')
+  assert.equal(downloadFunction({product: 'future-app'}), 'other')
   assert.equal(downloadPlatform({ platform: 'TestFlight for iPad' }), 'ios')
   assert.equal(downloadPlatform({ href: 'https://example.com/app.dmg' }), 'mac')
   assert.equal(downloadPlatform({ href: 'https://example.com/app.exe' }), 'pc')
   const html = vHub({ user: { email: 'qa@example.test' }, page: 'downloads', theme: { ds: 'liann', t: 'dark' }, downloads: list })
   assert.deepEqual([...html.matchAll(/data-download-platform="([^"]+)"/g)].map(match => match[1]), ['pc', 'android', 'mac', 'ios', 'extensions', 'resources'])
+  for (const entry of list.filter(d => !['figures', 'bella-liann'].includes(d.product))) assert.equal(html.split(`data-slot="${entry.slot}"`).length - 1, 1, `${entry.slot} is shown once`)
+  assert.match(html, /id="downloads-pc-music">Music<\/h3>/)
+  assert.match(html, /id="downloads-mac-reading">Reading<\/h3>/)
 })
 
 test('a complete entry is downloadable; unsafe or incomplete ones are not', () => {
