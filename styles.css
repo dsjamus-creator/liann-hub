@@ -118,7 +118,7 @@ main{overflow-y:auto;background:var(--main);border-top-left-radius:18px;padding-
 .sechead h2{margin:0;font-size:1.2rem;font-weight:900}
 .link{background:none;border:0;font-weight:800;color:var(--muted)}
 .link:hover{color:var(--fg)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
 .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start;min-width:0}
 .c .h{display:flex;gap:12px;align-items:center}
 .c .h .tile{width:46px;height:46px;font-size:24px;flex:none}
@@ -474,3 +474,14 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .outreach-table thead{background:var(--main)}
 .outreach-table tbody tr:last-child>*{border-bottom:0}
 .outreach-table small{display:block;margin-top:4px}
+
+/* Catalogue cards fit narrow phones; headings and controls remain within each card. */
+.c .h>div:last-child{min-width:0}.c .t,.c .s,.c .d{overflow-wrap:anywhere}
+.c .acts .btn{max-width:100%;white-space:normal;text-align:center}
+.app-card .app-preview{display:block;min-width:0;margin:-16px -16px 4px;overflow:hidden}
+.app-card .app-preview>.cart{width:100%;height:auto;aspect-ratio:2/1;margin:0}
+.app-card .app-preview>.cart.img{background-size:contain;background-repeat:no-repeat}
+.app-card .app-preview>.cart.img::after{display:none}
+.apps-grid .app-preview{margin:0}
+.cart.alongside-art,.app-card .app-preview>.cart.alongside-art,.apps-grid .app-preview>.cart.alongside-art,.product .hero .pic .cart.alongside-art{height:auto;aspect-ratio:4/3;background:#FBF6EE}
+.alongside-art img{display:block;width:100%;height:auto;object-fit:contain}
