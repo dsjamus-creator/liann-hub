@@ -46,6 +46,16 @@ export function formatBytes(n) {
   return `${i ? v.toFixed(v < 10 ? 1 : 0) : v} ${units[i]}`
 }
 
+// A file appears in one device section; books, artwork and other resources stay separate.
+export function downloadPlatform(entry) {
+  const platform = String(entry?.platform || '').toLowerCase()
+  const slot = String(entry?.slot || '')
+  if (/android/.test(platform) || /\/android(?:-|\/)/.test(slot)) return 'android'
+  if (/\bios\b|iphone|ipad|testflight/.test(platform) || /\/ios(?:-|\/)/.test(slot)) return 'ios'
+  if (/windows|\bpc\b|macos|\bmac\b|linux|chrome\/edge|chrome.*edge|offline web/.test(platform) || slot === 'mahjong-tones/test-build' || /\.(exe|msi|msix|appx|dmg|pkg)(?:[?#]|$)/i.test(entry?.href || '')) return 'pc'
+  return 'resources'
+}
+
 export async function loadDownloads(url, fetchImpl = fetch) {
   const base = new URL(url, globalThis.location?.href || 'https://app.lwliann.com/').href
   const response = await fetchImpl(base, { cache: 'no-cache' })
