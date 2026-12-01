@@ -445,6 +445,11 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 }
 
 /* Pinyin outreach tracker in Super Admin Campaigns */
+/* Preserve every part of the approved Dual Subs card on desktop and phones. */
+.app-preview:has(>.dual-subs-art){display:block}
+.cart.dual-subs-art,.apps-grid .app-preview>.cart.dual-subs-art,.product .hero .pic .cart.dual-subs-art{height:auto;aspect-ratio:3/2;background:#FBF6EE}
+.dual-subs-art img{display:block;width:100%;height:100%;object-fit:contain}
+
 .campaign-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:10px}
 .campaign-toolbar label{font-weight:700}
 .campaign-toolbar select{min-width:0;max-width:100%;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
