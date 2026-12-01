@@ -6,7 +6,7 @@
       "app": "poly",
       "name": "PolyFlow",
       "glyph": "琴",
-      "kind": "App · web, Android and Windows",
+      "kind": "App · web, Android, PC and Mac",
       "oneLine": "Multilingual lyrics that turn the page as you play.",
       "audience": "Musicians, worship teams and learners through music.",
       "points": [
@@ -18,7 +18,9 @@
       "platforms": [
         { "os": "web", "url": "https://lwl-backend-mhgo.onrender.com/music-app/polyflow/index.html", "status": "ok", "note": "Chrome or Edge for Export video; everything else works in any current browser." },
         { "os": "android", "store": "play", "storeUrl": "", "slot": "polyflow/android", "status": "testing", "note": "Android 7.0 or newer with Chrome. The APK opens the same editions as the web app." },
-        { "os": "windows", "store": "microsoft", "storeUrl": "", "slot": "polyflow/windows", "status": "ok", "note": "Preview installer, not yet code-signed: Windows may ask you to confirm the publisher." }
+        { "os": "windows", "store": "microsoft", "storeUrl": "", "slot": "polyflow/windows", "status": "ok", "note": "Preview installer, not yet code-signed: Windows may ask you to confirm the publisher." },
+        {"os": "mac", "label": "Mac · Apple silicon", "slot": "polyflow/mac-arm64", "status": "testing", "note": "Preview app for Apple silicon Macs. Not notarised; internet connection required."},
+        {"os": "mac", "label": "Mac · Intel", "slot": "polyflow/mac-x64", "status": "testing", "note": "Preview app for Intel Macs. Not notarised; internet connection required."}
       ],
       "links": [
         ["User Guide", "https://lwliann.com/guides/polyflow/user-guide.html"],
