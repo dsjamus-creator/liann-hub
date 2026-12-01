@@ -58,7 +58,7 @@ import LiANNCore
     }
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
         let video = type != .microphone
-        let allowed = origin.protocol == "https" && origin.host == WebPolicy.backend.host && (origin.port == 0 || origin.port == 443) && WebPolicy.media(webView.url, profile: profile, mainFrame: frame.isMainFrame, visible: visible && UIApplication.shared.applicationState == .active, video: video)
+        let allowed = origin.protocol == "https" && origin.host == WebPolicy.backend.host && (origin.port == 0 || origin.port == 443) && WebPolicy.navigation(webView.url ?? profile.url, profile: profile) && WebPolicy.media(frame.request.url, profile: profile, mainFrame: frame.isMainFrame, visible: visible && UIApplication.shared.applicationState == .active, video: video)
         decisionHandler(allowed ? .prompt : .deny)
     }
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) { self.message = message; completionHandler() }

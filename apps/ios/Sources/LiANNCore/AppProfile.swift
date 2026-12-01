@@ -7,7 +7,7 @@ public struct AppProfile: Codable, Identifiable, Equatable {
     public let bundle: String
     public let icon: String
     public var location: Bool { id == "phrasepath" }
-    public var microphone: Bool { location || id == "alongside" }
+    public var microphone: Bool { location || id == "alongside" || midi }
     public var camera: Bool { id == "alongside" }
     public var midi: Bool { id == "polyflow" }
     public var nativeAccount: Bool { url.host == WebPolicy.backend.host }
@@ -26,9 +26,10 @@ public enum WebPolicy {
         sameOrigin(url, profile.url) || (profile.id == "hub" && sameOrigin(url, backend))
     }
     public static func media(_ url: URL?, profile: AppProfile, mainFrame: Bool, visible: Bool, video: Bool) -> Bool {
-        guard visible, mainFrame, let url, sameOrigin(url, backend), profile.microphone else { return false }
-        if profile.location { return !video && (url.path == "/phrasepath" || url.path == "/phrasepath/") }
-        return profile.camera && (url.path == "/app" || url.path.hasPrefix("/app/") || url.path.hasPrefix("/classroom"))
+        guard visible, let url, sameOrigin(url, backend), profile.microphone else { return false }
+        if profile.location { return mainFrame && !video && (url.path == "/phrasepath" || url.path == "/phrasepath/") }
+        if profile.midi { return !video && url.path.hasPrefix("/music-app/polyflow/") }
+        return mainFrame && profile.camera && (url.path == "/app" || url.path.hasPrefix("/app/") || url.path.hasPrefix("/classroom"))
     }
     public static func handoff(_ url: URL) -> Bool {
         guard sameOrigin(url, backend), url.path == "/auth/liann/continue", url.query == nil,

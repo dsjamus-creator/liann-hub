@@ -12,6 +12,12 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(WebPolicy.media(phrase.url, profile: phrase, mainFrame: true, visible: false, video: false))
         XCTAssertFalse(WebPolicy.media(phrase.url, profile: phrase, mainFrame: true, visible: true, video: true))
     }
+    func testMIDIPacketRunningStatusAndSplitMessages() {
+        var decoder = MIDIByteDecoder()
+        XCTAssertEqual(decoder.feed([0x90, 60, 100, 64, 110, 0x80, 60]), [[0x90, 60, 100], [0x90, 64, 110]])
+        XCTAssertEqual(decoder.feed([0, 0xf8, 0xf0, 1, 2, 3, 0xf7, 0x90, 65, 90]), [[0x80, 60, 0], [0xf8], [0x90, 65, 90]])
+        XCTAssertEqual(decoder.feed([0xc0, 12, 0xd0, 80]), [[0xc0, 12], [0xd0, 80]])
+    }
     func testHandoffRejectsCredentialAndOriginConfusion() {
         XCTAssertTrue(WebPolicy.handoff(URL(string: "https://lwl-backend-mhgo.onrender.com/auth/liann/continue#pass=" + String(repeating: "x", count: 43))!))
         XCTAssertFalse(WebPolicy.handoff(URL(string: "https://evil.test/auth/liann/continue#pass=" + String(repeating: "x", count: 43))!))

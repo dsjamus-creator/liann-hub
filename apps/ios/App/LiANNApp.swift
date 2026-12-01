@@ -37,7 +37,7 @@ import LiANNCore
         account = await api.session()
         guard profile.location, account != nil else { return }
         do {
-            let result = try await api.call("/api/phrasepath/trips")
+            let result = try await api.call("/api/phrasepath/me")
             let list = result["trips"] as? [[String: Any]] ?? []
             trips = list.compactMap { row in guard let id = row["id"] as? String else { return nil }; return (id, row["title"] as? String ?? "Trip") }
             if !trips.contains(where: { $0.id == selectedTrip }) { selectedTrip = trips.first?.id ?? "" }
@@ -99,7 +99,7 @@ struct ContentView: View {
                             TextField("Email code", text: $model.code).keyboardType(.numberPad).textContentType(.oneTimeCode)
                             Button("Sign in") { model.perform { try await model.api.verify(model.email.trimmingCharacters(in: .whitespacesAndNewlines), code: model.code); await model.refreshAccount(); try await model.openApp(); model.code = ""; tab = 0 } }
                         }
-                        Section { Text("Google and Microsoft sign-in remain available through the app's web sign-in. The native email code uses the same canonical LWL account.").font(.footnote) }
+                        Section { Text("Use the email associated with your Google, Microsoft or email LWL account. The native email code verifies the same canonical account. Institutional sign-in and membership require separate verification.").font(.footnote) }
                     }
                     if !model.message.isEmpty { Text(model.message).accessibilityIdentifier("account-message") }
                 }.disabled(model.busy).navigationTitle("Account") }.tabItem { Label("Account", systemImage: "person.crop.circle") }.tag(2)

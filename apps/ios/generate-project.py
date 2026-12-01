@@ -7,7 +7,7 @@ project = {'name':'LiANNSuite','options':{'deploymentTarget':{'iOS':'16.0'},'xco
 for app in apps:
  name = ''.join(w.title() for w in app['id'].split('-'))
  info = {'CFBundleDisplayName': app['name'],'CFBundleShortVersionString':'$(MARKETING_VERSION)','CFBundleVersion':'$(CURRENT_PROJECT_VERSION)','CFBundleIdentifier':'$(PRODUCT_BUNDLE_IDENTIFIER)','CFBundleExecutable':'$(EXECUTABLE_NAME)','CFBundleName':'$(PRODUCT_NAME)','CFBundlePackageType':'APPL','LSRequiresIPhoneOS':True,'UILaunchScreen':{},'UIApplicationSceneManifest':{'UIApplicationSupportsMultipleScenes':False},'UISupportedInterfaceOrientations':['UIInterfaceOrientationPortrait','UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight'],'UISupportedInterfaceOrientations~ipad':['UIInterfaceOrientationPortrait','UIInterfaceOrientationPortraitUpsideDown','UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight'],'LiANNAppID':app['id'],'ITSAppUsesNonExemptEncryption':False}
- if app['id'] in ['phrasepath','alongside']: info['NSMicrophoneUsageDescription']='Use the microphone when you start a live conversation or classroom session. PhrasePath saves text, not audio recordings.'
+ if app['id'] in ['phrasepath','alongside','polyflow']: info['NSMicrophoneUsageDescription']='Use the microphone when you start a live conversation, classroom session or PolyFlow voice-onset input. PhrasePath saves text, not audio recordings.'
  if app['id']=='alongside': info['NSCameraUsageDescription']='Use the camera only when you choose video in your classroom.'
  if app['id']=='phrasepath':
   info['NSLocationWhenInUseUsageDescription']='Record your trip when you tap Start recording and choose the location for stops, photos and conversation text.'

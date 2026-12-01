@@ -16,6 +16,7 @@ import LiANNCore
     private var previous: Observation?
     private var flushing = false
     private var ready = false
+    private var startGeneration = 0
     private var timer: Timer?
     private let monitor = NWPathMonitor()
     init(api: AccountAPI, queue: LocationQueue) {
@@ -31,6 +32,7 @@ import LiANNCore
     func start(trip: String) async {
         guard ready, UIApplication.shared.applicationState == .active, !recording, let s = await api.session() else { status = "Sign in and start recording while the app is open."; return }
         guard location.authorizationStatus == .authorizedWhenInUse || location.authorizationStatus == .authorizedAlways else { location.requestWhenInUseAuthorization(); status = "Allow location access, then tap Start recording again."; return }
+        startGeneration += 1; let run = startGeneration
         do {
             await flush()
             let existing = await queue.all(account: s.account)
@@ -38,12 +40,14 @@ import LiANNCore
             let b = try await queue.begin(account: s.account, trip: trip); batch = b
             // Start must be acknowledged online so browser and phone cannot both own a trip recording.
             _ = try await api.call("/api/phrasepath/trips/\(trip)/native/start", method: "POST", body: ["accountId": s.account, "sessionId": b.id, "build": "ios-0.1.0-test.1", "source": "ios_corelocation"], account: s.account)
+            guard run == startGeneration, await api.session()?.account == s.account, UIApplication.shared.applicationState == .active else { try await queue.close(b.id, account: s.account); batch = nil; await flush(); return }
             try await queue.markStarted(b.id, account: s.account); batch = b; previous = nil
             location.allowsBackgroundLocationUpdates = true; location.startUpdatingLocation(); recording = true
             status = "Recording journey locations. Audio is never recorded."
         } catch { let failure = error.localizedDescription; await stop(); status = failure }
     }
     func stop() async {
+        startGeneration += 1
         location.stopUpdatingLocation(); location.allowsBackgroundLocationUpdates = false; recording = false
         if let b = batch { do { try await queue.close(b.id, account: b.account) } catch { status = "Could not close the recording. Queued locations are retained." } }
         batch = nil; previous = nil; status = "Recording stopped. Uploading saved observations when connected."; await flush()
