@@ -147,17 +147,18 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
     await page.getByRole('button', { name: 'Close instructions' }).click()
     assert.equal(await page.locator('#hub-install-help').isVisible(), false)
     await noOverflow(page)
-    for (const width of [320, 390, 768, 1280]) {
-      await page.setViewportSize({ width, height: 900 })
-      await noOverflow(page)
-      const size = await page.locator('[data-install]').boundingBox()
-      assert.ok(size.width >= 44 && size.height >= 44, `${width}px: Install remains a usable touch target`)
-      assert.ok(await page.locator('.hub-install-footer').evaluate(footer => {
-        const copy = footer.firstElementChild.getBoundingClientRect(), button = footer.lastElementChild.getBoundingClientRect()
-        return copy.right <= button.left + 1 || copy.bottom <= button.top + 1
-      }), `${width}px: installation copy never overlaps the button`)
-    }
-    await page.setViewportSize(viewport)
+    try {
+      for (const width of [320, 390, 768, 1280]) {
+        await page.setViewportSize({ width, height: 900 })
+        await noOverflow(page)
+        const size = await page.locator('[data-install]').boundingBox()
+        assert.ok(size.width >= 44 && size.height >= 44, `${width}px: Install remains a usable touch target`)
+        assert.ok(await page.locator('.hub-install-footer').evaluate(footer => {
+          const copy = footer.firstElementChild.getBoundingClientRect(), button = footer.lastElementChild.getBoundingClientRect()
+          return copy.right <= button.left + 1 || copy.bottom <= button.top + 1
+        }), `${width}px: installation copy never overlaps the button`)
+      }
+    } finally { await page.setViewportSize(viewport) }
     for (const platform of ['windows', 'android', 'mac', 'ios', 'desktop-tools', 'resources']) assert.equal(await page.locator(`[data-download-platform="${platform}"]`).count(), 1)
     assert.equal(await page.locator('[data-download-platform="ios"] a[download]').count(), 0, 'unreleased iOS apps never offer an installer')
     assert.equal(await page.locator('[data-download-platform="android"] [data-slot="phrasepath/android-test"]').count(), 1)
