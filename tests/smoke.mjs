@@ -178,7 +178,7 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
     assert.equal(await page.locator('[data-slot="phrasepath/android-test"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/phrasepath/android/0.1.0-test.4/699b72c3f48c9b486c69a44fb3c11880281c2379/PhrasePath-0.1.0-test.4.apk')
     assert.match(await page.locator('[data-slot="phrasepath/android-test"]').innerText(), /Samsung device testing is pending/)
     assert.match(await page.locator('[data-slot="phrasepath/windows-test"] a[download]').getAttribute('href'), /PhrasePath-Setup-0\.1\.0-test\.2\.exe$/)
-    assert.match(await page.locator('[data-slot="phrasepath/windows-test"]').innerText(), /Unsigned test installer; real-device location testing is pending/)
+    assert.match(await page.locator('[data-slot="phrasepath/windows-test"]').innerText(), /Unsigned test installer; real-device location and microphone testing are pending/)
     assert.equal(await page.locator('[data-slot="lyricsync/extension"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/lyricsync/chrome-edge/0.9.31/LyricSync-v0.9.31-hub-public-20261021.zip?v=9860fee62532')
     assert.equal(await page.locator('[data-slot="dualsubs/extension"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/dual-subs/chrome-edge/0.16.120/dual-subs-v0.16.120-free-hub-public-20261021.zip?v=3dbaeb17ccb1')
     for (const slot of ['mahjong-tones/test-build', 'alongside/android-test']) assert.equal(await page.locator(`[data-slot="${slot}"] a[download]`).count(), 0)
