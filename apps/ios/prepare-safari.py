@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Convert checksum-verified published extensions, retaining bundled data and attribution."""
-import hashlib,json,pathlib,re,shutil,subprocess,urllib.request,zipfile
+import hashlib,json,pathlib,re,shutil,subprocess,sys,urllib.request,zipfile
+from PIL import Image
 root=pathlib.Path(__file__).resolve().parent
 manifest=json.loads((root.parent.parent/'data/downloads.json').read_text())
+subprocess.run([sys.executable,str(root/'generate-icons.py')],check=True)
 for product,name,bundle in [('dual-subs','DualSubs','com.lwliann.dualsubs.ios.qa'),('lyricsync','LyricSync','com.lwliann.lyricsync.ios.qa')]:
  entry=next(x for x in manifest if x['product']==product and x.get('file'))
  dest=root/'SafariSources'/product;dest.mkdir(parents=True,exist_ok=True)
@@ -18,6 +20,9 @@ for product,name,bundle in [('dual-subs','DualSubs','com.lwliann.dualsubs.ios.qa
   z.extractall(dest)
  source=next(dest.rglob('manifest.json')).parent
  m=json.loads((source/'manifest.json').read_text());m.pop('update_url',None)
+ hubicon=Image.open(root/'Generated'/product/'Assets.xcassets/AppIcon.appiconset/icon.png')
+ icons=dict(m.get('icons',{}));icons.update(m.get('action',{}).get('default_icon',{}))
+ for size,filename in icons.items():hubicon.resize((int(size),int(size)),Image.Resampling.LANCZOS).save(source/filename)
  # Keep browser-specific changes in this derived iOS copy. Desktop release bytes remain immutable.
  if product=='dual-subs':
   m['permissions']=[p for p in m.get('permissions',[]) if p!='downloads']
@@ -43,4 +48,6 @@ for product,name,bundle in [('dual-subs','DualSubs','com.lwliann.dualsubs.ios.qa
  tool='safari-web-extension-packager'
  if subprocess.run(['xcrun','--find',tool],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:tool='safari-web-extension-converter'
  subprocess.run(['xcrun',tool,str(source),'--project-location',str(root/'SafariBuild'/name),'--app-name',name,'--bundle-identifier',bundle,'--swift','--ios-only','--copy-resources','--no-open','--no-prompt','--force'],check=True)
+ for iconset in (root/'SafariBuild'/name).rglob('AppIcon.appiconset'):
+  shutil.rmtree(iconset);shutil.copytree(root/'Generated'/product/'Assets.xcassets/AppIcon.appiconset',iconset)
  print('Prepared Safari iOS project:',name)

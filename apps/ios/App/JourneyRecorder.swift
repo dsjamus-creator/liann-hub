@@ -59,7 +59,7 @@ import LiANNCore
         guard recording, let b = batch else { return }
         let precise = manager.accuracyAuthorization == .fullAccuracy
         for fix in locations {
-            let observation = Observation(latitude: fix.coordinate.latitude, longitude: fix.coordinate.longitude, accuracy: fix.horizontalAccuracy, precise: precise, mock: fix.sourceInformation?.isSimulatedBySoftware ?? false, captured: fix.timestamp, previous: previous)
+            let observation = Observation(latitude: fix.coordinate.latitude, longitude: fix.coordinate.longitude, accuracy: fix.horizontalAccuracy, precise: precise, mock: fix.sourceInformation?.isSimulatedBySoftware ?? false, captured: fix.timestamp, previous: previous, speed: fix.speed, speedAccuracy: fix.speedAccuracy, course: fix.course, altitude: fix.altitude, verticalAccuracy: fix.verticalAccuracy)
             if observation.quality == "accepted" { previous = observation }
             accuracy = "\(precise ? "Precise" : "Approximate") · ±\(Int(max(0, fix.horizontalAccuracy))) m · \(fix.timestamp.formatted(date: .omitted, time: .standard))"
             Task { do { try await queue.append(observation, session: b.id, account: b.account); await flush() } catch { await stop(); status = "Location storage failed. Recording stopped to protect your saved journey." } }

@@ -51,16 +51,25 @@ public struct Observation: Codable, Equatable {
     public let ageMs: Double
     public let source: String
     public let quality: String
-    public init(latitude: Double, longitude: Double, accuracy: Double, precise: Bool, mock: Bool = false, captured: Date, now: Date = Date(), previous: Observation? = nil) {
+    public let speedMps: Double?
+    public let speedAccuracyMps: Double?
+    public let courseDegrees: Double?
+    public let altitudeM: Double?
+    public init(latitude: Double, longitude: Double, accuracy: Double, precise: Bool, mock: Bool = false, captured: Date, now: Date = Date(), previous: Observation? = nil, speed: Double? = nil, speedAccuracy: Double? = nil, course: Double? = nil, altitude: Double? = nil, verticalAccuracy: Double? = nil) {
         clientPointId = UUID().uuidString.lowercased(); self.latitude = latitude; self.longitude = longitude
-        capturedAt = ISO8601DateFormatter().string(from: captured); accuracyM = accuracy.isFinite && accuracy >= 0 ? accuracy : nil
+        let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        capturedAt = iso.string(from: captured); accuracyM = accuracy.isFinite && accuracy >= 0 ? accuracy : nil
+        speedMps = speed.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
+        speedAccuracyMps = speedAccuracy.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
+        courseDegrees = course.flatMap { $0.isFinite && $0 >= 0 && $0 < 360 ? $0 : nil }
+        altitudeM = verticalAccuracy != nil && verticalAccuracy!.isFinite && verticalAccuracy! >= 0 ? altitude.flatMap { $0.isFinite ? $0 : nil } : nil
         self.precise = precise; self.mock = mock; ageMs = max(0, now.timeIntervalSince(captured) * 1000); source = "ios_corelocation"
         if !latitude.isFinite || !longitude.isFinite || abs(latitude) > 90 || abs(longitude) > 180 || accuracyM == nil { quality = "invalid" }
         else if mock { quality = "mock" }
         else if !precise { quality = "approximate" }
         else if ageMs > 30000 { quality = "stale" }
         else if accuracy > 100 { quality = "poor_accuracy" }
-        else if let p = previous, let before = ISO8601DateFormatter().date(from: p.capturedAt) {
+        else if let p = previous, let before = iso.date(from: p.capturedAt) ?? ISO8601DateFormatter().date(from: p.capturedAt) {
             let seconds = captured.timeIntervalSince(before)
             let rad = Double.pi / 180, dlat = (latitude - p.latitude) * rad, dlon = (longitude - p.longitude) * rad
             let a = pow(sin(dlat / 2), 2) + cos(latitude * rad) * cos(p.latitude * rad) * pow(sin(dlon / 2), 2)

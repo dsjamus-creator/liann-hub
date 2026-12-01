@@ -28,6 +28,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install Pillow==11.3.0
       - run: python3 apps/ios/prepare-safari.py
       - name: Build both Safari companions and their extension targets
         shell: bash

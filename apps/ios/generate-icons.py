@@ -6,7 +6,8 @@ root=pathlib.Path(__file__).resolve().parent
 hub=root.parent.parent
 fonts=[pathlib.Path('/System/Library/Fonts/PingFang.ttc'),pathlib.Path('/System/Library/Fonts/STHeiti Medium.ttc'),pathlib.Path('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc')]
 font=next((f for f in fonts if f.exists()),None)
-for app in json.loads((root/'catalogue.json').read_text()):
+apps=json.loads((root/'catalogue.json').read_text())+[{'id':'dual-subs','icon':'dual-subs-icon.svg'},{'id':'lyricsync','icon':'lyricsync-icon.svg'}]
+for app in apps:
  icon=app['icon']; canvas=Image.new('RGB',(1024,1024),'#304f40')
  if icon=='hub': source=Image.open(hub/'assets/icons/icon-512.png').convert('RGBA')
  elif icon.endswith('.svg'):
@@ -20,4 +21,4 @@ for app in json.loads((root/'catalogue.json').read_text()):
  source=source.resize((1024,1024),Image.Resampling.LANCZOS);canvas.paste(source,(0,0),source)
  folder=root/'Generated'/app['id']/'Assets.xcassets'/'AppIcon.appiconset';folder.mkdir(parents=True,exist_ok=True)
  canvas.save(folder/'icon.png');(folder/'Contents.json').write_text(json.dumps({'images':[{'filename':'icon.png','idiom':'universal','platform':'ios','size':'1024x1024'}],'info':{'author':'xcode','version':1}}))
-print('Preserved and sized '+str(len(json.loads((root/'catalogue.json').read_text())))+' existing Hub icons.')
+print('Preserved and sized '+str(len(apps))+' existing Hub icons.')

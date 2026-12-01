@@ -29,6 +29,10 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(Observation(latitude: 38, longitude: -0.5, accuracy: 800, precise: false, captured: now).quality, "approximate")
         XCTAssertEqual(Observation(latitude: 38, longitude: -0.5, accuracy: 5, precise: true, captured: now.addingTimeInterval(-60)).quality, "stale")
         XCTAssertEqual(Observation(latitude: 91, longitude: 0, accuracy: 5, precise: true, captured: now).quality, "invalid")
+        let moving = Observation(latitude: 0, longitude: 0, accuracy: 5, precise: true, captured: now, speed: 20, speedAccuracy: 1, course: 45, altitude: -20, verticalAccuracy: 5)
+        XCTAssertEqual(moving.speedMps, 20); XCTAssertEqual(moving.courseDegrees, 45); XCTAssertEqual(moving.altitudeM, -20)
+        let invalid = Observation(latitude: 0, longitude: 0, accuracy: 5, precise: true, captured: now, speed: -1, course: -1)
+        XCTAssertNil(invalid.speedMps); XCTAssertNil(invalid.courseDegrees)
     }
     func testOfflineQueueRecoveryAckAndIsolation() async throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("fixes.json")
