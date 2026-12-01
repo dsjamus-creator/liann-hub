@@ -1,0 +1,51 @@
+name: LiANN iPhone and iPad suite
+on:
+  pull_request:
+    paths: ['apps/ios/**', '.github/workflows/liann-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: brew list xcodegen || brew install xcodegen
+      - run: python3 -m pip install Pillow==11.3.0
+      - run: bash apps/ios/ci-build.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: liann-ios-native-builds-and-test-evidence
+          path: apps/ios/artifacts/
+          if-no-files-found: error
+  safari-ios:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: python3 apps/ios/prepare-safari.py
+      - name: Build both Safari companions and their extension targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p apps/ios/artifacts
+          for name in DualSubs LyricSync; do
+            project=$(find "apps/ios/SafariBuild/$name" -name '*.xcodeproj' -maxdepth 3 | head -1)
+            xcodebuild -list -json -project "$project" > "apps/ios/artifacts/$name-schemes.json"
+            scheme=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["project"]["schemes"][0])' "apps/ios/artifacts/$name-schemes.json")
+            xcodebuild -project "$project" -scheme "$scheme" -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "apps/ios/SafariBuild/$name/DerivedData" CODE_SIGNING_ALLOWED=NO build > "apps/ios/artifacts/$name-simulator.log" 2>&1 || { tail -100 "apps/ios/artifacts/$name-simulator.log"; exit 1; }
+            xcodebuild -project "$project" -scheme "$scheme" -configuration Release -destination 'generic/platform=iOS' -archivePath "apps/ios/artifacts/$name-unsigned.xcarchive" CODE_SIGNING_ALLOWED=NO archive > "apps/ios/artifacts/$name-device.log" 2>&1 || { tail -100 "apps/ios/artifacts/$name-device.log"; exit 1; }
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: liann-ios-safari-builds-and-test-evidence
+          path: |
+            apps/ios/artifacts/
+            apps/ios/SafariBuild/*/*.xcodeproj/
+          if-no-files-found: error

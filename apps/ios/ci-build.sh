@@ -1,0 +1,39 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+mkdir -p artifacts
+python3 generate-icons.py
+python3 generate-project.py --generate
+swift test --parallel 2>&1 | tee artifacts/core-tests.log
+python3 - <<'PY' > artifacts/targets.tsv
+import json
+for a in json.load(open('catalogue.json')):print(''.join(w.title() for w in a['id'].split('-'))+'\t'+a['bundle'])
+PY
+device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin);print(next(x["udid"] for a in d["devices"].values() for x in a if x["name"].startswith("iPhone")))')
+xcrun simctl boot "$device" || true
+xcrun simctl bootstatus "$device" -b
+while IFS=$'\t' read -r scheme bundle; do
+  xcodebuild -project LiANNSuite.xcodeproj -scheme "$scheme" -configuration Debug -destination "platform=iOS Simulator,id=$device" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build > "artifacts/$scheme-simulator.log" 2>&1 || { tail -100 "artifacts/$scheme-simulator.log"; exit 1; }
+  app="DerivedData/Build/Products/Debug-iphonesimulator/$scheme.app"
+  xcrun simctl install "$device" "$app"
+  xcrun simctl launch "$device" "$bundle" --container-test
+  sleep 1
+  xcrun simctl io "$device" screenshot "artifacts/$scheme-iphone.png"
+  xcrun simctl terminate "$device" "$bundle"
+done < artifacts/targets.tsv
+xcodebuild -project LiANNSuite.xcodeproj -scheme Hub -destination "platform=iOS Simulator,id=$device" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO -resultBundlePath artifacts/iPhone.xcresult test > artifacts/iphone-ui-tests.log 2>&1 || { tail -100 artifacts/iphone-ui-tests.log; exit 1; }
+ipad=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin);print(next(x["udid"] for a in d["devices"].values() for x in a if x["name"].startswith("iPad")))')
+xcrun simctl boot "$ipad" || true
+xcrun simctl bootstatus "$ipad" -b
+while IFS=$'\t' read -r scheme bundle; do xcrun simctl install "$ipad" "DerivedData/Build/Products/Debug-iphonesimulator/$scheme.app"; done < artifacts/targets.tsv
+xcodebuild -project LiANNSuite.xcodeproj -scheme Hub -destination "platform=iOS Simulator,id=$ipad" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO -resultBundlePath artifacts/iPad.xcresult test > artifacts/ipad-ui-tests.log 2>&1 || { tail -100 artifacts/ipad-ui-tests.log; exit 1; }
+# Archives are intentionally unsigned. Apple Team signing is a separate final distribution step.
+while IFS=$'\t' read -r scheme bundle; do
+ xcodebuild -project LiANNSuite.xcodeproj -scheme "$scheme" -configuration Release -destination 'generic/platform=iOS' -archivePath "artifacts/$scheme-unsigned.xcarchive" CODE_SIGNING_ALLOWED=NO archive > "artifacts/$scheme-device.log" 2>&1 || { tail -100 "artifacts/$scheme-device.log"; exit 1; }
+done < artifacts/targets.tsv
+ditto -c -k --keepParent DerivedData/Build/Products/Debug-iphonesimulator artifacts/LiANN-iOS-simulator-apps.zip
+python3 - <<'PY'
+import json,pathlib
+apps=json.load(open('catalogue.json'))
+pathlib.Path('artifacts/acceptance.json').write_text(json.dumps({'version':'0.1.0-test.1','apps':[a['id'] for a in apps],'iphoneContainerTests':'passed','ipadContainerTests':'passed','unsignedDeviceArchives':'built','physicalDeviceTests':'pending','azureProviderTests':'pending Azure activation','appStoreSubmission':'not submitted'},indent=2))
+PY

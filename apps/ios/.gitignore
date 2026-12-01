@@ -1,0 +1,9 @@
+.build/
+DerivedData/
+Generated/
+LiANNSuite.xcodeproj/
+project.yml
+artifacts/
+SafariBuild/
+SafariSources/
+__pycache__/
