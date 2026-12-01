@@ -1,12 +1,12 @@
 {
-  "_comment": "One record per product (DEPLOYMENT-AND-STOREFRONT-PLAN 2026-10-24 §4.1). Each product has a public page at app.lwliann.com/<id> rendered by src/product.js. A platform row may carry a web url (Open), a store (badge; storeUrl empty = coming) and a downloads slot (file from data/downloads.json, offered only with bytes and sha256). Copy is read from the shipped apps; no superlatives, no comparisons.",
+  "_comment": "One record per product (DEPLOYMENT-AND-STOREFRONT-PLAN 2026-10-24 \u00a74.1). Each product has a public page at app.lwliann.com/<id> rendered by src/product.js. A platform row may carry a web url (Open), a store (badge; storeUrl empty = coming) and a downloads slot (file from data/downloads.json, offered only with bytes and sha256). Copy is read from the shipped apps; no superlatives, no comparisons.",
   "products": [
     {
       "id": "polyflow",
       "app": "poly",
       "name": "PolyFlow",
-      "glyph": "琴",
-      "kind": "App · web, Android and Windows",
+      "glyph": "\u7434",
+      "kind": "App \u00b7 web, Android, PC and Mac",
       "oneLine": "Multilingual lyrics that turn the page as you play.",
       "audience": "Musicians, worship teams and learners through music.",
       "points": [
@@ -16,16 +16,62 @@
         "Background visuals, a built-in piano with five voices, takes you can play back and score, and word study saved to AlongSide."
       ],
       "platforms": [
-        { "os": "web", "url": "https://lwl-backend-mhgo.onrender.com/music-app/polyflow/index.html", "status": "ok", "note": "Chrome or Edge for Export video; everything else works in any current browser." },
-        { "os": "android", "store": "play", "storeUrl": "", "slot": "polyflow/android", "status": "testing", "note": "Android 7.0 or newer with Chrome. The APK opens the same editions as the web app." },
-        { "os": "windows", "store": "microsoft", "storeUrl": "", "slot": "polyflow/windows", "status": "ok", "note": "Preview installer, not yet code-signed: Windows may ask you to confirm the publisher." }
+        {
+          "os": "web",
+          "url": "https://lwl-backend-mhgo.onrender.com/music-app/polyflow/index.html",
+          "status": "ok",
+          "note": "Chrome or Edge for Export video; everything else works in any current browser."
+        },
+        {
+          "os": "android",
+          "store": "play",
+          "storeUrl": "",
+          "slot": "polyflow/android",
+          "status": "testing",
+          "note": "Android 7.0 or newer with Chrome. The APK opens the same editions as the web app."
+        },
+        {
+          "os": "windows",
+          "store": "microsoft",
+          "storeUrl": "",
+          "slot": "polyflow/windows",
+          "status": "ok",
+          "note": "Preview installer, not yet code-signed: Windows may ask you to confirm the publisher."
+        },
+        {
+          "os": "mac",
+          "slot": "polyflow/mac-x64",
+          "status": "testing",
+          "note": "Intel Mac preview; unsigned and not notarised."
+        },
+        {
+          "os": "mac",
+          "slot": "polyflow/mac-arm64",
+          "status": "testing",
+          "note": "Apple silicon Mac preview; unsigned and not notarised."
+        }
       ],
       "links": [
-        ["User Guide", "https://lwliann.com/guides/polyflow/user-guide.html"],
-        ["Quick Start", "https://lwliann.com/guides/polyflow/quick-start.html"],
-        ["Studio Guide", "https://lwliann.com/guides/polyflow/studio-guide.html"],
-        ["Release notes", "https://lwliann.com/guides/polyflow/release-notes.html"],
-        ["About PolyFlow on lwliann.com", "https://lwliann.com/prosumers/polyflow.html"]
+        [
+          "User Guide",
+          "https://lwliann.com/guides/polyflow/user-guide.html"
+        ],
+        [
+          "Quick Start",
+          "https://lwliann.com/guides/polyflow/quick-start.html"
+        ],
+        [
+          "Studio Guide",
+          "https://lwliann.com/guides/polyflow/studio-guide.html"
+        ],
+        [
+          "Release notes",
+          "https://lwliann.com/guides/polyflow/release-notes.html"
+        ],
+        [
+          "About PolyFlow on lwliann.com",
+          "https://lwliann.com/prosumers/polyflow.html"
+        ]
       ],
       "privacyUrl": "https://lwliann.com/privacy-polyflow.html",
       "support": "enquiries@lwliann.com"
@@ -34,8 +80,8 @@
       "id": "pinyin-tiles",
       "app": "tiles",
       "name": "LiANN Pinyin Tiles",
-      "glyph": "拼",
-      "kind": "Game · web and Android",
+      "glyph": "\u62fc",
+      "kind": "Game \u00b7 web and Android",
       "oneLine": "Build the word. Hear the tones. Know what it means.",
       "audience": "Anyone learning Mandarin words and tones, from the first lesson.",
       "points": [
@@ -45,10 +91,25 @@
         "No account needed. My words and Stats stay on your device, and an optional LiANN sign-in sends your words to AlongSide SetLists."
       ],
       "platforms": [
-        { "os": "web", "url": "https://playtest.lwliann.com/playtest/game/", "status": "ok" },
-        { "os": "android", "store": "play", "storeUrl": "", "status": "testing", "note": "In internal testing on Google Play." }
+        {
+          "os": "web",
+          "url": "https://playtest.lwliann.com/playtest/game/",
+          "status": "ok"
+        },
+        {
+          "os": "android",
+          "store": "play",
+          "storeUrl": "",
+          "status": "testing",
+          "note": "In internal testing on Google Play."
+        }
       ],
-      "links": [["Learning with LiANN", "https://lwliann.com/"]],
+      "links": [
+        [
+          "Learning with LiANN",
+          "https://lwliann.com/"
+        ]
+      ],
       "privacyUrl": "https://lwliann.com/privacy-pinyin-games.html",
       "support": "enquiries@lwliann.com"
     },
@@ -56,8 +117,8 @@
       "id": "pinyin-puzzle",
       "app": "puzzle",
       "name": "LiANN Pinyin Puzzle",
-      "glyph": "谜",
-      "kind": "Game · web and Android",
+      "glyph": "\u8c1c",
+      "kind": "Game \u00b7 web and Android",
       "oneLine": "Read the clue. Build the Pinyin. Cross every answer.",
       "audience": "Learners who like a crossword, from HSK 1 to 3.",
       "points": [
@@ -67,10 +128,25 @@
         "Your score and placed tiles are saved on your device."
       ],
       "platforms": [
-        { "os": "web", "url": "https://playtest.lwliann.com/playtest/puzzle/", "status": "ok" },
-        { "os": "android", "store": "play", "storeUrl": "", "status": "soon", "note": "An Android build of the crossword is on its way." }
+        {
+          "os": "web",
+          "url": "https://playtest.lwliann.com/playtest/puzzle/",
+          "status": "ok"
+        },
+        {
+          "os": "android",
+          "store": "play",
+          "storeUrl": "",
+          "status": "soon",
+          "note": "An Android build of the crossword is on its way."
+        }
       ],
-      "links": [["Learning with LiANN", "https://lwliann.com/"]],
+      "links": [
+        [
+          "Learning with LiANN",
+          "https://lwliann.com/"
+        ]
+      ],
       "privacyUrl": "https://lwliann.com/privacy-pinyin-games.html",
       "support": "enquiries@lwliann.com"
     },
@@ -78,8 +154,8 @@
       "id": "mahjong-tones",
       "app": "tones",
       "name": "LiANN Pinyin Mahjong Tones",
-      "glyph": "声",
-      "kind": "Game · web and Windows",
+      "glyph": "\u58f0",
+      "kind": "Game \u00b7 web and Windows",
       "oneLine": "Find matching words and meanings. Hear each word. Choose its tones to clear the board.",
       "audience": "Learners from HSK 1 to 3 who want tone practice that feels like a game.",
       "points": [
@@ -89,10 +165,26 @@
         "Playing never needs an account. Sign in only to sync saved words with AlongSide."
       ],
       "platforms": [
-        { "os": "web", "url": "https://playtest.lwliann.com/playtest/Tones", "status": "ok" },
-        { "os": "windows", "store": "microsoft", "storeUrl": "", "slot": "mahjong-tones/test-build", "status": "soon", "note": "The Unity edition for Windows is being prepared for the Microsoft Store." }
+        {
+          "os": "web",
+          "url": "https://playtest.lwliann.com/playtest/Tones",
+          "status": "ok"
+        },
+        {
+          "os": "windows",
+          "store": "microsoft",
+          "storeUrl": "",
+          "slot": "mahjong-tones/test-build",
+          "status": "soon",
+          "note": "The Unity edition for Windows is being prepared for the Microsoft Store."
+        }
       ],
-      "links": [["Learning with LiANN", "https://lwliann.com/"]],
+      "links": [
+        [
+          "Learning with LiANN",
+          "https://lwliann.com/"
+        ]
+      ],
       "privacyUrl": "https://lwliann.com/privacy-pinyin-games.html",
       "support": "enquiries@lwliann.com"
     },
@@ -100,8 +192,8 @@
       "id": "alongside",
       "app": "dash",
       "name": "AlongSide",
-      "glyph": "伴",
-      "kind": "App · web, with Android, iPhone and iPad to come",
+      "glyph": "\u4f34",
+      "kind": "App \u00b7 web, Windows PC and Mac",
       "oneLine": "Your words, your reviews and your tutor's classroom in one place.",
       "audience": "Students and tutors of Learning with LiANN.",
       "points": [
@@ -111,13 +203,56 @@
         "Saving your own words is free; plans are for households, tutors and organisations that share."
       ],
       "platforms": [
-        { "os": "web", "url": "https://lwl-backend-mhgo.onrender.com/app", "status": "ok" },
-        { "os": "android", "store": "play", "storeUrl": "", "slot": "alongside/android-test", "status": "testing", "note": "A test build for Android testers; the Google Play listing follows." },
-        { "os": "ios", "store": "appstore", "storeUrl": "", "status": "soon" }
+        {
+          "os": "web",
+          "url": "https://lwl-backend-mhgo.onrender.com/app",
+          "status": "ok"
+        },
+        {
+          "os": "android",
+          "store": "play",
+          "storeUrl": "",
+          "slot": "alongside/android-test",
+          "status": "testing",
+          "note": "A test build for Android testers; the Google Play listing follows."
+        },
+        {
+          "os": "ios",
+          "store": "appstore",
+          "storeUrl": "",
+          "status": "soon"
+        },
+        {
+          "os": "windows",
+          "label": "Windows PC",
+          "slot": "alongside/windows",
+          "status": "testing",
+          "note": "Unsigned preview installer; internet connection required."
+        },
+        {
+          "os": "mac",
+          "label": "Mac \u00b7 Apple silicon",
+          "slot": "alongside/mac-arm64",
+          "status": "testing",
+          "note": "Preview app for Apple silicon Macs; not notarised. Internet connection required."
+        },
+        {
+          "os": "mac",
+          "label": "Mac \u00b7 Intel",
+          "slot": "alongside/mac-x64",
+          "status": "testing",
+          "note": "Preview app for Intel Macs; not notarised. Internet connection required."
+        }
       ],
       "links": [
-        ["About AlongSide on lwliann.com", "https://lwliann.com/product-alongside.html"],
-        ["Sign in to AlongSide", "https://lwl-backend-mhgo.onrender.com/app"]
+        [
+          "About AlongSide on lwliann.com",
+          "https://lwliann.com/product-alongside.html"
+        ],
+        [
+          "Sign in to AlongSide",
+          "https://lwl-backend-mhgo.onrender.com/login?redirect=%2Fapp"
+        ]
       ],
       "privacyUrl": "",
       "support": "enquiries@lwliann.com"
@@ -126,8 +261,8 @@
       "id": "dual-subs",
       "app": "dual",
       "name": "Dual Subs",
-      "glyph": "字",
-      "kind": "YouTube app · Chrome and Edge on desktop",
+      "glyph": "\u5b57",
+      "kind": "YouTube app \u00b7 Chrome and Edge on desktop",
       "oneLine": "Multiple subtitled languages at once on YouTube.",
       "audience": "Learners who watch YouTube in the language they are learning.",
       "points": [
@@ -137,12 +272,30 @@
         "Preview build for testers: unzip, open chrome://extensions, turn on Developer mode and choose Load unpacked."
       ],
       "platforms": [
-        { "os": "chrome", "store": "chrome", "storeUrl": "", "slot": "dualsubs/extension", "status": "testing", "note": "The public release will come from the Chrome Web Store." },
-        { "os": "edge", "store": "edge", "storeUrl": "", "status": "soon" }
+        {
+          "os": "chrome",
+          "store": "chrome",
+          "storeUrl": "",
+          "slot": "dualsubs/extension",
+          "status": "testing",
+          "note": "The public release will come from the Chrome Web Store."
+        },
+        {
+          "os": "edge",
+          "store": "edge",
+          "storeUrl": "",
+          "status": "soon"
+        }
       ],
       "links": [
-        ["User Guide", "https://lwliann.com/guides/dual-subs/user-guide.html"],
-        ["About Dual Subs on lwliann.com", "https://lwliann.com/prosumers/dual-subs.html"]
+        [
+          "User Guide",
+          "https://lwliann.com/guides/dual-subs/user-guide.html"
+        ],
+        [
+          "About Dual Subs on lwliann.com",
+          "https://lwliann.com/prosumers/dual-subs.html"
+        ]
       ],
       "privacyUrl": "https://lwliann.com/privacy-dual-subs.html",
       "support": "enquiries@lwliann.com"
@@ -151,8 +304,8 @@
       "id": "lyricsync",
       "app": "lyric",
       "name": "LyricSync",
-      "glyph": "歌",
-      "kind": "YouTube app · Chrome and Edge on desktop",
+      "glyph": "\u6b4c",
+      "kind": "YouTube app \u00b7 Chrome and Edge on desktop",
       "oneLine": "Turn any song into a multilingual master.",
       "audience": "Singers, worship teams and learners who work from song lyrics.",
       "points": [
@@ -162,13 +315,34 @@
         "Preview build for testers: unzip, open chrome://extensions, turn on Developer mode and choose Load unpacked."
       ],
       "platforms": [
-        { "os": "chrome", "store": "chrome", "storeUrl": "", "slot": "lyricsync/extension", "status": "testing", "note": "The public release will come from the Chrome Web Store." },
-        { "os": "edge", "store": "edge", "storeUrl": "", "status": "soon" }
+        {
+          "os": "chrome",
+          "store": "chrome",
+          "storeUrl": "",
+          "slot": "lyricsync/extension",
+          "status": "testing",
+          "note": "The public release will come from the Chrome Web Store."
+        },
+        {
+          "os": "edge",
+          "store": "edge",
+          "storeUrl": "",
+          "status": "soon"
+        }
       ],
       "links": [
-        ["User Guide", "https://lwliann.com/guides/lyricsync/user-guide.html"],
-        ["Quick Start", "https://lwliann.com/guides/lyricsync/quick-start.html"],
-        ["About LyricSync on lwliann.com", "https://lwliann.com/prosumers/lyricsync.html"]
+        [
+          "User Guide",
+          "https://lwliann.com/guides/lyricsync/user-guide.html"
+        ],
+        [
+          "Quick Start",
+          "https://lwliann.com/guides/lyricsync/quick-start.html"
+        ],
+        [
+          "About LyricSync on lwliann.com",
+          "https://lwliann.com/prosumers/lyricsync.html"
+        ]
       ],
       "privacyUrl": "",
       "support": "enquiries@lwliann.com"

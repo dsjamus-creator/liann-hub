@@ -9,6 +9,9 @@ import json,plistlib,pathlib
 for a in json.load(open('catalogue.json')):
  info=plistlib.loads(pathlib.Path('Generated',a['id'],'Info.plist').read_bytes())
  assert info['LiANNAppID']==a['id'] and info['CFBundleDisplayName']==a['name'],'App profile metadata was overwritten'
+ assert 'NSAppTransportSecurity' not in info,'Release must not inherit the isolated localhost test exception'
+ debug=plistlib.loads(pathlib.Path('Generated',a['id'],'Debug-Info.plist').read_bytes())
+ assert list(debug['NSAppTransportSecurity']['NSExceptionDomains'])==['localhost']
 PY
 swift test --parallel 2>&1 | tee artifacts/core-tests.log
 python3 - <<'PY' > artifacts/targets.tsv

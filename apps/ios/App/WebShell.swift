@@ -10,11 +10,18 @@ import LiANNCore
     private var downloadFiles: [ObjectIdentifier: URL] = [:]
     private var visible = true
     private let fixture: Bool
+    #if DEBUG
+    private var fixtureServer: ContainerFixture?
+    #endif
     private var resumeURL: URL?
     private var midi: MIDIAdapter?
     init(profile: AppProfile, fixture: Bool = false) {
         self.profile = profile
+        #if DEBUG
         self.fixture = fixture
+        #else
+        self.fixture = false
+        #endif
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
         configuration.allowsInlineMediaPlayback = true
@@ -25,8 +32,19 @@ import LiANNCore
         view.allowsBackForwardNavigationGestures = true
         if #available(iOS 16.4, *) { view.isInspectable = false }
         if profile.midi { midi = MIDIAdapter(web: view) }
-        if fixture {
-            view.loadHTMLString("<meta name='viewport' content='width=device-width'><body style='background:#fbf5e5;color:#304f40;font:20px system-ui'><h1>\(profile.name)</h1><p>iOS container test</p><input aria-label='Test text' id='text'><button onclick=\"localStorage.setItem('ios-test',document.getElementById('text').value);document.getElementById('result').textContent='Saved on this device'\">Save test text</button><p id='result'></p></body>", baseURL: profile.url)
+        if self.fixture {
+            #if DEBUG
+            do {
+                fixtureServer = try ContainerFixture(profileID: profile.id, title: profile.name) { [weak self] result in
+                    Task { @MainActor in
+                        switch result {
+                        case .success(let url): self?.view.load(URLRequest(url: url))
+                        case .failure: self?.message = "The isolated test page could not start."
+                        }
+                    }
+                }
+            } catch { message = "The isolated test page could not start." }
+            #endif
         } else { load(profile.url) }
     }
     func load(_ url: URL) { guard WebPolicy.navigation(url, profile: profile) else { message = "This address is outside this app."; return }; message = ""; view.load(URLRequest(url: url)) }
@@ -47,7 +65,9 @@ import LiANNCore
     }
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { decisionHandler(.cancel); return }
-        if fixture && url.absoluteString == "about:blank" { decisionHandler(.allow); return }
+        #if DEBUG
+        if fixture, let local = fixtureServer?.url, url.scheme == "http", url.host == "localhost", url.port == local.port, url.path == "/" { decisionHandler(.allow); return }
+        #endif
         if action.shouldPerformDownload { decisionHandler(.download); return }
         if action.targetFrame?.isMainFrame == false { decisionHandler(.allow); return }
         if WebPolicy.navigation(url, profile: profile) { decisionHandler(.allow) }

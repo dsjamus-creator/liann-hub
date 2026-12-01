@@ -15,8 +15,12 @@ for app in apps:
   info['NSLocationTemporaryUsageDescriptionDictionary']={'JourneyPrecision':'Precise location places your confirmed journey points accurately.'}
  out = root/'Generated'/app['id'];out.mkdir(parents=True,exist_ok=True)
  (out/'Info.plist').write_bytes(plistlib.dumps(info))
+ debug_info=dict(info)
+ debug_info['NSAppTransportSecurity']={'NSExceptionDomains':{'localhost':{'NSExceptionAllowsInsecureHTTPLoads':True}}}
+ (out/'Debug-Info.plist').write_bytes(plistlib.dumps(debug_info))
  project['targets'][name]={'type':'application','platform':'iOS','sources':['App',{'path':'catalogue.json','buildPhase':'resources'},{'path':str(out.relative_to(root))+'/Assets.xcassets','buildPhase':'resources'}],'info':{'path':str(out.relative_to(root))+'/Info.plist','properties':info},'settings':{'base':{'PRODUCT_BUNDLE_IDENTIFIER':app['bundle'],'ASSETCATALOG_COMPILER_APPICON_NAME':'AppIcon'}},'dependencies':[{'package':'LiANNCore'},{'sdk':'CoreLocation.framework'},{'sdk':'CoreMIDI.framework'},{'sdk':'WebKit.framework'}]}
  project['schemes'][name]={'build':{'targets':{name:'all'}}}
+ project['targets'][name]['settings']['configs']={'Debug':{'INFOPLIST_FILE':str(out.relative_to(root))+'/Debug-Info.plist'},'Release':{'INFOPLIST_FILE':str(out.relative_to(root))+'/Info.plist'}}
 project['targets']['ContainerTests']={'type':'bundle.ui-testing','platform':'iOS','sources':['UITests'],'settings':{'base':{'PRODUCT_BUNDLE_IDENTIFIER':'com.lwliann.suite.ios.uitests','GENERATE_INFOPLIST_FILE':'YES'}},'dependencies':[{'target':'Hub'}]}
 project['targets']['HubUnitTests']={'type':'bundle.unit-test','platform':'iOS','sources':['UnitTests'],'settings':{'base':{'PRODUCT_BUNDLE_IDENTIFIER':'com.lwliann.suite.ios.unittests','GENERATE_INFOPLIST_FILE':'YES'}},'dependencies':[{'target':'Hub'}]}
 project['schemes']['Hub']['test']={'targets':['HubUnitTests','ContainerTests']}
