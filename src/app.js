@@ -580,6 +580,10 @@ window.addEventListener('resize', () => {
 })
 
 function bind() {
+  document.querySelectorAll('[data-download-jump]').forEach(a => { a.onclick = e => {
+    e.preventDefault()
+    document.getElementById('downloads-' + a.dataset.downloadJump)?.scrollIntoView({block: 'start'})
+  } })
   const personalCalendar = $('#personal-calendar')
   if (personalCalendar) mountPersonalCalendar(personalCalendar, account.personalCalendars)
   const openPersonalCalendar = $('#open-personal-calendar')
