@@ -33,13 +33,23 @@ while IFS=$'\t' read -r scheme bundle; do
   xcrun simctl terminate "$device" "$bundle"
 done < artifacts/targets.tsv
 echo 'Running iPhone native account and all-app WebKit checks'
-xcodebuild -project LiANNSuite.xcodeproj -scheme Hub -destination "platform=iOS Simulator,id=$device" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- -resultBundlePath artifacts/iPhone.xcresult test > artifacts/iphone-ui-tests.log 2>&1 || { tail -100 artifacts/iphone-ui-tests.log; exit 1; }
+export IOS_IPHONE_CHECKS=passed IOS_IPAD_CHECKS=passed
+suite_failures=0
+if ! xcodebuild -project LiANNSuite.xcodeproj -scheme Hub -destination "platform=iOS Simulator,id=$device" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- -resultBundlePath artifacts/iPhone.xcresult test > artifacts/iphone-ui-tests.log 2>&1; then
+  tail -100 artifacts/iphone-ui-tests.log
+  IOS_IPHONE_CHECKS=failed
+  suite_failures=1
+fi
 ipad=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin);print(next(x["udid"] for a in d["devices"].values() for x in a if x["name"].startswith("iPad")))')
 xcrun simctl boot "$ipad" || true
 xcrun simctl bootstatus "$ipad" -b
 while IFS=$'\t' read -r scheme bundle; do xcrun simctl install "$ipad" "DerivedData/Build/Products/Debug-iphonesimulator/$scheme.app"; done < artifacts/targets.tsv
 echo 'Running iPad native account and all-app WebKit checks'
-xcodebuild -project LiANNSuite.xcodeproj -scheme Hub -destination "platform=iOS Simulator,id=$ipad" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- -resultBundlePath artifacts/iPad.xcresult test > artifacts/ipad-ui-tests.log 2>&1 || { tail -100 artifacts/ipad-ui-tests.log; exit 1; }
+if ! xcodebuild -project LiANNSuite.xcodeproj -scheme Hub -destination "platform=iOS Simulator,id=$ipad" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- -resultBundlePath artifacts/iPad.xcresult test > artifacts/ipad-ui-tests.log 2>&1; then
+  tail -100 artifacts/ipad-ui-tests.log
+  IOS_IPAD_CHECKS=failed
+  suite_failures=1
+fi
 # Archives are intentionally unsigned. Apple Team signing is a separate final distribution step.
 while IFS=$'\t' read -r scheme bundle; do
  echo "Archiving unsigned device build $scheme"
@@ -47,7 +57,8 @@ while IFS=$'\t' read -r scheme bundle; do
 done < artifacts/targets.tsv
 ditto -c -k --keepParent DerivedData/Build/Products/Debug-iphonesimulator artifacts/LiANN-iOS-simulator-apps.zip
 python3 - <<'PY'
-import json,pathlib
+import json,pathlib,os
 apps=json.load(open('catalogue.json'))
-pathlib.Path('artifacts/acceptance.json').write_text(json.dumps({'version':'0.1.0-test.1','apps':[a['id'] for a in apps],'iphoneContainerTests':'passed','ipadContainerTests':'passed','unsignedDeviceArchives':'built','physicalDeviceTests':'pending','azureProviderTests':'pending Azure activation','appStoreSubmission':'not submitted'},indent=2))
+pathlib.Path('artifacts/acceptance.json').write_text(json.dumps({'version':'0.1.0-test.1','apps':[a['id'] for a in apps],'iphoneContainerTests':os.environ['IOS_IPHONE_CHECKS'],'ipadContainerTests':os.environ['IOS_IPAD_CHECKS'],'unsignedDeviceArchives':'built','physicalDeviceTests':'pending','azureProviderTests':'pending signed-in provider and device verification','appStoreSubmission':'not submitted'},indent=2))
 PY
+exit "$suite_failures"

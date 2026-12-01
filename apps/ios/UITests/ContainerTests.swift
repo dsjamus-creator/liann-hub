@@ -7,7 +7,7 @@ final class ContainerTests: XCTestCase {
             app.launchArguments = []; app.launch()
             let web = app.webViews.matching(identifier: "app-web-content").firstMatch
             XCTAssertTrue(web.waitForExistence(timeout: 15))
-            XCTAssertTrue(web.staticTexts.matching(NSPredicate(format: "label.length > 0")).firstMatch.waitForExistence(timeout: 45), "\(id) public/sign-in entry did not render")
+            XCTAssertTrue(web.staticTexts.matching(NSPredicate(format: "label != %@", "")).firstMatch.waitForExistence(timeout: 45), "\(id) public/sign-in entry did not render")
             XCTAssertFalse(app.staticTexts["web-message"].exists, "\(id) reported a navigation error")
             let screenshot = XCTAttachment(screenshot: app.screenshot()); screenshot.name = id + "-public-entry"; screenshot.lifetime = .keepAlways; add(screenshot)
             app.terminate()
