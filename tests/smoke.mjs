@@ -173,15 +173,16 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
       // Scrolling rounds to whole CSS pixels while layout retains fractional pixels.
       return heading.top >= main.top - 1 && heading.bottom <= Math.min(main.bottom, innerHeight) + 1
     }), 'platform navigation brings the requested heading into the content pane')
-    assert.equal(await page.locator('[data-slot]').count(), 35, 'the reserved figures and comic slots are hidden from Downloads')
-    assert.equal(await page.locator('[data-slot] a[download]').count(), 27, 'the public downloads include the PhrasePath Android and Windows test apps')
+    assert.equal(await page.locator('[data-slot]').count(), 37, 'the reserved figures and comic slots are hidden from Downloads')
+    assert.equal(await page.locator('[data-slot] a[download]').count(), 30, 'the public downloads include the PhrasePath Android and Windows test apps')
     assert.equal(await page.locator('[data-slot="phrasepath/android-test"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/phrasepath/android/0.1.0-test.3/649a7adad45a3a5555d4a35abfb04930afcb1c1e/PhrasePath-0.1.0-test.3.apk')
     assert.match(await page.locator('[data-slot="phrasepath/android-test"]').innerText(), /Samsung device testing is pending/)
     assert.match(await page.locator('[data-slot="phrasepath/windows-test"] a[download]').getAttribute('href'), /PhrasePath-Setup-0\.1\.0-test\.1\.exe$/)
     assert.match(await page.locator('[data-slot="phrasepath/windows-test"]').innerText(), /Unsigned test installer; real-device location testing is pending/)
     assert.equal(await page.locator('[data-slot="lyricsync/extension"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/lyricsync/chrome-edge/0.9.31/LyricSync-v0.9.31-hub-public-20261021.zip?v=9860fee62532')
     assert.equal(await page.locator('[data-slot="dualsubs/extension"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/dual-subs/chrome-edge/0.16.120/dual-subs-v0.16.120-free-hub-public-20261021.zip?v=3dbaeb17ccb1')
-    for (const slot of ['mahjong-tones/test-build', 'alongside/android-test', 'alongside/windows']) assert.equal(await page.locator(`[data-slot="${slot}"] a[download]`).count(), 0)
+    for (const slot of ['mahjong-tones/test-build', 'alongside/android-test']) assert.equal(await page.locator(`[data-slot="${slot}"] a[download]`).count(), 0)
+    for (const slot of ['alongside/windows', 'alongside/mac-arm64', 'alongside/mac-x64']) assert.equal(await page.locator(`[data-slot="${slot}"] a[download]`).count(), 1)
     for (const [slot, file] of [['hub/windows', /LiANN-HUB-Setup-0\.1\.0\.exe/], ['hub/mac-x64', /LiANN-HUB-0\.1\.0-x64\.dmg/], ['hub/mac-arm64', /LiANN-HUB-0\.1\.0-arm64\.dmg/]]) assert.match(await page.locator(`[data-slot="${slot}"] a[download]`).getAttribute('href'), file)
     assert.match(await page.locator('[data-slot="polyflow/windows"] a[download]').getAttribute('href'), /PolyFlow-Setup-0\.1\.2\.exe$/)
     for (const product of ['polyflow', 'readreveal']) {
@@ -677,4 +678,5 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
 await browser.close(); server.close(() => {})
 if (failures) { console.log(`${failures} smoke step(s) failed`); process.exit(1) }
 console.log('Smoke test passed')
+
 

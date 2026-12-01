@@ -153,7 +153,7 @@ export function appCard(app, s) {
   const url = appUrl(app)
   const download = Array.isArray(s.downloads) ? s.downloads.find(d => d.slot === app.slot) : null
   const extraInstalls = (app.extraInstalls || []).map(item => `<button class="btn ghost" data-nav="downloads">${esc(item.label)}</button>`).join('')
-  const approvedCardPage = app.id === 'dual' ? 'dual-subs' : app.id === 'lyric' ? 'lyricsync' : null
+  const approvedCardPage = app.id === 'dual' ? 'dual-subs' : app.id === 'lyric' ? 'lyricsync' : app.id === 'dash' ? 'alongside' : null
   const act = app.st === 'ok' ? `${app.slot ? `<button class="btn ghost" data-nav="downloads">${esc(app.installLabel || 'Install')}</button>` : ''}${extraInstalls}<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-open="${app.id}">Open</a>`
     : app.st === 'soon' ? '<button class="btn ghost" disabled>Coming soon</button>'
       : `<button class="btn ghost" data-nav="downloads">Get</button>`
@@ -656,4 +656,5 @@ function vInstitutionHub(s) {
     <div style="margin-top:20px"><button class="btn ghost" id="signout">Sign out</button></div>
   </div></div>`
 }
+
 
