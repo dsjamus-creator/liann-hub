@@ -278,9 +278,11 @@ function pDownloads(s) {
   <p class="muted">LiANN Hub brings your apps together. Install the Hub, then choose individual apps for your device. Test builds are labelled on each card.</p>
   ${installCard(s.install) ? `<div class="grid">${installCard(s.install)}</div>` : ''}
   </section>
+  ${section('pc', 'Windows PC', 'For Windows PCs and Surface tablets. Check each card for its processor and Windows requirements.', 'Windows downloads will appear after their builds are verified.')}
   ${section('android', 'Android', 'For Android phones, tablets and foldable devices. Google Play links will appear when the store releases are available.', 'Android downloads will appear after their builds are verified.')}
+  ${section('mac', 'Mac', 'Choose Apple silicon for M-series Macs or Intel for Intel-based Macs. Preview signing status is shown on each card.', 'Mac downloads will appear after their builds are verified.')}
   ${section('ios', 'iOS · iPhone &amp; iPad', 'For iPhone and iPad. Install individual apps through the App Store, or through TestFlight during testing.', 'iPhone and iPad apps are being prepared. App Store and TestFlight installation links will appear here when available.')}
-  ${section('pc', 'PC', 'Windows PCs and Surface tablets, plus desktop browser extensions. Check each card for its supported platform.', 'PC downloads will appear after their builds are verified.')}
+  ${section('extensions', 'Browser apps &amp; extensions', 'Chrome and Edge extensions and browser-based downloads for supported desktop devices.', 'Browser downloads will appear here when available.')}
   ${section('resources', 'Books, artwork &amp; resources', 'Printable activities, artwork and other files for use across your devices.', 'More resources will appear here when available.')}
   <section class="sec"><p class="muted" style="margin:0;font-size:.85rem">Verified file downloads include their version, size and SHA-256 checksum in the <a href="data/downloads.json" style="color:inherit">downloads manifest</a>. A prepared build is not an App Store, Google Play or Microsoft Store release.</p></section>`
 }
