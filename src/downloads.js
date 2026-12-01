@@ -46,14 +46,33 @@ export function formatBytes(n) {
   return `${i ? v.toFixed(v < 10 ? 1 : 0) : v} ${units[i]}`
 }
 
-// A file appears in one device section; books, artwork and other resources stay separate.
+// Cross-platform browser packages stay distinct from native installers.
 export function downloadPlatform(entry) {
   const platform = String(entry?.platform || '').toLowerCase()
   const slot = String(entry?.slot || '')
-  if (/android/.test(platform) || /\/android(?:-|\/)/.test(slot)) return 'android'
-  if (/\bios\b|iphone|ipad|testflight/.test(platform) || /\/ios(?:-|\/)/.test(slot)) return 'ios'
-  if (/windows|\bpc\b|macos|\bmac\b|linux|chrome\/edge|chrome.*edge|offline web/.test(platform) || slot === 'mahjong-tones/test-build' || /\.(exe|msi|msix|appx|dmg|pkg)(?:[?#]|$)/i.test(entry?.href || '')) return 'pc'
+  if (/android/.test(platform) || /\/android(?:-|\/|$)/.test(slot)) return 'android'
+  if (/\bios\b|iphone|ipad|testflight/.test(platform) || /\/ios(?:-|\/|$)/.test(slot)) return 'ios'
+  if (/macos|\bmac\b/.test(platform) || /\/mac(?:-|\/|$)/.test(slot) || /\.(dmg|pkg)(?:[?#]|$)/i.test(entry?.href || '')) return 'mac'
+  if (/windows|\bpc\b/.test(platform) || /\/windows(?:-|\/|$)/.test(slot) || slot === 'mahjong-tones/test-build' || /\.(exe|msi|msix|appx)(?:[?#]|$)/i.test(entry?.href || '')) return 'windows'
+  if (/linux|chrome\/edge|chrome.*edge|offline web/.test(platform)) return 'desktop-tools'
   return 'resources'
+}
+
+export const DOWNLOAD_FUNCTIONS = [
+  ['word-games', 'Word Games'], ['music', 'Music'], ['reading', 'Reading'],
+  ['travel', 'Travel'], ['classroom', 'Classroom & Learning'], ['hub', 'LiANN Hub'],
+  ['other', 'Other applications'],
+]
+
+export function downloadFunction(entry) {
+  const p = String(entry?.product || '').toLowerCase()
+  if (/^(pinyin-tiles|pinyin-puzzle|mahjong-tones|wordforge)$/.test(p)) return 'word-games'
+  if (/^(polyflow|lyricsync|dual-subs)$/.test(p)) return 'music'
+  if (/^(readreveal|bella-liann)$/.test(p)) return 'reading'
+  if (p === 'phrasepath') return 'travel'
+  if (/^(alongside(?:-mobile|-dashboard)?|classroom|authorboard)$/.test(p)) return 'classroom'
+  if (p === 'liann-hub') return 'hub'
+  return 'other'
 }
 
 export async function loadDownloads(url, fetchImpl = fetch) {

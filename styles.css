@@ -91,7 +91,7 @@ button{cursor:pointer}
 .iconbtn{background:none;border:0;border-radius:10px;width:38px;height:38px;display:grid;place-items:center;color:var(--fg);position:relative;flex:none}
 .iconbtn:hover{background:var(--card)}
 .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
-.search{flex:1;max-width:560px;margin-inline:auto;display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:.45rem 1rem;background:var(--card);color:var(--muted)}
+.search{flex:1;min-width:0;max-width:560px;margin-inline:auto;display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:.45rem 1rem;background:var(--card);color:var(--muted)}
 .search input{border:0;background:none;outline:none;width:100%;min-width:0}
 .avatar{width:34px;height:34px;font-size:17px;flex:none}
 .rail{display:flex;flex-direction:column;gap:6px;padding:12px 8px;background:var(--bg);border-right:0;overflow-y:auto}
@@ -118,7 +118,7 @@ main{overflow-y:auto;background:var(--main);border-top-left-radius:18px;padding-
 .sechead h2{margin:0;font-size:1.2rem;font-weight:900}
 .link{background:none;border:0;font-weight:800;color:var(--muted)}
 .link:hover{color:var(--fg)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
 .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start;min-width:0}
 .c .h{display:flex;gap:12px;align-items:center}
 .c .h .tile{width:46px;height:46px;font-size:24px;flex:none}
@@ -126,6 +126,27 @@ main{overflow-y:auto;background:var(--main);border-top-left-radius:18px;padding-
 .c .s{font-size:.82rem;color:var(--muted)}
 .c .d{font-size:.9rem;color:var(--muted)}
 .c .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.hub-install{width:100%;max-width:960px;padding:clamp(18px,3vw,36px);gap:14px;border-radius:24px}
+.hub-install-heading h3{margin:0;font-family:var(--ui);font-weight:900;font-size:clamp(1.6rem,3vw,2.8rem);line-height:1.15}
+.hub-install-heading h3::after{content:"";display:block;width:72px;height:5px;background:var(--accent);border-radius:99px;margin-top:12px}
+.hub-install-heading p{margin:10px 0 0;font-size:clamp(1rem,1.8vw,1.4rem)}
+/* Crop the approved artwork to its devices; titles, descriptions and Install are real, responsive HTML. */
+.hub-install-art{position:relative;aspect-ratio:1.85/1;overflow:hidden;min-width:0;border-radius:12px;background:#1B1914}
+.hub-install-art img{display:block;position:absolute;width:138.4%;max-width:none;height:auto;left:-16.2%;top:-31.7%;clip-path:polygon(0 22%,52% 22%,52% 19%,100% 19%,100% 80%,0 80%)}
+.hub-install-footer{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.hub-install-footer p{margin:0;font-size:1rem}
+.hub-install-footer .hub-install-lead{font-weight:900;font-size:clamp(1rem,1.8vw,1.4rem);margin-bottom:8px}
+.hub-install-button{flex:none;min-width:150px;min-height:56px;font-size:1.3rem;padding:.65rem 1.7rem}
+.hub-install-note{font-size:.9rem;margin:0}
+.hub-install-help{border-top:1px solid var(--line);padding-top:16px;font-size:1rem;scroll-margin-block:20px}
+.hub-install-help[hidden]{display:none}
+.hub-install-help h4{margin:0;font-size:1.15rem}
+.hub-install-help p{margin:12px 0}
+@media(max-width:540px){
+  .hub-install{padding:18px;gap:14px;border-radius:18px}
+  .hub-install-footer{align-items:stretch;flex-direction:column;gap:16px}
+  .hub-install-button{width:100%;min-height:52px}
+}
 .demo-film-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
 .demo-film{padding:0;gap:0;overflow:hidden}.demo-film>.t{padding:18px 18px 0;font-size:1.1rem}.demo-film>.muted{padding:0 18px;margin:8px 0 16px}.demo-film video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#080807}.demo-film>.acts{padding:16px 18px 18px;margin:0;justify-content:flex-start}.demo-film>.acts .btn{font-size:.9rem;text-align:center}
 @media(max-width:520px){.demo-film>.acts{display:grid;grid-template-columns:1fr}.demo-film>.acts .btn{width:100%}}
@@ -146,10 +167,10 @@ main{overflow-y:auto;background:var(--main);border-top-left-radius:18px;padding-
 .empty{border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--muted)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:.6rem 1rem;border-radius:12px;font-weight:800;z-index:30}
 @media (max-width:720px){
-  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto}
   .rail{display:none}
   .tabs{display:flex;justify-content:space-around;border-top:1px solid var(--line);background:var(--card);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
-  .tabs .ritem{width:auto;flex:1}
+  .tabs .ritem{width:auto;min-width:0;flex:1}
   .search{max-width:none}
   .top .menu,.top .help{display:none}
   .feature{grid-template-columns:1fr}
@@ -169,6 +190,13 @@ main{overflow-y:auto;background:var(--main);border-top-left-radius:18px;padding-
 .modes{display:flex;gap:8px}
 .c{overflow:hidden}
 .cart{position:relative;height:136px;margin:-16px -16px 4px;overflow:hidden;border-bottom:1px solid var(--line);background:#2A2F27;display:grid;place-items:center}
+/* Scale the whole Mahjong illustration with its card, including lettering and tile rims. */
+.cart.tones-art{padding:2%;background:radial-gradient(120% 120% at 30% 20%,#4C6145,#26331F)}
+.tones-art svg{min-width:0;min-height:0}
+.tones-art text{fill:var(--glyph);text-anchor:middle}
+.mahjong-hanzi{font-family:var(--han);font-weight:700;font-size:14px}
+.mahjong-pinyin{font-family:"Nunito",sans-serif;font-weight:800;font-size:8px;opacity:.75}
+.mahjong-meaning{font-family:"Nunito",sans-serif;font-weight:900;font-size:9px}
 .cart.img{background-size:cover;background-position:center 35%;background-color:#ddd}
 .cart.phrasepath-art{background:#F6F3EC}
 .cart.phrasepath-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -467,3 +495,14 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .outreach-table thead{background:var(--main)}
 .outreach-table tbody tr:last-child>*{border-bottom:0}
 .outreach-table small{display:block;margin-top:4px}
+
+/* Catalogue cards fit narrow phones; headings and controls remain within each card. */
+.c .h>div:last-child{min-width:0}.c .t,.c .s,.c .d{overflow-wrap:anywhere}
+.c .acts .btn{max-width:100%;white-space:normal;text-align:center}
+.app-card .app-preview{display:block;min-width:0;margin:-16px -16px 4px;overflow:hidden}
+.app-card .app-preview>.cart{width:100%;height:auto;aspect-ratio:2/1;margin:0}
+.app-card .app-preview>.cart.img{background-size:contain;background-repeat:no-repeat}
+.app-card .app-preview>.cart.img::after{display:none}
+.apps-grid .app-preview{margin:0}
+.cart.alongside-art,.app-card .app-preview>.cart.alongside-art,.apps-grid .app-preview>.cart.alongside-art,.product .hero .pic .cart.alongside-art{height:auto;aspect-ratio:4/3;background:#FBF6EE}
+.alongside-art img{display:block;width:100%;height:auto;object-fit:contain}

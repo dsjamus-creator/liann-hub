@@ -95,7 +95,7 @@ export function productHTML(product, downloads, os, others = []) {
   <main class="pmain">
     <section class="hero${product.app ? '' : ' solo'}">${product.app ? `<div class="pic">${art(product.app)}</div>` : ''}
       <div class="txt"><div class="eyebrow">${esc(product.kind)}</div><h1>${product.app ? esc(product.name) : `<span class="l3" aria-hidden="true"><span class="a">Learning with</span> <span class="b">LiANN</span></span><span class="vh">${esc(product.name)}</span>`}</h1><p class="lead">${esc(product.oneLine)}</p><p class="muted">${esc(product.audience)}</p></div></section>
-    <section class="sec"><div class="sechead"><h2>Get it</h2><span class="muted" style="font-size:.85rem">${deviceCaption}</span></div>
+    <section class="sec" id="downloads"><div class="sechead"><h2>Get it</h2><span class="muted" style="font-size:.85rem">${deviceCaption}</span></div>
       <div class="grid prows">${rows.map(m => row(m, product.glyph)).join('')}</div>
       <p class="muted" style="margin:0;font-size:.85rem">Every file is listed from a signed-off manifest with its version and size. Store listings open here as they go live.</p></section>
     <section class="sec"><div class="sechead"><h2>What it does</h2></div><ul class="points">${(product.points || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
@@ -135,8 +135,10 @@ export async function mount(root = document.getElementById('root'), slug = docum
   document.title = `${product.name} · Learning with LiANN`
   root.innerHTML = productHTML(product, downloads, detectOS(), alsoFrom(products, slug))
   bindThemeSwitch(root)
+  if (globalThis.location?.hash === '#downloads') root.querySelector('#downloads')?.scrollIntoView({ block: 'start' })
 }
 
 if (typeof document !== 'undefined' && document.documentElement.dataset.product) mount().catch(e => { document.getElementById('root').innerHTML = `<div class="gate"><div class="card"><p class="err">${esc(e.message)}</p></div></div>` })
 
 export { ico }
+

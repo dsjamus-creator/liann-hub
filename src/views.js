@@ -4,7 +4,7 @@ import { workspaceRail, workspacePage } from './workspace.js'
 import { config, APPS, NAV, CODE_LENGTH, appUrl } from './config.js'
 import { ADMIN_SECTIONS, adminRailSection, canUseAdmin } from './admin.js'
 import { campaigns, selectedCampaign } from './campaigns.js'
-import { formatBytes, downloadPlatform } from './downloads.js'
+import { formatBytes, downloadPlatform, downloadFunction, DOWNLOAD_FUNCTIONS } from './downloads.js'
 import { clampPage, visiblePages } from './comics.js'
 import { watermarkStyle } from './pages.js'
 
@@ -57,13 +57,13 @@ export function art(id) {
   const img = (src, pos, bg, label, extra = '') => `<div class="cart img" style="background-image:url(assets/${src});background-position:${pos};background-color:${bg};${extra}" role="img" aria-label="${label}"></div>`
   if (id === 'tones') {
     const P = [[4, 50, 'w', '月亮', 'yueliang'], [50, 50, 'm', 'moon'], [96, 50, 'w', '声调', 'shengdiao'], [142, 50, 'm', 'tone'], [188, 50, 'w', '一半', 'yiban'], [27, 12, 'w lit', '一般', 'yiban'], [73, 12, 'm lit', 'ordinary'], [119, 12, 'm', 'half']]
-    return `<div class="cart" style="background:radial-gradient(120% 120% at 30% 20%,#4C6145,#26331F)"><div class="stack">${P.map(([x, y, c, t, py]) => `<span class="mb ${c}" style="left:${x}px;top:${y}px">${c.startsWith('w') ? `<span class="z">${t}</span><span class="p">${py}</span>` : `<span class="e">${t}</span>`}</span>`).join('')}</div><div class="tonepick">${[1, 2, 3, 4, 5].map(n => `<b class="${n === 4 ? 'on' : ''}">${n}</b>`).join('')}</div></div>`
+    return `<div class="cart tones-art" role="img" aria-label="Mahjong word and meaning tiles: 月亮 moon, 声调 tone, 一半 half and 一般 ordinary"><svg viewBox="0 0 238 110" aria-hidden="true" focusable="false"><defs><linearGradient id="mahjong-ivory" x2="1" y2="1"><stop stop-color="#FFF7DF"/><stop offset=".46" stop-color="#FDEFCB"/><stop offset="1" stop-color="#F4E2B8"/></linearGradient></defs>${P.map(([x, y, c, t, py]) => `<g transform="translate(${x} ${y})">${c.includes('lit') ? '<rect x="-2" y="-2" width="46" height="56" rx="9" fill="#F6CD86"/>' : ''}<rect y="3" width="42" height="52" rx="7" fill="#947641"/><rect width="42" height="52" rx="7" fill="url(#mahjong-ivory)" stroke="#CFB996" stroke-width=".7"/>${c.startsWith('w') ? `<path d="M33 .5H35Q41.5 .5 41.5 7V9Z" fill="#C24837"/><text x="21" y="26" class="mahjong-hanzi">${t}</text><text x="21" y="37" class="mahjong-pinyin">${py}</text>` : `<text x="21" y="29" class="mahjong-meaning">${t}</text><path d="M${t.length > 5 ? 1 : 9} 32H${t.length > 5 ? 41 : 33}" stroke="#C24837" stroke-width="2"/>`}</g>`).join('')}</svg></div>`
   }
   if (id === 'tiles') return img('tiles-2.jpg', 'center', '#5A6852', 'A Pinyin Tiles example board with horizontal and vertical words', 'background-size:contain;background-repeat:no-repeat')
   if (id === 'puzzle') return img('puzzle-2.jpg', 'center', '#2E412C', 'A Pinyin Puzzle board with across and down clue lists', 'background-size:contain;background-repeat:no-repeat')
   if (id === 'phrasepath-notes') return img('phrasepath-notes-preview.svg', 'center', '#E8EBE2', 'PhrasePath travel notes and trip map preview')
   if (id === 'phrasepath') return '<div class="cart phrasepath-art" role="img" aria-label="PhrasePath: Shanghai to Suzhou journey with photo markers and a Chinese travel phrase"><img src="/assets/phrasepath-banner-20261201.webp" alt="" loading="lazy" decoding="async"></div>'
-  if (id === 'dash') return img('alongside-1.jpg', 'left top', '#1B1C18', 'AlongSide whiteboard with the import menu and saved words panel')
+  if (id === 'dash') return '<div class="cart alongside-art" role="img" aria-label="AlongSide for PC and Mac: HSK curriculum, Import Curriculum below the heading, teaching whiteboard, saved words and class activities"><img src="/assets/alongside-hsk-pc-mac-20261201.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"></div>'
   if (id === 'poly') return img('polyflow-1.jpg', 'center bottom', '#24211C', 'PolyFlow advancing a lyric line with pinyin and English over a piano keyboard')
   if (id === 'lyric') return '<div class="cart lyricsync-art" role="img" aria-label="LyricSync for YouTube: yellow selection around embedded Hanzi lyrics and a dark OCR results panel with Hanzi, pinyin and English. Capture and edit lyrics from YouTube. Personal use only"><img src="/assets/lyricsync-card-20261201.webp" alt="" loading="lazy" decoding="async"></div>'
   if (id === 'dual') return '<div class="cart dual-subs-art" role="img" aria-label="Dual Subs for YouTube: music video with multilingual subtitles, the Dual Subs toolbar and saved words. Real Videos. MultiLingual subtitles. Curated Lyrics. Saved Words. Personal use only"><img src="/assets/dual-subs-card-20261201.webp" alt="" loading="lazy" decoding="async"></div>'
@@ -153,7 +153,7 @@ export function appCard(app, s) {
   const url = appUrl(app)
   const download = Array.isArray(s.downloads) ? s.downloads.find(d => d.slot === app.slot) : null
   const extraInstalls = (app.extraInstalls || []).map(item => `<button class="btn ghost" data-nav="downloads">${esc(item.label)}</button>`).join('')
-  const approvedCardPage = app.id === 'dual' ? 'dual-subs' : app.id === 'lyric' ? 'lyricsync' : null
+  const approvedCardPage = app.id === 'dual' ? 'dual-subs' : app.id === 'lyric' ? 'lyricsync' : app.id === 'dash' ? 'alongside' : null
   const act = app.st === 'ok' ? `${app.slot ? `<button class="btn ghost" data-nav="downloads">${esc(app.installLabel || 'Install')}</button>` : ''}${extraInstalls}<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-open="${app.id}">Open</a>`
     : app.st === 'soon' ? '<button class="btn ghost" disabled>Coming soon</button>'
       : `<button class="btn ghost" data-nav="downloads">Get</button>`
@@ -261,28 +261,53 @@ function downloadsFor(s, filter, empty = 'Nothing here yet.') {
 
 // "Install on this device": the hub as an app on Android, tablets, iPhone, iPad, Windows and Mac. Hidden when it already is one.
 const INSTALL_TEXT = {
-  prompt: 'Add the hub to your home screen or desktop. It opens in its own window and always shows the latest version.',
+  prompt: 'Add the Hub to your home screen or desktop. It opens in its own window.',
   ios: 'On iPhone and iPad, tap the Share button, then choose Add to Home Screen.',
-  browser: "In your browser's menu, choose Install app or Add to Home screen. Chrome and Edge also show an install icon in the address bar.",
+  browser: 'Add the Hub to your home screen or desktop. Select Install for the steps for your browser.',
 }
 export function installCard(mode) {
   if (!INSTALL_TEXT[mode]) return ''
-  return `<div class="c" data-install-card="${mode}"><div class="t">Install LiANN HUB on this device</div><div class="s">Android, tablets, iPhone, iPad, Windows and Mac</div>
-  <div class="d">${esc(INSTALL_TEXT[mode])}</div>${mode === 'prompt' ? '<div class="acts"><button class="btn" data-install>Install</button></div>' : ''}</div>`
+  const steps = mode === 'ios'
+    ? '<p>Open the Hub in Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Turn on <strong>Open as Web App</strong> if offered, then tap <strong>Add</strong>.</p>'
+    : '<p><strong>Chrome or Edge:</strong> use the install icon in the address bar, or open the browser menu and choose <strong>Install LiANN HUB</strong>, <strong>Install app</strong> or <strong>Add to Home screen</strong>. Menu wording varies by device.</p><p><strong>Safari on Mac:</strong> choose <strong>File → Add to Dock</strong>, then <strong>Add</strong>. On iPhone or iPad, use <strong>Share → Add to Home Screen</strong>.</p><p>If an install option is unavailable, open the Hub in an up-to-date Chrome, Edge or Safari browser. You can also continue using the Hub in this browser.</p>'
+  return `<article class="c hub-install" data-install-card="${mode}" aria-labelledby="hub-install-title">
+    <header class="hub-install-heading"><h3 id="hub-install-title">Install LiANN Hub</h3><p>Your LiANN apps, together.</p></header>
+    <div class="hub-install-art"><img src="assets/hub-install-devices-20261201.webp" width="1536" height="1024" alt="LiANN Hub on a desktop, tablet and phone, showing the AlongSide and Dual Subs cards and LiANN app icons." decoding="async"></div>
+    <div class="hub-install-footer"><div><p class="hub-install-lead">Add to your home screen or desktop</p><p class="muted">Android &amp; tablets · iPhone &amp; iPad<br>Windows &amp; Mac</p></div><button class="btn hub-install-button" data-install aria-controls="hub-install-help" aria-expanded="false">Install</button></div>
+    <p class="hub-install-note muted">${esc(INSTALL_TEXT[mode])}</p>
+    <div id="hub-install-help" class="hub-install-help" role="region" aria-labelledby="hub-install-help-title" tabindex="-1" hidden><h4 id="hub-install-help-title">Install on this device</h4>${steps}<button class="btn ghost" data-install-close>Close instructions</button></div>
+  </article>`
 }
 
 function pDownloads(s) {
   const visible = d => d.product !== 'figures' && d.product !== 'bella-liann'
-  const section = (id, title, description, empty) => `<section class="sec" data-download-platform="${id}" aria-labelledby="downloads-${id}"><div class="sechead"><h2 id="downloads-${id}">${title}</h2></div><p class="muted">${description}</p>${downloadsFor(s, d => visible(d) && downloadPlatform(d) === id, empty)}</section>`
-  return `<section class="sec"><div class="sechead"><h2>Downloads</h2><span class="muted" style="font-size:.85rem">Choose your device</span></div>
-  <p class="muted">LiANN Hub brings your apps together. Install the Hub, then choose individual apps for your device. Test builds are labelled on each card.</p>
-  ${installCard(s.install) ? `<div class="grid">${installCard(s.install)}</div>` : ''}
-  </section>
-  ${section('android', 'Android', 'For Android phones, tablets and foldable devices. Google Play links will appear when the store releases are available.', 'Android downloads will appear after their builds are verified.')}
-  ${section('ios', 'iOS · iPhone &amp; iPad', 'For iPhone and iPad. Install individual apps through the App Store, or through TestFlight during testing.', 'iPhone and iPad apps are being prepared. App Store and TestFlight installation links will appear here when available.')}
-  ${section('pc', 'PC', 'Windows PCs and Surface tablets, plus desktop browser extensions. Check each card for its supported platform.', 'PC downloads will appear after their builds are verified.')}
-  ${section('resources', 'Books, artwork &amp; resources', 'Printable activities, artwork and other files for use across your devices.', 'More resources will appear here when available.')}
-  <section class="sec"><p class="muted" style="margin:0;font-size:.85rem">Verified file downloads include their version, size and SHA-256 checksum in the <a href="data/downloads.json" style="color:inherit">downloads manifest</a>. A prepared build is not an App Store, Google Play or Microsoft Store release.</p></section>`
+  const platforms = [
+    ['windows', 'Windows PC', 'Windows PCs and Surface tablets.'],
+    ['android', 'Android', 'Android phones, tablets and foldable devices.'],
+    ['mac', 'Mac', 'Check whether your Mac uses Intel or Apple Silicon.'],
+    ['ios', 'iOS · iPhone &amp; iPad', 'App Store and TestFlight links will appear when available.'],
+    ['desktop-tools', 'Desktop browser &amp; web tools', 'Browser extensions and offline web packages; check each card for compatibility.'],
+    ['resources', 'Books, artwork &amp; resources', 'Printable activities, artwork and other files for use across devices.'],
+  ]
+  const nav = globalThis.navigator
+  const ua = nav?.userAgent || ''
+  const current = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && nav?.maxTouchPoints > 1) ? 'ios' : /Windows/i.test(ua) ? 'windows' : /Macintosh|Mac OS/i.test(ua) ? 'mac' : ''
+  const grouped = id => {
+    const match = d => visible(d) && downloadPlatform(d) === id
+    if (!Array.isArray(s.downloads) || id === 'resources') return downloadsFor(s, match)
+    const list = s.downloads.filter(match)
+    if (!list.length) return '<div class="empty">Downloads will appear after their builds are verified.</div>'
+    return DOWNLOAD_FUNCTIONS.map(([key, title]) => {
+      const items = list.filter(d => downloadFunction(d) === key)
+      return items.length ? '<div data-download-function="' + key + '"><h3>' + esc(title) + '</h3><div class="grid">' + items.map(downloadCard).join('') + '</div></div>' : ''
+    }).join('')
+  }
+  const ordered = [...platforms].sort((a,b) => Number(b[0] === current) - Number(a[0] === current))
+  return '<section class="sec"><div class="sechead"><h2>Downloads</h2><span class="muted">Choose your device</span></div><p class="muted">Select your operating system, then find applications by function. Test builds are labelled on each card.</p>' +
+    installCard(s.install) +
+    '<nav aria-label="Download platforms" class="acts" style="display:flex;flex-wrap:wrap;gap:8px">' + platforms.map(([id,title]) => '<a class="btn ghost" href="#downloads" data-download-jump="' + id + '">' + title + (id === current ? ' · This device' : '') + '</a>').join('') + '</nav></section>' +
+    ordered.map(([id,title,description]) => '<section class="sec" data-download-platform="' + id + '" aria-labelledby="downloads-' + id + '"><div class="sechead"><h2 id="downloads-' + id + '">' + title + '</h2></div><p class="muted">' + description + '</p>' + grouped(id) + '</section>').join('') +
+    '<section class="sec"><p class="muted">Verified file downloads include their version, size and SHA-256 checksum in the <a href="data/downloads.json" style="color:inherit">downloads manifest</a>. A prepared build is not an App Store, Google Play or Microsoft Store release.</p></section>'
 }
 
 function pRead(s) {
@@ -631,4 +656,5 @@ function vInstitutionHub(s) {
     <div style="margin-top:20px"><button class="btn ghost" id="signout">Sign out</button></div>
   </div></div>`
 }
+
 

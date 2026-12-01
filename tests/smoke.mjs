@@ -127,22 +127,73 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
   await step(`${tag}: Downloads withholds private tester builds`, async () => {
     await page.goto(url + '#downloads'); await page.locator('[data-slot]').first().waitFor()
     assert.match(await page.locator('[data-install-card]').first().getAttribute('data-install-card'), /^(prompt|browser)$/, 'the Downloads page offers to install the hub on this device')
-    assert.match(await page.locator('[data-install-card]').first().innerText(), /Install LiANN HUB on this device/)
-    for (const platform of ['android', 'ios', 'pc', 'resources']) assert.equal(await page.locator(`[data-download-platform="${platform}"]`).count(), 1)
+    assert.match(await page.locator('[data-install-card]').first().innerText(), /Install LiANN Hub/)
+    await page.locator('.hub-install-art img').waitFor()
+    await page.locator('.hub-install-art img').evaluate(img => img.decode())
+    assert.ok(await page.locator('.hub-install-art img').evaluate(img => img.naturalWidth > 0), 'the approved installation artwork loads')
+    await page.evaluate(() => {
+      const event = new Event('beforeinstallprompt', { cancelable: true })
+      event.prompt = async () => { window.installPromptCalls = (window.installPromptCalls || 0) + 1 }
+      event.userChoice = Promise.resolve({ outcome: 'dismissed' })
+      window.dispatchEvent(event)
+    })
+    await page.locator('[data-install-card="prompt"]').waitFor()
+    await page.locator('[data-install]').click()
+    await page.locator('[data-install-card="browser"]').waitFor()
+    assert.equal(await page.evaluate(() => window.installPromptCalls), 1, 'Install invokes the native browser prompt exactly once')
+    await page.locator('[data-install]').click()
+    await page.locator('#hub-install-help').waitFor({ state: 'visible' })
+    assert.equal(await page.locator('[data-install]').getAttribute('aria-expanded'), 'true')
+    await page.getByRole('button', { name: 'Close instructions' }).click()
+    assert.equal(await page.locator('#hub-install-help').isVisible(), false)
+    await noOverflow(page)
+    try {
+      for (const width of [320, 390, 768, 1280]) {
+        await page.setViewportSize({ width, height: 900 })
+        await noOverflow(page)
+        const size = await page.locator('[data-install]').boundingBox()
+        assert.ok(size.width >= 44 && size.height >= 44, `${width}px: Install remains a usable touch target`)
+        assert.ok(await page.locator('.hub-install-footer').evaluate(footer => {
+          const copy = footer.firstElementChild.getBoundingClientRect(), button = footer.lastElementChild.getBoundingClientRect()
+          return copy.right <= button.left + 1 || copy.bottom <= button.top + 1
+        }), `${width}px: installation copy never overlaps the button`)
+      }
+    } finally { await page.setViewportSize(viewport) }
+    for (const platform of ['windows', 'android', 'mac', 'ios', 'desktop-tools', 'resources']) assert.equal(await page.locator(`[data-download-platform="${platform}"]`).count(), 1)
     assert.equal(await page.locator('[data-download-platform="ios"] a[download]').count(), 0, 'unreleased iOS apps never offer an installer')
     assert.equal(await page.locator('[data-download-platform="android"] [data-slot="phrasepath/android-test"]').count(), 1)
-    assert.equal(await page.locator('[data-download-platform="pc"] [data-slot="phrasepath/windows-test"]').count(), 1)
-    assert.equal(await page.locator('[data-slot]').count(), 30, 'the reserved figures and comic slots are hidden from Downloads')
-    assert.equal(await page.locator('[data-slot] a[download]').count(), 22, 'the public downloads include the PhrasePath Android and Windows test apps')
-    assert.equal(await page.locator('[data-slot="phrasepath/android-test"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/phrasepath/android/0.1.0-test.3/649a7adad45a3a5555d4a35abfb04930afcb1c1e/PhrasePath-0.1.0-test.3.apk')
+    assert.equal(await page.locator('[data-download-platform="windows"] [data-download-function="travel"] [data-slot="phrasepath/windows-test"]').count(), 1)
+    assert.equal(await page.locator('[data-download-platform="windows"] [data-download-function="music"] [data-slot="polyflow/windows"]').count(), 1)
+    for (const slot of ['hub/mac-x64', 'hub/mac-arm64']) assert.equal(await page.locator(`[data-download-platform="mac"] [data-download-function="hub"] [data-slot="${slot}"]`).count(), 1)
+    for (const slot of ['lyricsync/extension', 'dualsubs/extension']) assert.equal(await page.locator(`[data-download-platform="desktop-tools"] [data-download-function="music"] [data-slot="${slot}"]`).count(), 1)
+    await page.locator('[data-download-jump="mac"]').click()
+    assert.equal(new URL(page.url()).hash, '#downloads', 'platform navigation preserves the Hub route')
+    assert.ok(await page.locator('#downloads-mac').evaluate(el => {
+      const heading = el.getBoundingClientRect(), main = el.closest('main').getBoundingClientRect()
+      // Scrolling rounds to whole CSS pixels while layout retains fractional pixels.
+      return heading.top >= main.top - 1 && heading.bottom <= Math.min(main.bottom, innerHeight) + 1
+    }), 'platform navigation brings the requested heading into the content pane')
+    assert.equal(await page.locator('[data-slot]').count(), 37, 'the reserved figures and comic slots are hidden from Downloads')
+    assert.equal(await page.locator('[data-slot] a[download]').count(), 30, 'the public downloads include the PhrasePath Android and Windows test apps')
+    assert.equal(await page.locator('[data-slot="phrasepath/android-test"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/phrasepath/android/0.1.0-test.4/699b72c3f48c9b486c69a44fb3c11880281c2379/PhrasePath-0.1.0-test.4.apk')
     assert.match(await page.locator('[data-slot="phrasepath/android-test"]').innerText(), /Samsung device testing is pending/)
     assert.match(await page.locator('[data-slot="phrasepath/windows-test"] a[download]').getAttribute('href'), /PhrasePath-Setup-0\.1\.0-test\.1\.exe$/)
     assert.match(await page.locator('[data-slot="phrasepath/windows-test"]').innerText(), /Unsigned test installer; real-device location testing is pending/)
     assert.equal(await page.locator('[data-slot="lyricsync/extension"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/lyricsync/chrome-edge/0.9.31/LyricSync-v0.9.31-hub-public-20261021.zip?v=9860fee62532')
     assert.equal(await page.locator('[data-slot="dualsubs/extension"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/dual-subs/chrome-edge/0.16.120/dual-subs-v0.16.120-free-hub-public-20261021.zip?v=3dbaeb17ccb1')
-    for (const slot of ['mahjong-tones/test-build', 'alongside/android-test', 'alongside/windows']) assert.equal(await page.locator(`[data-slot="${slot}"] a[download]`).count(), 0)
+    for (const slot of ['mahjong-tones/test-build', 'alongside/android-test']) assert.equal(await page.locator(`[data-slot="${slot}"] a[download]`).count(), 0)
+    for (const slot of ['alongside/windows', 'alongside/mac-arm64', 'alongside/mac-x64']) assert.equal(await page.locator(`[data-slot="${slot}"] a[download]`).count(), 1)
     for (const [slot, file] of [['hub/windows', /LiANN-HUB-Setup-0\.1\.0\.exe/], ['hub/mac-x64', /LiANN-HUB-0\.1\.0-x64\.dmg/], ['hub/mac-arm64', /LiANN-HUB-0\.1\.0-arm64\.dmg/]]) assert.match(await page.locator(`[data-slot="${slot}"] a[download]`).getAttribute('href'), file)
-    assert.match(await page.locator('[data-slot="polyflow/windows"] a[download]').getAttribute('href'), /PolyFlow-Setup-0\.1\.1\.exe$/)
+    assert.match(await page.locator('[data-slot="polyflow/windows"] a[download]').getAttribute('href'), /PolyFlow-Setup-0\.1\.2\.exe$/)
+    for (const product of ['polyflow', 'readreveal']) {
+      for (const platform of ['windows', 'mac-x64', 'mac-arm64']) {
+        const os = platform === 'windows' ? 'windows' : 'mac'
+        const category = product === 'polyflow' ? 'music' : 'reading'
+        const card = page.locator(`[data-download-platform="${os}"] [data-download-function="${category}"] [data-slot="${product}/${platform}"]`)
+        assert.equal(await card.locator('a[download]').count(), 1)
+        assert.match(await card.innerText(), /unsigned preview/i)
+      }
+    }
     assert.equal(await page.locator('[data-slot="kids/stickers/bella"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/kids/stickers/2026-10-14/bella-sticker-1440px-upscaled-full.png?v=5ffdac')
     assert.doesNotMatch(await page.locator('main').innerText(), /signing|redistribution/i)
     await noOverflow(page); await shot(page, `${tag}-downloads`)
@@ -328,7 +379,7 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
     assert.match(await page.locator('.pmain').innerText(), /Studio[\s\S]*Performance[\s\S]*Light/)
     const browserOS = await page.evaluate(() => /windows/i.test(navigator.userAgent) ? 'windows' : /android/i.test(navigator.userAgent) ? 'android' : 'web')
     assert.equal(await page.locator('.prows .prow').first().getAttribute('data-os'), browserOS, 'the browser device row leads')
-    assert.match(await page.locator('.prow[data-os="windows"] a[download]').getAttribute('href'), /PolyFlow-Setup-0\.1\.1\.exe$/, 'the Windows file comes from the manifest')
+    assert.match(await page.locator('.prow[data-os="windows"] a[download]').getAttribute('href'), /PolyFlow-Setup-0\.1\.2\.exe$/, 'the Windows file comes from the manifest')
     assert.match(await page.locator('.prow[data-os="android"] a[download]').getAttribute('href'), /PolyFlow-Android-0\.1\.1\.apk$/)
     assert.equal(await page.locator('.prow[data-os="android"] button[disabled]').innerText(), 'Coming to Google Play')
     await noOverflow(page); await shot(page, `${tag}-product-polyflow`)
@@ -627,4 +678,5 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
 await browser.close(); server.close(() => {})
 if (failures) { console.log(`${failures} smoke step(s) failed`); process.exit(1) }
 console.log('Smoke test passed')
+
 
