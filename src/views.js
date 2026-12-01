@@ -4,7 +4,7 @@ import { workspaceRail, workspacePage } from './workspace.js'
 import { config, APPS, NAV, CODE_LENGTH, appUrl } from './config.js'
 import { ADMIN_SECTIONS, adminRailSection, canUseAdmin } from './admin.js'
 import { campaigns, selectedCampaign } from './campaigns.js'
-import { formatBytes, downloadPlatform } from './downloads.js'
+import { formatBytes, downloadPlatform, downloadFunction, DOWNLOAD_FUNCTIONS } from './downloads.js'
 import { clampPage, visiblePages } from './comics.js'
 import { watermarkStyle } from './pages.js'
 
@@ -273,16 +273,33 @@ export function installCard(mode) {
 
 function pDownloads(s) {
   const visible = d => d.product !== 'figures' && d.product !== 'bella-liann'
-  const section = (id, title, description, empty) => `<section class="sec" data-download-platform="${id}" aria-labelledby="downloads-${id}"><div class="sechead"><h2 id="downloads-${id}">${title}</h2></div><p class="muted">${description}</p>${downloadsFor(s, d => visible(d) && downloadPlatform(d) === id, empty)}</section>`
-  return `<section class="sec"><div class="sechead"><h2>Downloads</h2><span class="muted" style="font-size:.85rem">Choose your device</span></div>
-  <p class="muted">LiANN Hub brings your apps together. Install the Hub, then choose individual apps for your device. Test builds are labelled on each card.</p>
-  ${installCard(s.install) ? `<div class="grid">${installCard(s.install)}</div>` : ''}
-  </section>
-  ${section('android', 'Android', 'For Android phones, tablets and foldable devices. Google Play links will appear when the store releases are available.', 'Android downloads will appear after their builds are verified.')}
-  ${section('ios', 'iOS · iPhone &amp; iPad', 'For iPhone and iPad. Install individual apps through the App Store, or through TestFlight during testing.', 'iPhone and iPad apps are being prepared. App Store and TestFlight installation links will appear here when available.')}
-  ${section('pc', 'PC', 'Windows PCs and Surface tablets, plus desktop browser extensions. Check each card for its supported platform.', 'PC downloads will appear after their builds are verified.')}
-  ${section('resources', 'Books, artwork &amp; resources', 'Printable activities, artwork and other files for use across your devices.', 'More resources will appear here when available.')}
-  <section class="sec"><p class="muted" style="margin:0;font-size:.85rem">Verified file downloads include their version, size and SHA-256 checksum in the <a href="data/downloads.json" style="color:inherit">downloads manifest</a>. A prepared build is not an App Store, Google Play or Microsoft Store release.</p></section>`
+  const platforms = [
+    ['windows', 'Windows PC', 'Windows PCs and Surface tablets.'],
+    ['android', 'Android', 'Android phones, tablets and foldable devices.'],
+    ['mac', 'Mac', 'Check whether your Mac uses Intel or Apple Silicon.'],
+    ['ios', 'iOS · iPhone &amp; iPad', 'App Store and TestFlight links will appear when available.'],
+    ['desktop-tools', 'Desktop browser &amp; web tools', 'Browser extensions and offline web packages; check each card for compatibility.'],
+    ['resources', 'Books, artwork &amp; resources', 'Printable activities, artwork and other files for use across devices.'],
+  ]
+  const nav = globalThis.navigator
+  const ua = nav?.userAgent || ''
+  const current = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && nav?.maxTouchPoints > 1) ? 'ios' : /Windows/i.test(ua) ? 'windows' : /Macintosh|Mac OS/i.test(ua) ? 'mac' : ''
+  const grouped = id => {
+    const match = d => visible(d) && downloadPlatform(d) === id
+    if (!Array.isArray(s.downloads) || id === 'resources') return downloadsFor(s, match)
+    const list = s.downloads.filter(match)
+    if (!list.length) return '<div class="empty">Downloads will appear after their builds are verified.</div>'
+    return DOWNLOAD_FUNCTIONS.map(([key, title]) => {
+      const items = list.filter(d => downloadFunction(d) === key)
+      return items.length ? '<div data-download-function="' + key + '"><h3>' + esc(title) + '</h3><div class="grid">' + items.map(downloadCard).join('') + '</div></div>' : ''
+    }).join('')
+  }
+  const ordered = [...platforms].sort((a,b) => Number(b[0] === current) - Number(a[0] === current))
+  return '<section class="sec"><div class="sechead"><h2>Downloads</h2><span class="muted">Choose your device</span></div><p class="muted">Select your operating system, then find applications by function. Test builds are labelled on each card.</p>' +
+    (installCard(s.install) ? '<div class="grid">' + installCard(s.install) + '</div>' : '') +
+    '<nav aria-label="Download platforms" class="acts" style="display:flex;flex-wrap:wrap;gap:8px">' + platforms.map(([id,title]) => '<a class="btn ghost" href="#downloads" data-download-jump="' + id + '">' + title + (id === current ? ' · This device' : '') + '</a>').join('') + '</nav></section>' +
+    ordered.map(([id,title,description]) => '<section class="sec" data-download-platform="' + id + '" aria-labelledby="downloads-' + id + '"><div class="sechead"><h2 id="downloads-' + id + '">' + title + '</h2></div><p class="muted">' + description + '</p>' + grouped(id) + '</section>').join('') +
+    '<section class="sec"><p class="muted">Verified file downloads include their version, size and SHA-256 checksum in the <a href="data/downloads.json" style="color:inherit">downloads manifest</a>. A prepared build is not an App Store, Google Play or Microsoft Store release.</p></section>'
 }
 
 function pRead(s) {
