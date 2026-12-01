@@ -1,7 +1,7 @@
 {
   "name": "phrasepath-desktop",
   "private": true,
-  "version": "0.1.0-test.1",
+  "version": "0.1.0-test.2",
   "description": "PhrasePath for Windows — LWL trip planning and journey review",
   "author": "YOLO TECH LTD",
   "main": "main.cjs",

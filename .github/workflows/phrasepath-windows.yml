@@ -36,7 +36,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $target = Join-Path $env:RUNNER_TEMP 'phrasepath-installed'
-          $setup = Start-Process -FilePath (Resolve-Path 'dist/PhrasePath-Setup-0.1.0-test.1.exe') -ArgumentList @('/S', "/D=$target") -PassThru
+          $setup = Start-Process -FilePath (Resolve-Path 'dist/PhrasePath-Setup-0.1.0-test.2.exe') -ArgumentList @('/S', "/D=$target") -PassThru
           if (-not $setup.WaitForExit(60000)) { $setup.Kill(); throw 'Installer timed out' }
           if ($setup.ExitCode -ne 0) { throw "Installer exit $($setup.ExitCode)" }
           $exe = Join-Path $target 'PhrasePath.exe'
@@ -53,15 +53,15 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $name = 'PhrasePath-Setup-0.1.0-test.1.exe'
+          $name = 'PhrasePath-Setup-0.1.0-test.2.exe'
           New-Item -ItemType Directory -Path release -Force | Out-Null
           Copy-Item "dist/$name" "release/$name"
           $sha = (Get-FileHash "release/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
           $bytes = (Get-Item "release/$name").Length
           "$sha  $name" | Set-Content release/SHA256SUMS.txt -Encoding utf8NoBOM
-          $release = @{version='0.1.0-test.1'; product='phrasepath'; platform='windows-x64'; appId='com.lwliann.phrasepath.desktop'; sourceCommit=$env:GITHUB_SHA; file=$name; bytes=$bytes; sha256=$sha; signed=$false; installerSmoke='passed'; physicalLocation='not tested'}
+          $release = @{version='0.1.0-test.2'; product='phrasepath'; platform='windows-x64'; appId='com.lwliann.phrasepath.desktop'; sourceCommit=$env:GITHUB_SHA; file=$name; bytes=$bytes; sha256=$sha; signed=$false; installerSmoke='passed'; physicalLocation='not tested'}
           $release | ConvertTo-Json | Set-Content release/release.json -Encoding utf8NoBOM
-          "PhrasePath Windows 0.1.0-test.1`nCommit: $env:GITHUB_SHA`nUnsigned test installer; not a Microsoft Store release.`nWindows installation and packaged launch checks passed; real sign-in and physical location remain acceptance checks." | Set-Content release/BUILD.txt -Encoding utf8NoBOM
+          "PhrasePath Windows 0.1.0-test.2`nCommit: $env:GITHUB_SHA`nUnsigned test installer; not a Microsoft Store release.`nWindows installation and packaged launch checks passed; real sign-in and physical location remain acceptance checks." | Set-Content release/BUILD.txt -Encoding utf8NoBOM
           Get-Content release/SHA256SUMS.txt | Out-File $env:GITHUB_STEP_SUMMARY -Append
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -92,17 +92,17 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
-          prefix="phrasepath/windows/0.1.0-test.1/$GITHUB_SHA"
+          prefix="phrasepath/windows/0.1.0-test.2/$GITHUB_SHA"
           listing=$(curl --fail --silent --show-error --get --data-urlencode "prefix=$prefix/" --data-urlencode 'per_page=1' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/r2/buckets/liann-downloads/objects")
           jq -e '.success == true and (.result | length) == 0' <<< "$listing" > /dev/null
-          for name in PhrasePath-Setup-0.1.0-test.1.exe SHA256SUMS.txt release.json BUILD.txt; do
+          for name in PhrasePath-Setup-0.1.0-test.2.exe SHA256SUMS.txt release.json BUILD.txt; do
             type='text/plain; charset=utf-8'
             [[ "$name" == *.exe ]] && type='application/vnd.microsoft.portable-executable'
             [[ "$name" == *.json ]] && type='application/json'
             npx wrangler r2 object put "liann-downloads/$prefix/$name" --file "release/$name" --content-type "$type" --remote
           done
           base="https://downloads.lwliann.com/$prefix"
-          curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 5 "$base/PhrasePath-Setup-0.1.0-test.1.exe" --output "$RUNNER_TEMP/PhrasePath.exe"
+          curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 5 "$base/PhrasePath-Setup-0.1.0-test.2.exe" --output "$RUNNER_TEMP/PhrasePath.exe"
           expected=$(jq -r .sha256 release/release.json)
           test "$(sha256sum "$RUNNER_TEMP/PhrasePath.exe" | cut -d ' ' -f 1)" = "$expected"
-          echo "Windows test installer: $base/PhrasePath-Setup-0.1.0-test.1.exe" >> "$GITHUB_STEP_SUMMARY"
+          echo "Windows test installer: $base/PhrasePath-Setup-0.1.0-test.2.exe" >> "$GITHUB_STEP_SUMMARY"
