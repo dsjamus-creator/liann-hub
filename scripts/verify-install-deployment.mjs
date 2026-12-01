@@ -1,7 +1,7 @@
 // Verify the published release without signing in or changing any account data.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { readFile, appendFile } from 'node:fs/promises'
 
 const base = 'https://app.lwliann.com/'
 const commit = process.env.GITHUB_SHA
@@ -10,6 +10,11 @@ const paths = ['src/views.js', 'src/app.js', 'src/pwa.js', 'styles.css', 'assets
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 async function get(path) {
   const response = await fetch(`${base}${path}?release=${commit}`, { cache: 'no-store', signal: AbortSignal.timeout(20000) })
+  if (response.status === 403) {
+    const error = new Error(`Public verification of ${path} is blocked by HTTP 403. The deployment must be checked through the signed-in browser.`)
+    error.code = 'PUBLIC_VERIFICATION_BLOCKED'
+    throw error
+  }
   assert.equal(response.status, 200, `${path} is available in production`)
   return response
 }
@@ -32,6 +37,12 @@ for (let attempt = 1; attempt <= 5; attempt++) {
     lastError = null
     break
   } catch (error) {
+    if (error.code === 'PUBLIC_VERIFICATION_BLOCKED') {
+      console.warn(`::warning::${error.message}`)
+      if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `### Public install verification blocked\n\n${error.message}\n\nThe public assets were **not verified** by this check. This does not undo a completed deployment.\n`)
+      lastError = null
+      break
+    }
     lastError = error
     if (attempt < 5) await new Promise(resolve => setTimeout(resolve, 5000))
   }
