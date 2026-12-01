@@ -139,7 +139,8 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
     assert.equal(new URL(page.url()).hash, '#downloads', 'platform navigation preserves the Hub route')
     assert.ok(await page.locator('#downloads-mac').evaluate(el => {
       const heading = el.getBoundingClientRect(), main = el.closest('main').getBoundingClientRect()
-      return heading.top >= main.top && heading.bottom <= Math.min(main.bottom, innerHeight)
+      // Scrolling rounds to whole CSS pixels while layout retains fractional pixels.
+      return heading.top >= main.top - 1 && heading.bottom <= Math.min(main.bottom, innerHeight) + 1
     }), 'platform navigation brings the requested heading into the content pane')
     assert.equal(await page.locator('[data-slot]').count(), 35, 'the reserved figures and comic slots are hidden from Downloads')
     assert.equal(await page.locator('[data-slot] a[download]').count(), 27, 'the public downloads include the PhrasePath Android and Windows test apps')
