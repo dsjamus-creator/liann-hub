@@ -6,6 +6,7 @@ import LiANNCore
 
 @MainActor final class JourneyRecorder: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var recording = false
+    @Published var starting = false
     @Published var status = "Recording is off."
     @Published var queued = 0
     @Published var accuracy: String = ""
@@ -14,6 +15,7 @@ import LiANNCore
     private let queue: LocationQueue
     private var batch: JourneyBatch?
     private var previous: Observation?
+    private var captureWork: Task<Void, Never>?
     private var flushing = false
     private var ready = false
     private var startGeneration = 0
@@ -30,9 +32,10 @@ import LiANNCore
         timer = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in Task { @MainActor in await self?.flush() } }
     }
     func start(trip: String) async {
-        guard ready, UIApplication.shared.applicationState == .active, !recording, let s = await api.session() else { status = "Sign in and start recording while the app is open."; return }
+        guard ready, UIApplication.shared.applicationState == .active, !recording, !starting, let s = await api.session() else { status = "Sign in and start recording while the app is open."; return }
         guard location.authorizationStatus == .authorizedWhenInUse || location.authorizationStatus == .authorizedAlways else { location.requestWhenInUseAuthorization(); status = "Allow location access, then tap Start recording again."; return }
-        startGeneration += 1; let run = startGeneration
+        startGeneration += 1; let run = startGeneration; starting = true
+        defer { if run == startGeneration { starting = false } }
         do {
             await flush()
             let existing = await queue.all(account: s.account)
@@ -40,15 +43,16 @@ import LiANNCore
             let b = try await queue.begin(account: s.account, trip: trip); batch = b
             // Start must be acknowledged online so browser and phone cannot both own a trip recording.
             _ = try await api.call("/api/phrasepath/trips/\(trip)/native/start", method: "POST", body: ["accountId": s.account, "sessionId": b.id, "build": "ios-0.1.0-test.1", "source": "ios_corelocation"], account: s.account)
-            guard run == startGeneration, await api.session()?.account == s.account, UIApplication.shared.applicationState == .active else { try await queue.close(b.id, account: s.account); batch = nil; await flush(); return }
+            guard run == startGeneration, await api.session()?.account == s.account, UIApplication.shared.applicationState == .active else { try await queue.close(b.id, account: s.account); if batch?.id == b.id { batch = nil }; await flush(); return }
             try await queue.markStarted(b.id, account: s.account); batch = b; previous = nil
             location.allowsBackgroundLocationUpdates = true; location.startUpdatingLocation(); recording = true
             status = "Recording journey locations. Audio is never recorded."
-        } catch { let failure = error.localizedDescription; await stop(); status = failure }
+        } catch { if run == startGeneration { let failure = error.localizedDescription; await stop(); status = failure } }
     }
     func stop() async {
-        startGeneration += 1
+        startGeneration += 1; starting = false
         location.stopUpdatingLocation(); location.allowsBackgroundLocationUpdates = false; recording = false
+        await captureWork?.value; captureWork = nil
         if let b = batch { do { try await queue.close(b.id, account: b.account) } catch { status = "Could not close the recording. Queued locations are retained." } }
         batch = nil; previous = nil; status = "Recording stopped. Uploading saved observations when connected."; await flush()
     }
@@ -58,11 +62,23 @@ import LiANNCore
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard recording, let b = batch else { return }
         let precise = manager.accuracyAuthorization == .fullAccuracy
+        var observations: [Observation] = []
         for fix in locations {
             let observation = Observation(latitude: fix.coordinate.latitude, longitude: fix.coordinate.longitude, accuracy: fix.horizontalAccuracy, precise: precise, mock: fix.sourceInformation?.isSimulatedBySoftware ?? false, captured: fix.timestamp, previous: previous, speed: fix.speed, speedAccuracy: fix.speedAccuracy, course: fix.course, altitude: fix.altitude, verticalAccuracy: fix.verticalAccuracy)
             if observation.quality == "accepted" { previous = observation }
             accuracy = "\(precise ? "Precise" : "Approximate") · ±\(Int(max(0, fix.horizontalAccuracy))) m · \(fix.timestamp.formatted(date: .omitted, time: .standard))"
-            Task { do { try await queue.append(observation, session: b.id, account: b.account); await flush() } catch { await stop(); status = "Location storage failed. Recording stopped to protect your saved journey." } }
+            observations.append(observation)
+        }
+        let preceding = captureWork
+        captureWork = Task {
+            await preceding?.value
+            do { for observation in observations { try await queue.append(observation, session: b.id, account: b.account) }; Task { await flush() } }
+            catch {
+                if batch?.id == b.id {
+                    location.stopUpdatingLocation(); recording = false
+                    Task { await stop(); status = "Location storage failed. Recording stopped to protect your saved journey." }
+                }
+            }
         }
     }
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) { status = "Location unavailable. Previously saved observations are retained." }

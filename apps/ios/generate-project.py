@@ -18,7 +18,8 @@ for app in apps:
  project['targets'][name]={'type':'application','platform':'iOS','sources':['App',{'path':'catalogue.json','buildPhase':'resources'},{'path':str(out.relative_to(root))+'/Assets.xcassets','buildPhase':'resources'}],'info':{'path':str(out.relative_to(root))+'/Info.plist','properties':info},'settings':{'base':{'PRODUCT_BUNDLE_IDENTIFIER':app['bundle'],'ASSETCATALOG_COMPILER_APPICON_NAME':'AppIcon'}},'dependencies':[{'package':'LiANNCore'},{'sdk':'CoreLocation.framework'},{'sdk':'CoreMIDI.framework'},{'sdk':'WebKit.framework'}]}
  project['schemes'][name]={'build':{'targets':{name:'all'}}}
 project['targets']['ContainerTests']={'type':'bundle.ui-testing','platform':'iOS','sources':['UITests'],'settings':{'base':{'PRODUCT_BUNDLE_IDENTIFIER':'com.lwliann.suite.ios.uitests','GENERATE_INFOPLIST_FILE':'YES'}},'dependencies':[{'target':'Hub'}]}
-project['schemes']['Hub']['test']={'targets':['ContainerTests']}
+project['targets']['HubUnitTests']={'type':'bundle.unit-test','platform':'iOS','sources':['UnitTests'],'settings':{'base':{'PRODUCT_BUNDLE_IDENTIFIER':'com.lwliann.suite.ios.unittests','GENERATE_INFOPLIST_FILE':'YES'}},'dependencies':[{'target':'Hub'}]}
+project['schemes']['Hub']['test']={'targets':['HubUnitTests','ContainerTests']}
 (root/'project.yml').write_text(json.dumps(project,indent=2)+'\n')
 print('Prepared '+str(len(apps))+' iPhone and iPad app targets.')
 if '--generate' in sys.argv: subprocess.run(['xcodegen','generate','--spec',str(root/'project.yml')],cwd=root,check=True)

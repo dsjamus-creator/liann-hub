@@ -122,7 +122,8 @@ struct JourneyView: View {
             Section("Journey recording") {
                 Text(recorder.status); if !recorder.accuracy.isEmpty { Text(recorder.accuracy).font(.footnote) }
                 Text("\(recorder.queued) observations waiting to upload").font(.footnote)
-                if recorder.recording { Button("Stop recording", role: .destructive) { Task { await recorder.stop() } } }
+                if recorder.starting { Button("Cancel starting", role: .cancel) { Task { await recorder.stop() } } }
+                else if recorder.recording { Button("Stop recording", role: .destructive) { Task { await recorder.stop() } } }
                 else { Button("Start recording") { Task { await recorder.start(trip: model.selectedTrip) } }.disabled(model.selectedTrip.isEmpty) }
                 Button("Retry upload") { Task { await recorder.flush() } }
                 Button("Export original observations") { model.perform { model.exportFile = try await recorder.export() } }

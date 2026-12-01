@@ -9,10 +9,12 @@ import LiANNCore
     @Published var exportFile: URL?
     private var downloadFiles: [ObjectIdentifier: URL] = [:]
     private var visible = true
+    private let fixture: Bool
     private var resumeURL: URL?
     private var midi: MIDIAdapter?
     init(profile: AppProfile, fixture: Bool = false) {
         self.profile = profile
+        self.fixture = fixture
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
         configuration.allowsInlineMediaPlayback = true
@@ -45,6 +47,7 @@ import LiANNCore
     }
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { decisionHandler(.cancel); return }
+        if fixture && url.absoluteString == "about:blank" { decisionHandler(.allow); return }
         if action.shouldPerformDownload { decisionHandler(.download); return }
         if action.targetFrame?.isMainFrame == false { decisionHandler(.allow); return }
         if WebPolicy.navigation(url, profile: profile) { decisionHandler(.allow) }
