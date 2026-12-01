@@ -4,6 +4,12 @@ cd "$(dirname "$0")"
 mkdir -p artifacts
 python3 generate-icons.py
 python3 generate-project.py --generate
+python3 - <<'PY'
+import json,plistlib,pathlib
+for a in json.load(open('catalogue.json')):
+ info=plistlib.loads(pathlib.Path('Generated',a['id'],'Info.plist').read_bytes())
+ assert info['LiANNAppID']==a['id'] and info['CFBundleDisplayName']==a['name'],'App profile metadata was overwritten'
+PY
 swift test --parallel 2>&1 | tee artifacts/core-tests.log
 python3 - <<'PY' > artifacts/targets.tsv
 import json
@@ -15,6 +21,7 @@ xcrun simctl bootstatus "$device" -b
 while IFS=$'\t' read -r scheme bundle; do
   xcodebuild -project LiANNSuite.xcodeproj -scheme "$scheme" -configuration Debug -destination "platform=iOS Simulator,id=$device" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build > "artifacts/$scheme-simulator.log" 2>&1 || { tail -100 "artifacts/$scheme-simulator.log"; exit 1; }
   app="DerivedData/Build/Products/Debug-iphonesimulator/$scheme.app"
+  /usr/libexec/PlistBuddy -c 'Print :LiANNAppID' "$app/Info.plist" > "artifacts/$scheme-profile.txt"
   xcrun simctl install "$device" "$app"
   xcrun simctl launch "$device" "$bundle" --container-test
   sleep 1

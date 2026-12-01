@@ -15,7 +15,7 @@ for app in apps:
   info['NSLocationTemporaryUsageDescriptionDictionary']={'JourneyPrecision':'Precise location places your confirmed journey points accurately.'}
  out = root/'Generated'/app['id'];out.mkdir(parents=True,exist_ok=True)
  (out/'Info.plist').write_bytes(plistlib.dumps(info))
- project['targets'][name]={'type':'application','platform':'iOS','sources':['App',{'path':'catalogue.json','buildPhase':'resources'},{'path':str(out.relative_to(root))+'/Assets.xcassets','buildPhase':'resources'}],'info':{'path':str(out.relative_to(root))+'/Info.plist'},'settings':{'base':{'PRODUCT_BUNDLE_IDENTIFIER':app['bundle'],'ASSETCATALOG_COMPILER_APPICON_NAME':'AppIcon'}},'dependencies':[{'package':'LiANNCore'},{'sdk':'CoreLocation.framework'},{'sdk':'CoreMIDI.framework'},{'sdk':'WebKit.framework'}]}
+ project['targets'][name]={'type':'application','platform':'iOS','sources':['App',{'path':'catalogue.json','buildPhase':'resources'},{'path':str(out.relative_to(root))+'/Assets.xcassets','buildPhase':'resources'}],'info':{'path':str(out.relative_to(root))+'/Info.plist','properties':info},'settings':{'base':{'PRODUCT_BUNDLE_IDENTIFIER':app['bundle'],'ASSETCATALOG_COMPILER_APPICON_NAME':'AppIcon'}},'dependencies':[{'package':'LiANNCore'},{'sdk':'CoreLocation.framework'},{'sdk':'CoreMIDI.framework'},{'sdk':'WebKit.framework'}]}
  project['schemes'][name]={'build':{'targets':{name:'all'}}}
 project['targets']['ContainerTests']={'type':'bundle.ui-testing','platform':'iOS','sources':['UITests'],'settings':{'base':{'PRODUCT_BUNDLE_IDENTIFIER':'com.lwliann.suite.ios.uitests','GENERATE_INFOPLIST_FILE':'YES'}},'dependencies':[{'target':'Hub'}]}
 project['schemes']['Hub']['test']={'targets':['ContainerTests']}
