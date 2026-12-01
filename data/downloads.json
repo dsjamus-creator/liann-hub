@@ -18,21 +18,21 @@
     "producer": "codex"
   },
   {
-    "file": "https://downloads.lwliann.com/phrasepath/android/0.1.0-test.2/308cc77ffb95a6df5cc39a34b6297fd9000ac49b/PhrasePath-0.1.0-test.2.apk",
-    "bytes": 3137955,
-    "sha256": "ae3349c2e1170306fdc587ce4fd49751d56864dcf5ad033b73debbc86444c221",
+    "file": "https://downloads.lwliann.com/phrasepath/android/0.1.0-test.3/649a7adad45a3a5555d4a35abfb04930afcb1c1e/PhrasePath-0.1.0-test.3.apk",
+    "bytes": 3138087,
+    "sha256": "3c1611160d637ff0172d46ab4def01fc816ff55e43ae2ef3d1a00136d393731d",
     "builtAt": null,
     "product": "phrasepath",
     "name": "PhrasePath for Android — test build",
-    "version": "0.1.0-test.2",
+    "version": "0.1.0-test.3",
     "platform": "Android 8.0 or newer · test APK",
     "hubSlot": "phrasepath/android-test",
     "sourceRepo": "dsjamus-creator/lwl-backend",
-    "sourceCommit": "308cc77ffb95a6df5cc39a34b6297fd9000ac49b",
-    "buildCommand": "GitHub Actions PhrasePath Android run 46326186338: Gradle assembleDebug",
+    "sourceCommit": "649a7adad45a3a5555d4a35abfb04930afcb1c1e",
+    "buildCommand": "GitHub Actions PhrasePath Android run 46556632638: Gradle build, lint, unit and emulator checks",
     "licenceNotes": "Native Google Fused Location Provider app; Android debug test certificate. Not a Google Play release.",
-    "installNote": "Installs as PhrasePath Test. Sign in with your LWL account. Samsung device testing is pending.",
-    "notes": "Version code 10002; application ID com.lwliann.phrasepath.qa. Public APK size and SHA-256 verified on 30 November 2026. Native endpoints are in backend PR #278, stacked on PR #275.",
+    "installNote": "Installs as PhrasePath Test. Export pending recordings before replacing an older test APK. Samsung device testing is pending.",
+    "notes": "Version code 10003; application ID com.lwliann.phrasepath.qa. LiANN theme. Public APK size and SHA-256 verified on 1 December 2026. Native endpoints deployed. Debug test signing; export pending observations before replacing an older test build.",
     "producer": "codex"
   },
   {
@@ -548,4 +548,3 @@
     "producer": "codex"
   }
 ]
-
