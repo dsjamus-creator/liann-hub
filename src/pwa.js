@@ -27,9 +27,11 @@ export async function promptInstall() {
   if (!deferred) return 'unavailable'
   const event = deferred
   deferred = null
-  event.prompt()
   let outcome = 'dismissed'
-  try { outcome = (await event.userChoice).outcome } catch { /* the browser closed the prompt */ }
+  try {
+    await event.prompt()
+    outcome = (await event.userChoice).outcome
+  } catch { outcome = 'unavailable' /* offer browser instructions if the native prompt fails */ }
   notify()
   return outcome
 }

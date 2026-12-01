@@ -723,7 +723,23 @@ function bind() {
     S.page = b.dataset.nav; S.openList = null; S.appf = b.dataset.f || 'All'; S.more = false; S.notif = false
     history.replaceState(null, '', '#' + S.page); render(); const m = $('#main'); if (m) m.scrollTop = 0
   } })
-  document.querySelectorAll('[data-install]').forEach(b => { b.onclick = () => { promptInstall() } })
+  document.querySelectorAll('[data-install]').forEach(b => { b.onclick = async () => {
+    const showHelp = () => {
+      const help = $('#hub-install-help'), button = $('[data-install]')
+      if (help) { help.hidden = false; button?.setAttribute('aria-expanded', 'true'); help.focus() }
+    }
+    if (currentMode() !== 'prompt') { showHelp(); return }
+    b.disabled = true
+    const outcome = await promptInstall()
+    // The install-state listener may have replaced the card while the browser prompt was open.
+    if (b.isConnected) b.disabled = false
+    if (outcome === 'unavailable') showHelp()
+  } })
+  document.querySelectorAll('[data-install-close]').forEach(b => { b.onclick = () => {
+    const help = $('#hub-install-help'), button = $('[data-install]')
+    if (help) help.hidden = true
+    button?.setAttribute('aria-expanded', 'false'); button?.focus()
+  } })
   document.querySelectorAll('[data-appf]').forEach(b => { b.onclick = () => { S.appf = b.dataset.appf; render() } })
   document.querySelectorAll('[data-apps-tab]').forEach(b => { b.onclick = () => { location.hash = 'apps/' + b.dataset.appsTab } })
   document.querySelectorAll('[data-open]').forEach(a => { a.onclick = () => {

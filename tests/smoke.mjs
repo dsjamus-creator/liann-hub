@@ -127,7 +127,38 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
   await step(`${tag}: Downloads withholds private tester builds`, async () => {
     await page.goto(url + '#downloads'); await page.locator('[data-slot]').first().waitFor()
     assert.match(await page.locator('[data-install-card]').first().getAttribute('data-install-card'), /^(prompt|browser)$/, 'the Downloads page offers to install the hub on this device')
-    assert.match(await page.locator('[data-install-card]').first().innerText(), /Install LiANN HUB on this device/)
+    assert.match(await page.locator('[data-install-card]').first().innerText(), /Install LiANN Hub/)
+    await page.locator('.hub-install-art img').waitFor()
+    await page.locator('.hub-install-art img').evaluate(img => img.decode())
+    assert.ok(await page.locator('.hub-install-art img').evaluate(img => img.naturalWidth > 0), 'the approved installation artwork loads')
+    await page.evaluate(() => {
+      const event = new Event('beforeinstallprompt', { cancelable: true })
+      event.prompt = async () => { window.installPromptCalls = (window.installPromptCalls || 0) + 1 }
+      event.userChoice = Promise.resolve({ outcome: 'dismissed' })
+      window.dispatchEvent(event)
+    })
+    await page.locator('[data-install-card="prompt"]').waitFor()
+    await page.locator('[data-install]').click()
+    await page.locator('[data-install-card="browser"]').waitFor()
+    assert.equal(await page.evaluate(() => window.installPromptCalls), 1, 'Install invokes the native browser prompt exactly once')
+    await page.locator('[data-install]').click()
+    await page.locator('#hub-install-help').waitFor({ state: 'visible' })
+    assert.equal(await page.locator('[data-install]').getAttribute('aria-expanded'), 'true')
+    await page.getByRole('button', { name: 'Close instructions' }).click()
+    assert.equal(await page.locator('#hub-install-help').isVisible(), false)
+    await noOverflow(page)
+    try {
+      for (const width of [320, 390, 768, 1280]) {
+        await page.setViewportSize({ width, height: 900 })
+        await noOverflow(page)
+        const size = await page.locator('[data-install]').boundingBox()
+        assert.ok(size.width >= 44 && size.height >= 44, `${width}px: Install remains a usable touch target`)
+        assert.ok(await page.locator('.hub-install-footer').evaluate(footer => {
+          const copy = footer.firstElementChild.getBoundingClientRect(), button = footer.lastElementChild.getBoundingClientRect()
+          return copy.right <= button.left + 1 || copy.bottom <= button.top + 1
+        }), `${width}px: installation copy never overlaps the button`)
+      }
+    } finally { await page.setViewportSize(viewport) }
     for (const platform of ['windows', 'android', 'mac', 'ios', 'desktop-tools', 'resources']) assert.equal(await page.locator(`[data-download-platform="${platform}"]`).count(), 1)
     assert.equal(await page.locator('[data-download-platform="ios"] a[download]').count(), 0, 'unreleased iOS apps never offer an installer')
     assert.equal(await page.locator('[data-download-platform="android"] [data-slot="phrasepath/android-test"]').count(), 1)

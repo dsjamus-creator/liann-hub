@@ -261,14 +261,22 @@ function downloadsFor(s, filter, empty = 'Nothing here yet.') {
 
 // "Install on this device": the hub as an app on Android, tablets, iPhone, iPad, Windows and Mac. Hidden when it already is one.
 const INSTALL_TEXT = {
-  prompt: 'Add the hub to your home screen or desktop. It opens in its own window and always shows the latest version.',
+  prompt: 'Add the Hub to your home screen or desktop. It opens in its own window.',
   ios: 'On iPhone and iPad, tap the Share button, then choose Add to Home Screen.',
-  browser: "In your browser's menu, choose Install app or Add to Home screen. Chrome and Edge also show an install icon in the address bar.",
+  browser: 'Add the Hub to your home screen or desktop. Select Install for the steps for your browser.',
 }
 export function installCard(mode) {
   if (!INSTALL_TEXT[mode]) return ''
-  return `<div class="c" data-install-card="${mode}"><div class="t">Install LiANN HUB on this device</div><div class="s">Android, tablets, iPhone, iPad, Windows and Mac</div>
-  <div class="d">${esc(INSTALL_TEXT[mode])}</div>${mode === 'prompt' ? '<div class="acts"><button class="btn" data-install>Install</button></div>' : ''}</div>`
+  const steps = mode === 'ios'
+    ? '<p>Open the Hub in Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Turn on <strong>Open as Web App</strong> if offered, then tap <strong>Add</strong>.</p>'
+    : '<p><strong>Chrome or Edge:</strong> use the install icon in the address bar, or open the browser menu and choose <strong>Install LiANN HUB</strong>, <strong>Install app</strong> or <strong>Add to Home screen</strong>. Menu wording varies by device.</p><p><strong>Safari on Mac:</strong> choose <strong>File → Add to Dock</strong>, then <strong>Add</strong>. On iPhone or iPad, use <strong>Share → Add to Home Screen</strong>.</p><p>If an install option is unavailable, open the Hub in an up-to-date Chrome, Edge or Safari browser. You can also continue using the Hub in this browser.</p>'
+  return `<article class="c hub-install" data-install-card="${mode}" aria-labelledby="hub-install-title">
+    <header class="hub-install-heading"><h3 id="hub-install-title">Install LiANN Hub</h3><p>Your LiANN apps, together.</p></header>
+    <div class="hub-install-art"><img src="assets/hub-install-devices-20261201.webp" width="1536" height="1024" alt="LiANN Hub on a desktop, tablet and phone, showing the AlongSide and Dual Subs cards and LiANN app icons." decoding="async"></div>
+    <div class="hub-install-footer"><div><p class="hub-install-lead">Add to your home screen or desktop</p><p class="muted">Android &amp; tablets · iPhone &amp; iPad<br>Windows &amp; Mac</p></div><button class="btn hub-install-button" data-install aria-controls="hub-install-help" aria-expanded="false">Install</button></div>
+    <p class="hub-install-note muted">${esc(INSTALL_TEXT[mode])}</p>
+    <div id="hub-install-help" class="hub-install-help" role="region" aria-labelledby="hub-install-help-title" tabindex="-1" hidden><h4 id="hub-install-help-title">Install on this device</h4>${steps}<button class="btn ghost" data-install-close>Close instructions</button></div>
+  </article>`
 }
 
 function pDownloads(s) {
@@ -296,7 +304,7 @@ function pDownloads(s) {
   }
   const ordered = [...platforms].sort((a,b) => Number(b[0] === current) - Number(a[0] === current))
   return '<section class="sec"><div class="sechead"><h2>Downloads</h2><span class="muted">Choose your device</span></div><p class="muted">Select your operating system, then find applications by function. Test builds are labelled on each card.</p>' +
-    (installCard(s.install) ? '<div class="grid">' + installCard(s.install) + '</div>' : '') +
+    installCard(s.install) +
     '<nav aria-label="Download platforms" class="acts" style="display:flex;flex-wrap:wrap;gap:8px">' + platforms.map(([id,title]) => '<a class="btn ghost" href="#downloads" data-download-jump="' + id + '">' + title + (id === current ? ' · This device' : '') + '</a>').join('') + '</nav></section>' +
     ordered.map(([id,title,description]) => '<section class="sec" data-download-platform="' + id + '" aria-labelledby="downloads-' + id + '"><div class="sechead"><h2 id="downloads-' + id + '">' + title + '</h2></div><p class="muted">' + description + '</p>' + grouped(id) + '</section>').join('') +
     '<section class="sec"><p class="muted">Verified file downloads include their version, size and SHA-256 checksum in the <a href="data/downloads.json" style="color:inherit">downloads manifest</a>. A prepared build is not an App Store, Google Play or Microsoft Store release.</p></section>'
