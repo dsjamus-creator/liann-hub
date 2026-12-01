@@ -175,7 +175,7 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
     }), 'platform navigation brings the requested heading into the content pane')
     assert.equal(await page.locator('[data-slot]').count(), 37, 'the reserved figures and comic slots are hidden from Downloads')
     assert.equal(await page.locator('[data-slot] a[download]').count(), 30, 'the public downloads include the PhrasePath Android and Windows test apps')
-    assert.equal(await page.locator('[data-slot="phrasepath/android-test"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/phrasepath/android/0.1.0-test.3/649a7adad45a3a5555d4a35abfb04930afcb1c1e/PhrasePath-0.1.0-test.3.apk')
+    assert.equal(await page.locator('[data-slot="phrasepath/android-test"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/phrasepath/android/0.1.0-test.4/699b72c3f48c9b486c69a44fb3c11880281c2379/PhrasePath-0.1.0-test.4.apk')
     assert.match(await page.locator('[data-slot="phrasepath/android-test"]').innerText(), /Samsung device testing is pending/)
     assert.match(await page.locator('[data-slot="phrasepath/windows-test"] a[download]').getAttribute('href'), /PhrasePath-Setup-0\.1\.0-test\.1\.exe$/)
     assert.match(await page.locator('[data-slot="phrasepath/windows-test"]').innerText(), /Unsigned test installer; real-device location testing is pending/)
