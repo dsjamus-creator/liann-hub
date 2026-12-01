@@ -52,8 +52,33 @@ export function downloadPlatform(entry) {
   const slot = String(entry?.slot || '')
   if (/android/.test(platform) || /\/android(?:-|\/)/.test(slot)) return 'android'
   if (/\bios\b|iphone|ipad|testflight/.test(platform) || /\/ios(?:-|\/)/.test(slot)) return 'ios'
-  if (/windows|\bpc\b|macos|\bmac\b|linux|chrome\/edge|chrome.*edge|offline web/.test(platform) || slot === 'mahjong-tones/test-build' || /\.(exe|msi|msix|appx|dmg|pkg)(?:[?#]|$)/i.test(entry?.href || '')) return 'pc'
+  if (/chrome\/edge|chrome.*edge|browser extension|offline web/.test(platform) || /\/extension$/.test(slot)) return 'extensions'
+  if (/macos|\bmac\b/.test(platform) || /\/mac(?:-|\/)/.test(slot) || /\.(dmg|pkg)(?:[?#]|$)/i.test(entry?.href || '')) return 'mac'
+  if (/windows|\bpc\b/.test(platform) || slot === 'mahjong-tones/test-build' || /\.(exe|msi|msix|appx)(?:[?#]|$)/i.test(entry?.href || '')) return 'pc'
   return 'resources'
+}
+
+export const DOWNLOAD_FUNCTIONS = [
+  ['word-games', 'Word Games'],
+  ['music', 'Music'],
+  ['reading', 'Reading'],
+  ['travel', 'Travel'],
+  ['classroom', 'Teaching & classroom'],
+  ['video', 'Video & subtitles'],
+  ['hub', 'LiANN Hub'],
+  ['other', 'Other apps'],
+]
+
+export function downloadFunction(entry) {
+  const product = String(entry?.product || '')
+  if (['pinyin-tiles', 'pinyin-puzzle', 'mahjong-tones', 'liann-mahjong-tones'].includes(product)) return 'word-games'
+  if (['polyflow', 'lyricsync', 'lyricflow'].includes(product)) return 'music'
+  if (product === 'readreveal') return 'reading'
+  if (['phrasepath', 'phrasepath-notes'].includes(product)) return 'travel'
+  if (['alongside', 'alongside-mobile', 'alongside-dashboard'].includes(product)) return 'classroom'
+  if (product === 'dual-subs') return 'video'
+  if (product === 'liann-hub') return 'hub'
+  return 'other'
 }
 
 export async function loadDownloads(url, fetchImpl = fetch) {

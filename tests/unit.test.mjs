@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { parseManifest, safeFileUrl, formatBytes } from '../src/downloads.js'
+import { parseManifest, safeFileUrl, formatBytes, downloadPlatform, downloadFunction } from '../src/downloads.js'
 import { parseComics, clampPage, spreadsOf, spreadIndexOf, firstPageOf, visiblePages, lensGeometry } from '../src/comics.js'
 import { createAccount } from '../src/account.js'
 import { APPS, appUrl, config, TYPO } from '../src/config.js'
@@ -20,6 +20,31 @@ test('the shipped downloads manifest parses, and nothing without a checksum is o
 test('every app that points at Downloads names a slot that exists in the manifest', async () => {
   const slots = new Set(JSON.parse(await readFile(new URL('../data/downloads.json', import.meta.url), 'utf8')).map(d => d.hubSlot))
   for (const a of APPS) for (const slot of [a.slot, ...(a.extraInstalls || []).map(item => item.slot)].filter(Boolean)) assert.ok(slots.has(slot), `${a.id} → ${slot}`)
+})
+
+test('downloads separate Windows, Mac, mobile devices and browser extensions', async () => {
+  const list = parseManifest(JSON.parse(await readFile(new URL('../data/downloads.json', import.meta.url), 'utf8')), BASE)
+  for (const product of ['polyflow', 'readreveal']) {
+    assert.equal(downloadPlatform(list.find(d => d.slot === `${product}/windows`)), 'pc')
+    for (const arch of ['arm64', 'x64']) assert.equal(downloadPlatform(list.find(d => d.slot === `${product}/mac-${arch}`)), 'mac')
+  }
+  assert.equal(downloadPlatform(list.find(d => d.slot === 'hub/mac-arm64')), 'mac')
+  assert.equal(downloadPlatform(list.find(d => d.slot === 'phrasepath/android-test')), 'android')
+  assert.equal(downloadPlatform(list.find(d => d.slot === 'dualsubs/extension')), 'extensions')
+  assert.equal(downloadPlatform({ platform: 'Chrome/Edge on Windows and Mac' }), 'extensions')
+  assert.equal(downloadFunction({product: 'polyflow'}), 'music')
+  assert.equal(downloadFunction({product: 'readreveal'}), 'reading')
+  assert.equal(downloadFunction({product: 'phrasepath'}), 'travel')
+  assert.equal(downloadFunction({product: 'pinyin-tiles'}), 'word-games')
+  assert.equal(downloadFunction({product: 'future-app'}), 'other')
+  assert.equal(downloadPlatform({ platform: 'TestFlight for iPad' }), 'ios')
+  assert.equal(downloadPlatform({ href: 'https://example.com/app.dmg' }), 'mac')
+  assert.equal(downloadPlatform({ href: 'https://example.com/app.exe' }), 'pc')
+  const html = vHub({ user: { email: 'qa@example.test' }, page: 'downloads', theme: { ds: 'liann', t: 'dark' }, downloads: list })
+  assert.deepEqual([...html.matchAll(/data-download-platform="([^"]+)"/g)].map(match => match[1]), ['pc', 'android', 'mac', 'ios', 'extensions', 'resources'])
+  for (const entry of list.filter(d => !['figures', 'bella-liann'].includes(d.product))) assert.equal(html.split(`data-slot="${entry.slot}"`).length - 1, 1, `${entry.slot} is shown once`)
+  assert.match(html, /id="downloads-pc-music">Music<\/h3>/)
+  assert.match(html, /id="downloads-mac-reading">Reading<\/h3>/)
 })
 
 test('a complete entry is downloadable; unsafe or incomplete ones are not', () => {
