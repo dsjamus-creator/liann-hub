@@ -173,7 +173,13 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
       // Scrolling rounds to whole CSS pixels while layout retains fractional pixels.
       return heading.top >= main.top - 1 && heading.bottom <= Math.min(main.bottom, innerHeight) + 1
     }), 'platform navigation brings the requested heading into the content pane')
-    assert.equal(await page.locator('[data-slot]').count(), 37, 'the reserved figures and comic slots are hidden from Downloads')
+    assert.equal(await page.locator('[data-slot]').count(), 39, 'the reserved figures and comic slots are hidden from Downloads')
+    for (const slot of ['readreveal/android', 'readreveal/ios']) {
+      const card = page.locator(`[data-slot="${slot}"]`)
+      assert.equal(await card.locator('a[download]').count(), 0, 'unreleased ReadReveal mobile apps have no download URL')
+      assert.equal(await card.getByRole('button', {name:'Download',exact:true}).isDisabled(), true)
+      assert.match(await card.innerText(), /not released/i)
+    }
     assert.equal(await page.locator('[data-slot] a[download]').count(), 30, 'the public downloads include the PhrasePath Android and Windows test apps')
     assert.equal(await page.locator('[data-slot="phrasepath/android-test"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/phrasepath/android/0.1.0-test.4/699b72c3f48c9b486c69a44fb3c11880281c2379/PhrasePath-0.1.0-test.4.apk')
     assert.match(await page.locator('[data-slot="phrasepath/android-test"]').innerText(), /Samsung device testing is pending/)
