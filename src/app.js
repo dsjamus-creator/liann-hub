@@ -142,7 +142,9 @@ async function enterHub(user, access, workspaceAccess) {
     S.workspaceRole = roles.includes(parts[1]) ? parts[1] : roles[0] || 'student';
     S.workspaceSection = workspaceSection(S.workspaceRole, parts[2]);
   }
-  if (parts[0] === 'my-calendar') {
+  if (parts[0] === 'downloads') {
+    S.page = 'downloads'
+  } else if (parts[0] === 'my-calendar') {
     S.page = 'my-calendar'
   } else if (canUseAdmin(S.admin)) {
     if (parts[0] === 'workspace' && roles.includes(parts[1]) && !S.learner) {
@@ -282,7 +284,7 @@ async function enterInstitutionHub(session) {
       try { S.institutionClasses[m.institutionId] = await account.institutionClasses(m.institutionId) } catch { S.institutionClasses[m.institutionId] = [] }
     }
   }
-  S.page = 'home'; history.replaceState(null, '', '#home')
+  S.page = hashParts()[0] === 'downloads' ? 'downloads' : 'home'; history.replaceState(null, '', '#' + S.page)
   go('hub')
   loadLearningProgress()
 }
