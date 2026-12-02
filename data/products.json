@@ -131,7 +131,7 @@
           "store": "appstore",
           "slot": "readreveal/ios",
           "status": "testing",
-          "note": "iPhone and iPad builds passed CI. Apple signing and a TestFlight or App Store release are still required."
+          "note": "An iPhone and iPad version is in testing. A TestFlight or App Store release is not available yet."
         }
       ],
       "links": [

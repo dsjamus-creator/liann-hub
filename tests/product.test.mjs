@@ -148,7 +148,7 @@ test('ReadReveal has its own web entry and all three verified desktop previews',
   assert.ok(html.includes('class="pic"'), 'render the supplied notebook graphic')
   for (const row of rows.filter(p => ['android', 'ios'].includes(p.os))) {
     assert.ok(row.buttons.every(b => b.disabled), 'unreleased mobile downloads stay disabled')
-    assert.match(row.note, /released|signing/)
+    assert.match(row.note, /released|not available/)
   }
   assert.match(html, /login\?redirect=%2Freadreveal%2Fdesktop\.html/)
 })
