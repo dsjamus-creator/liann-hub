@@ -117,6 +117,21 @@
           "slot": "readreveal/mac-arm64",
           "status": "testing",
           "note": "Apple silicon Mac preview; unsigned and not notarised. An internet connection is required."
+        },
+        {
+          "os": "android",
+          "label": "Android",
+          "slot": "readreveal/android",
+          "status": "soon",
+          "note": "No dedicated Android installer has been released. Use ReadReveal in your browser."
+        },
+        {
+          "os": "ios",
+          "label": "iPhone and iPad",
+          "store": "appstore",
+          "slot": "readreveal/ios",
+          "status": "testing",
+          "note": "iPhone and iPad builds passed CI. Apple signing and a TestFlight or App Store release are still required."
         }
       ],
       "links": [

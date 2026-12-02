@@ -692,5 +692,27 @@
     "installNote": "Preview app; not notarised. Drag AlongSide to Applications. An internet connection is required.",
     "notes": "Native package installation, launch and renderer isolation passed. Public file downloaded and verified against the recorded size and SHA-256.",
     "producer": "codex"
+  },
+  {
+    "product": "readreveal",
+    "name": "ReadReveal for Android \u2014 not released",
+    "platform": "Android",
+    "hubSlot": "readreveal/android",
+    "installNote": "No dedicated Android installer has been released. Open ReadReveal in your browser from its Details page.",
+    "file": null,
+    "bytes": null,
+    "sha256": null,
+    "producer": "codex"
+  },
+  {
+    "product": "readreveal",
+    "name": "ReadReveal for iPhone and iPad \u2014 not released",
+    "platform": "iOS \u00b7 iPhone and iPad",
+    "hubSlot": "readreveal/ios",
+    "installNote": "iPhone and iPad builds passed CI. Apple signing and a TestFlight or App Store release are still required.",
+    "file": null,
+    "bytes": null,
+    "sha256": null,
+    "producer": "codex"
   }
 ]
