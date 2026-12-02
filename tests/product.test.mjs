@@ -144,7 +144,8 @@ test('ReadReveal has its own web entry and all three verified desktop previews',
   for (const row of rows.filter(p => p.os !== 'web')) assert.match(row.note, /unsigned/i)
   const html = productHTML(reader, manifest, 'windows', [])
   assert.match(html, /<h1>ReadReveal<\/h1>/)
-  assert.match(html, /class="hero solo"/)
-  assert.ok(!html.includes('class="pic"'), 'do not render an empty promotional image')
+  assert.match(html, /class="hero"/)
+  assert.match(html, /readreveal-lined-exercise-book-20261201\.webp/, 'show the approved notebook card')
   assert.match(html, /login\?redirect=%2Freadreveal%2Fdesktop\.html/)
 })
+

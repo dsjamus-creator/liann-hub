@@ -508,3 +508,7 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .alongside-art img{display:block;width:100%;height:auto;object-fit:contain}
 .cart.polyflow-art,.app-card .app-preview>.cart.polyflow-art,.apps-grid .app-preview>.cart.polyflow-art,.product .hero .pic .cart.polyflow-art{height:auto;aspect-ratio:3/2;background:#FBF6EE}
 .polyflow-art img{display:block;width:100%;height:auto;object-fit:contain}
+
+
+.cart.readreveal-art,.app-card .app-preview>.cart.readreveal-art,.apps-grid .app-preview>.cart.readreveal-art,.product .hero .pic .cart.readreveal-art{height:auto;aspect-ratio:3/2;background:#FBF6EE}
+.readreveal-art img{display:block;width:100%;height:auto;object-fit:contain}

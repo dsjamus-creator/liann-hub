@@ -65,6 +65,7 @@ export function art(id) {
   if (id === 'phrasepath') return '<div class="cart phrasepath-art" role="img" aria-label="PhrasePath: Shanghai to Suzhou journey with photo markers and a Chinese travel phrase"><img src="/assets/phrasepath-banner-20261201.webp" alt="" loading="lazy" decoding="async"></div>'
   if (id === 'dash') return '<div class="cart alongside-art" role="img" aria-label="AlongSide for PC and Mac: HSK curriculum, Import Curriculum below the heading, teaching whiteboard, saved words and class activities"><img src="/assets/alongside-hsk-pc-mac-20261201.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"></div>'
   if (id === 'poly') return '<div class="cart polyflow-art" role="img" aria-label="PolyFlow for PC and Mac: multilingual lyrics follow your piano, guitar or singing performance"><img src="/assets/polyflow-pc-mac-20261201.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div>'
+  if (id === 'readreveal') return '<div class="cart readreveal-art" role="img" aria-label="ReadReveal for PC and Mac: lined exercise notebook with Hanzi, Pinyin, English and saved words. Read Reveal Remember."><img src="/assets/readreveal-lined-exercise-book-20261201.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div>'
   if (id === 'lyric') return '<div class="cart lyricsync-art" role="img" aria-label="LyricSync for YouTube: yellow selection around embedded Hanzi lyrics and a dark OCR results panel with Hanzi, pinyin and English. Capture and edit lyrics from YouTube. Personal use only"><img src="/assets/lyricsync-card-20261201.webp" alt="" loading="lazy" decoding="async"></div>'
   if (id === 'dual') return '<div class="cart dual-subs-art" role="img" aria-label="Dual Subs for YouTube: music video with multilingual subtitles, the Dual Subs toolbar and saved words. Real Videos. MultiLingual subtitles. Curated Lyrics. Saved Words. Personal use only"><img src="/assets/dual-subs-card-20261201.webp" alt="" loading="lazy" decoding="async"></div>'
   if (id === 'read') return img('comic-1.jpg', 'center 35%', '#ddd', 'Bella in the cockpit, from Bella & LiANN')
@@ -238,9 +239,9 @@ function pLibrary(s) {
   return `${learningProgressPanel(s)}<section class="sec"><div class="sechead"><h2>Library</h2><span class="muted">${whose}</span></div>${body}</section>`
 }
 
-const PRODUCT_GLYPH = { 'dual-subs': '字', lyricsync: '歌', polyflow: '琴', phrasepath: '旅', 'mahjong-tones': '声', 'alongside-mobile': '伴', 'alongside-dashboard': '伴', 'pinyin-tiles': '拼', 'pinyin-puzzle': '谜', 'bella-liann': '漫', kids: '小', figures: '偶' }
+const PRODUCT_GLYPH = { 'dual-subs': '字', lyricsync: '歌', polyflow: '琴', readreveal: '阅', phrasepath: '旅', 'mahjong-tones': '声', 'alongside-mobile': '伴', 'alongside-dashboard': '伴', 'pinyin-tiles': '拼', 'pinyin-puzzle': '谜', 'bella-liann': '漫', kids: '小', figures: '偶' }
 
-const DOWNLOAD_ART = { 'dual-subs': 'dual', lyricsync: 'lyric', polyflow: 'poly', phrasepath: 'phrasepath', 'mahjong-tones': 'tones', 'alongside-mobile': 'dash', 'alongside-dashboard': 'dash', 'pinyin-tiles': 'tiles', 'pinyin-puzzle': 'puzzle', 'bella-liann': 'read', 'kids/colouring/flight': 'kid:cb1', kids: 'kid:sp1' }
+const DOWNLOAD_ART = { 'dual-subs': 'dual', lyricsync: 'lyric', polyflow: 'poly', readreveal: 'readreveal', phrasepath: 'phrasepath', 'mahjong-tones': 'tones', 'alongside-mobile': 'dash', 'alongside-dashboard': 'dash', 'pinyin-tiles': 'tiles', 'pinyin-puzzle': 'puzzle', 'bella-liann': 'read', 'kids/colouring/flight': 'kid:cb1', kids: 'kid:sp1' }
 
 // licenceNotes in the manifest are reviewer notes for whoever publishes the file; they are not shown to learners.
 function downloadCard(d) {
@@ -656,5 +657,6 @@ function vInstitutionHub(s) {
     <div style="margin-top:20px"><button class="btn ghost" id="signout">Sign out</button></div>
   </div></div>`
 }
+
 
 
