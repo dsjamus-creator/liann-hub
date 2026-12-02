@@ -6,7 +6,7 @@ import { readFile, appendFile } from 'node:fs/promises'
 const base = 'https://app.lwliann.com/'
 const commit = process.env.GITHUB_SHA
 assert.match(commit || '', /^[a-f0-9]{40}$/, 'verification requires the deployed commit')
-const paths = ['src/views.js', 'src/app.js', 'src/pwa.js', 'styles.css', 'assets/hub-install-devices-20261201.webp']
+const paths = ['src/views.js', 'src/app.js', 'src/pwa.js', 'styles.css', 'assets/hub-install-devices-20261202.webp']
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 async function get(path) {
   const response = await fetch(`${base}${path}?release=${commit}`, { cache: 'no-store', signal: AbortSignal.timeout(20000) })

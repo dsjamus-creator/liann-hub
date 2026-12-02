@@ -202,6 +202,7 @@ function pApps(s) {
   const sec = (t, list) => list.length ? `<section class="sec"><div class="sechead"><h2>${t}</h2></div><div class="grid apps-grid">${list.map(a => appCard(a, s)).join('')}</div></section>` : ''
   return `${navigation}<section class="sec"><div class="sechead"><h2>Games &amp; apps</h2></div>
   <div class="chips" style="justify-content:flex-start">${['All', 'Games', 'Apps'].map(c => `<button class="chip" data-appf="${c}" aria-pressed="${c === f}">${c}</button>`).join('')}</div></section>
+  ${s.install ? `<section class="sec">${installCard(s.install)}</section>` : ''}
   ${f !== 'Apps' ? sec('Games', GAMES()) : ''}${f !== 'Games' ? sec('Apps', TOOLS()) : ''}`
 }
 
@@ -273,7 +274,7 @@ export function installCard(mode) {
     : '<p><strong>Chrome or Edge:</strong> use the install icon in the address bar, or open the browser menu and choose <strong>Install LiANN HUB</strong>, <strong>Install app</strong> or <strong>Add to Home screen</strong>. Menu wording varies by device.</p><p><strong>Safari on Mac:</strong> choose <strong>File → Add to Dock</strong>, then <strong>Add</strong>. On iPhone or iPad, use <strong>Share → Add to Home Screen</strong>.</p><p>If an install option is unavailable, open the Hub in an up-to-date Chrome, Edge or Safari browser. You can also continue using the Hub in this browser.</p>'
   return `<article class="c hub-install" data-install-card="${mode}" aria-labelledby="hub-install-title">
     <header class="hub-install-heading"><h3 id="hub-install-title">Install LiANN Hub</h3><p>Your LiANN apps, together.</p></header>
-    <div class="hub-install-art"><img src="assets/hub-install-devices-20261201.webp" width="1536" height="1024" alt="LiANN Hub on a desktop, tablet and phone, showing the AlongSide and Dual Subs cards and LiANN app icons." decoding="async"></div>
+    <div class="hub-install-art"><img src="assets/hub-install-devices-20261202.webp" width="1536" height="1024" alt="LiANN Hub on a desktop, tablet and phone, showing the AlongSide and Dual Subs cards and LiANN app icons." decoding="async"></div>
     <div class="hub-install-footer"><div><p class="hub-install-lead">Add to your home screen or desktop</p><p class="muted">Android &amp; tablets · iPhone &amp; iPad<br>Windows &amp; Mac</p></div><button class="btn hub-install-button" data-install aria-controls="hub-install-help" aria-expanded="false">Install</button></div>
     <p class="hub-install-note muted">${esc(INSTALL_TEXT[mode])}</p>
     <div id="hub-install-help" class="hub-install-help" role="region" aria-labelledby="hub-install-help-title" tabindex="-1" hidden><h4 id="hub-install-help-title">Install on this device</h4>${steps}<button class="btn ghost" data-install-close>Close instructions</button></div>

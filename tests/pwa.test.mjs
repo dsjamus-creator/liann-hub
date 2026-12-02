@@ -22,7 +22,7 @@ test('what the Downloads page offers depends on the device', () => {
 test('the graphic install card offers native install or accessible browser instructions', () => {
   for (const mode of ['prompt', 'ios', 'browser']) {
     const html = installCard(mode)
-    assert.match(html, /hub-install-devices-20261201\.webp/)
+    assert.match(html, /hub-install-devices-20261202\.webp/)
     assert.match(html, /<button[^>]*data-install[^>]*>Install<\/button>/)
     assert.match(html, /aria-controls="hub-install-help" aria-expanded="false"/)
     assert.match(html, /id="hub-install-help"[^>]*hidden/)
