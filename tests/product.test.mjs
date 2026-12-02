@@ -131,3 +131,24 @@ test('the three Pinyin games link the games privacy notice, and every privacy li
   }
   for (const p of products) if (p.privacyUrl) assert.match(p.privacyUrl, /^https:\/\/lwliann\.com\/privacy-[a-z-]+\.html$/, `${p.id} privacy link`)
 })
+
+
+test('ReadReveal has its own web entry and all three verified desktop previews', () => {
+  const reader = products.find(p => p.id === 'readreveal')
+  assert.ok(reader, 'the production ReadReveal product URL must resolve to a product')
+  const rows = reader.platforms.map(p => platformModel(p, manifest))
+  assert.equal(rows.find(p => p.os === 'web').buttons[0].href, 'https://lwl-backend-mhgo.onrender.com/readreveal/desktop.html')
+  assert.deepEqual(rows.flatMap(p => p.buttons.filter(b => b.kind === 'file' && !b.disabled).map(b => b.href)).sort(),
+    manifest.filter(d => d.product === 'readreveal' && d.available).map(d => d.href).sort())
+  assert.equal(rows.flatMap(p => p.buttons.filter(b => b.kind === 'file' && !b.disabled)).length, 3)
+  for (const row of rows.filter(p => ['windows', 'mac'].includes(p.os))) assert.match(row.note, /unsigned/i)
+  const html = productHTML(reader, manifest, 'windows', [])
+  assert.match(html, /<h1>ReadReveal<\/h1>/)
+  assert.match(html, /readreveal-notebook-20261202\.webp/)
+  assert.ok(html.includes('class="pic"'), 'render the supplied notebook graphic')
+  for (const row of rows.filter(p => ['android', 'ios'].includes(p.os))) {
+    assert.ok(row.buttons.every(b => b.disabled), 'unreleased mobile downloads stay disabled')
+    assert.match(row.note, /released|not available/)
+  }
+  assert.match(html, /login\?redirect=%2Freadreveal%2Fdesktop\.html/)
+})

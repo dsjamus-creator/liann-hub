@@ -1,20 +1,20 @@
 [
   {
-    "file": "https://downloads.lwliann.com/phrasepath/windows/0.1.0-test.1/58704786f9861d0c23ba329f847a291a9a8ca60e/PhrasePath-Setup-0.1.0-test.1.exe",
-    "bytes": 112183952,
-    "sha256": "e37035fffa6fb6e7f19e151b7b31656945acc08a77b01edf856b35b6aaca9197",
+    "file": "https://downloads.lwliann.com/phrasepath/windows/0.1.0-test.2/2e696196a79893f2f13384a306cff07ba3323eaf/PhrasePath-Setup-0.1.0-test.2.exe",
+    "bytes": 112184353,
+    "sha256": "7d8c65bf56952715133a510d108b042b22118895196493e9c5c33268cde9f834",
     "builtAt": null,
     "product": "phrasepath",
     "name": "PhrasePath for Windows \u2014 test installer",
-    "version": "0.1.0-test.1",
+    "version": "0.1.0-test.2",
     "platform": "Windows x64 \u00b7 unsigned test installer",
     "hubSlot": "phrasepath/windows-test",
     "sourceRepo": "dsjamus-creator/liann-hub",
-    "sourceCommit": "58704786f9861d0c23ba329f847a291a9a8ca60e",
+    "sourceCommit": "2e696196a79893f2f13384a306cff07ba3323eaf",
     "buildCommand": "apps/phrasepath-desktop: npm ci && npm test && npm run dist:win",
     "licenceNotes": "Electron desktop wrapper; installer is unsigned and not a Microsoft Store release.",
-    "installNote": "Installs PhrasePath on this PC. Sign in with your LWL email code. Unsigned test installer; real-device location testing is pending.",
-    "notes": "Windows installation, packaged launch, identity and renderer isolation passed in CI. Public installer size and SHA-256 verified against the immutable release metadata.",
+    "installNote": "Installs PhrasePath on this PC. Sign in with your LWL email code. Unsigned test installer; real-device location and microphone testing are pending.",
+    "notes": "Windows installation, packaged launch, identity and renderer isolation passed in CI. Adds live-conversation microphone permission and an explicit revocation control; no microphone audio is saved. Public installer size and SHA-256 verified against the immutable release metadata on 1 December 2026.",
     "producer": "codex"
   },
   {
@@ -691,6 +691,28 @@
     "licenceNotes": "Electron desktop app. Mac app is ad-hoc signed and not notarised.",
     "installNote": "Preview app; not notarised. Drag AlongSide to Applications. An internet connection is required.",
     "notes": "Native package installation, launch and renderer isolation passed. Public file downloaded and verified against the recorded size and SHA-256.",
+    "producer": "codex"
+  },
+  {
+    "product": "readreveal",
+    "name": "ReadReveal for Android \u2014 not released",
+    "platform": "Android",
+    "hubSlot": "readreveal/android",
+    "installNote": "No dedicated Android installer has been released. Open ReadReveal in your browser from its Details page.",
+    "file": null,
+    "bytes": null,
+    "sha256": null,
+    "producer": "codex"
+  },
+  {
+    "product": "readreveal",
+    "name": "ReadReveal for iPhone and iPad \u2014 not released",
+    "platform": "iOS \u00b7 iPhone and iPad",
+    "hubSlot": "readreveal/ios",
+    "installNote": "An iPhone and iPad version is in testing. A TestFlight or App Store release is not available yet.",
+    "file": null,
+    "bytes": null,
+    "sha256": null,
     "producer": "codex"
   }
 ]

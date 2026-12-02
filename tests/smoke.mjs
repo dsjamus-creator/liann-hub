@@ -173,12 +173,18 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
       // Scrolling rounds to whole CSS pixels while layout retains fractional pixels.
       return heading.top >= main.top - 1 && heading.bottom <= Math.min(main.bottom, innerHeight) + 1
     }), 'platform navigation brings the requested heading into the content pane')
-    assert.equal(await page.locator('[data-slot]').count(), 37, 'the reserved figures and comic slots are hidden from Downloads')
+    assert.equal(await page.locator('[data-slot]').count(), 39, 'the reserved figures and comic slots are hidden from Downloads')
+    for (const slot of ['readreveal/android', 'readreveal/ios']) {
+      const card = page.locator(`[data-slot="${slot}"]`)
+      assert.equal(await card.locator('a[download]').count(), 0, 'unreleased ReadReveal mobile apps have no download URL')
+      assert.equal(await card.getByRole('button', {name:'Download',exact:true}).isDisabled(), true)
+      assert.match(await card.innerText(), /not released/i)
+    }
     assert.equal(await page.locator('[data-slot] a[download]').count(), 30, 'the public downloads include the PhrasePath Android and Windows test apps')
     assert.equal(await page.locator('[data-slot="phrasepath/android-test"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/phrasepath/android/0.1.0-test.4/699b72c3f48c9b486c69a44fb3c11880281c2379/PhrasePath-0.1.0-test.4.apk')
     assert.match(await page.locator('[data-slot="phrasepath/android-test"]').innerText(), /Samsung device testing is pending/)
-    assert.match(await page.locator('[data-slot="phrasepath/windows-test"] a[download]').getAttribute('href'), /PhrasePath-Setup-0\.1\.0-test\.1\.exe$/)
-    assert.match(await page.locator('[data-slot="phrasepath/windows-test"]').innerText(), /Unsigned test installer; real-device location testing is pending/)
+    assert.match(await page.locator('[data-slot="phrasepath/windows-test"] a[download]').getAttribute('href'), /PhrasePath-Setup-0\.1\.0-test\.2\.exe$/)
+    assert.match(await page.locator('[data-slot="phrasepath/windows-test"]').innerText(), /Unsigned test installer; real-device location and microphone testing are pending/)
     assert.equal(await page.locator('[data-slot="lyricsync/extension"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/lyricsync/chrome-edge/0.9.31/LyricSync-v0.9.31-hub-public-20261021.zip?v=9860fee62532')
     assert.equal(await page.locator('[data-slot="dualsubs/extension"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/dual-subs/chrome-edge/0.16.120/dual-subs-v0.16.120-free-hub-public-20261021.zip?v=3dbaeb17ccb1')
     for (const slot of ['mahjong-tones/test-build', 'alongside/android-test']) assert.equal(await page.locator(`[data-slot="${slot}"] a[download]`).count(), 0)
@@ -383,8 +389,15 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
     assert.match(await page.locator('.prow[data-os="android"] a[download]').getAttribute('href'), /PolyFlow-Android-0\.1\.1\.apk$/)
     assert.equal(await page.locator('.prow[data-os="android"] button[disabled]').innerText(), 'Coming to Google Play')
     await noOverflow(page); await shot(page, `${tag}-product-polyflow`)
-    for (const slug of ['pinyin-tiles', 'pinyin-puzzle', 'mahjong-tones', 'alongside', 'dual-subs', 'lyricsync']) {
-      await page.goto(url + slug); await page.locator('.product .hero h1').waitFor(); await noOverflow(page)
+    for (const slug of ['pinyin-tiles', 'pinyin-puzzle', 'mahjong-tones', 'alongside', 'dual-subs', 'lyricsync', 'readreveal']) {
+      const response = await page.goto(url + slug); assert.equal(response.status(), 200, `${slug} product page exists`)
+      await page.locator('.product .hero h1').waitFor(); await noOverflow(page)
+      if (slug === 'readreveal') {
+        assert.equal(await page.getByRole('heading', {name:'ReadReveal', exact:true}).count(), 1)
+        assert.equal(await page.locator('.prows a[download]').count(), 3)
+        assert.equal(await page.getByRole('link', {name:'Open', exact:true}).getAttribute('href'), 'https://lwl-backend-mhgo.onrender.com/readreveal/desktop.html')
+        assert.match(await page.getByRole('link', {name:'Sign in to ReadReveal', exact:true}).getAttribute('href'), /login\?redirect=%2Freadreveal%2Fdesktop\.html$/)
+      }
     }
     await shot(page, `${tag}-product-alongside`)
     await page.goto(url + '#apps'); await page.locator('[data-app="poly"] [data-page="polyflow"]').waitFor()

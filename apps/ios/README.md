@@ -29,6 +29,24 @@ python3 apps/ios/prepare-safari.py
 
 The workflow builds all simulator apps, runs core privacy/quality/offline-queue/MIDI tests, and exercises text entry in each real WebKit container on iPhone and iPad. Public-entry tests load each deployed application's signed-out/public page without creating accounts or touching trips. Unsigned device archives and test result bundles are artifacts, never public install links. The two Safari app/extension targets are also compiled for simulator/device; they are not automatically enabled in Safari.
 
+## Verified preparation evidence (1 December 2026)
+
+Run [46742662992](https://github.com/dsjamus-creator/liann-hub/actions/runs/46742662992)
+passed on source `a13dcd0644172f6b41bde5165e914627c5c1c7f9`. Its downloaded native
+evidence archive has SHA-256
+`b1f4b1a21e6979ed08622cb7baf49e6ccabdab647599096ba8c48f5d474b2942`.
+The recorded version is `0.1.0-test.1`; all nine unsigned device archives exist.
+The iPhone and iPad XCTest logs both report success for the all-app public-entry
+and isolated text-persistence checks. Native account-isolation tests also pass.
+The core log invokes five XCTest cases for origin/handoff policy, media scope,
+MIDI decoding, point quality and durable queue isolation. The separate Swift
+Testing harness reports zero tests; that line is not an additional test count.
+
+These results verify WebKit container preparation and the explicitly tested native
+helpers. They do not verify provider authentication, learning features, real media
+hardware or App Store distribution. No physical-device or Azure-provider pass is
+recorded, and App Store submission is recorded as `not submitted`.
+
 ## Acceptance still required
 
 - Apple Team selection, correct production bundle IDs/profiles, signing, TestFlight invitation and physical iPhone/iPad installation.

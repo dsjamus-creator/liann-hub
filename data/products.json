@@ -77,6 +77,77 @@
       "support": "enquiries@lwliann.com"
     },
     {
+      "id": "readreveal",
+      "app": "readreveal",
+      "name": "ReadReveal",
+      "glyph": "\u9605",
+      "kind": "Reading app \u00b7 web, Windows PC and Mac",
+      "oneLine": "Read \u00b7 Reveal \u00b7 Remember.",
+      "audience": "Mandarin learners reading their own documents and saved vocabulary.",
+      "points": [
+        "Open a reading or import your own material, then tap a Chinese word to look it up.",
+        "Reveal Hanzi, Pinyin and English where the source provides them, and save dictionary meanings to your canonical LWL vocabulary lists.",
+        "Choose words to practise and exclude words according to your preferences.",
+        "Listen with your device voice or choose Microsoft Azure Xiaoxiao for Mandarin. Azure speech requires an internet connection and a signed-in LWL account."
+      ],
+      "platforms": [
+        {
+          "os": "web",
+          "url": "https://lwl-backend-mhgo.onrender.com/readreveal/desktop.html",
+          "status": "ok",
+          "note": "Open ReadReveal with your LWL account."
+        },
+        {
+          "os": "windows",
+          "label": "Windows PC \u00b7 x64",
+          "slot": "readreveal/windows",
+          "status": "testing",
+          "note": "Unsigned preview installer. An internet connection is required for the hosted LWL application."
+        },
+        {
+          "os": "mac",
+          "label": "Mac \u00b7 Intel",
+          "slot": "readreveal/mac-x64",
+          "status": "testing",
+          "note": "Intel Mac preview; unsigned and not notarised. An internet connection is required."
+        },
+        {
+          "os": "mac",
+          "label": "Mac \u00b7 Apple silicon",
+          "slot": "readreveal/mac-arm64",
+          "status": "testing",
+          "note": "Apple silicon Mac preview; unsigned and not notarised. An internet connection is required."
+        },
+        {
+          "os": "android",
+          "label": "Android",
+          "slot": "readreveal/android",
+          "status": "soon",
+          "note": "No dedicated Android installer has been released. Use ReadReveal in your browser."
+        },
+        {
+          "os": "ios",
+          "label": "iPhone and iPad",
+          "store": "appstore",
+          "slot": "readreveal/ios",
+          "status": "testing",
+          "note": "An iPhone and iPad version is in testing. A TestFlight or App Store release is not available yet."
+        }
+      ],
+      "links": [
+        [
+          "Sign in to ReadReveal",
+          "https://lwl-backend-mhgo.onrender.com/login?redirect=%2Freadreveal%2Fdesktop.html"
+        ],
+        [
+          "Open the LiANN Download Store",
+          "https://app.lwliann.com/#downloads"
+        ]
+      ],
+      "privacyUrl": "",
+      "support": "enquiries@lwliann.com"
+    },
+    {
       "id": "pinyin-tiles",
       "app": "tiles",
       "name": "LiANN Pinyin Tiles",
