@@ -197,7 +197,7 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
         const category = product === 'polyflow' ? 'music' : 'reading'
         const card = page.locator(`[data-download-platform="${os}"] [data-download-function="${category}"] [data-slot="${product}/${platform}"]`)
         assert.equal(await card.locator('a[download]').count(), 1)
-        assert.match(await card.innerText(), /unsigned preview/i)
+        assert.match(await card.innerText(), platform === 'windows' ? /unsigned preview/i : /signed and notarised/i)
       }
     }
     assert.equal(await page.locator('[data-slot="kids/stickers/bella"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/kids/stickers/2026-10-14/bella-sticker-1440px-upscaled-full.png?v=5ffdac')
