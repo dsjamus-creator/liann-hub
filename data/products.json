@@ -1,12 +1,12 @@
 {
-  "_comment": "One record per product (DEPLOYMENT-AND-STOREFRONT-PLAN 2026-10-24 §4.1). Each product has a public page at app.lwliann.com/<id> rendered by src/product.js. A platform row may carry a web url (Open), a store (badge; storeUrl empty = coming) and a downloads slot (file from data/downloads.json, offered only with bytes and sha256). Copy is read from the shipped apps; no superlatives, no comparisons.",
+  "_comment": "One record per product (DEPLOYMENT-AND-STOREFRONT-PLAN 2026-10-24 \u00a74.1). Each product has a public page at app.lwliann.com/<id> rendered by src/product.js. A platform row may carry a web url (Open), a store (badge; storeUrl empty = coming) and a downloads slot (file from data/downloads.json, offered only with bytes and sha256). Copy is read from the shipped apps; no superlatives, no comparisons.",
   "products": [
     {
       "id": "polyflow",
       "app": "poly",
       "name": "PolyFlow",
-      "glyph": "琴",
-      "kind": "App · web, Android, PC and Mac",
+      "glyph": "\u7434",
+      "kind": "App \u00b7 web, Android, PC and Mac",
       "oneLine": "Multilingual lyrics that turn the page as you play.",
       "audience": "Musicians, worship teams and learners through music.",
       "points": [
@@ -80,9 +80,9 @@
       "id": "readreveal",
       "app": "readreveal",
       "name": "ReadReveal",
-      "glyph": "阅",
-      "kind": "Reading app · web, Windows PC and Mac",
-      "oneLine": "Read · Reveal · Remember.",
+      "glyph": "\u9605",
+      "kind": "Reading app \u00b7 web, Windows PC and Mac",
+      "oneLine": "Read \u00b7 Reveal \u00b7 Remember.",
       "audience": "Mandarin learners reading their own documents and saved vocabulary.",
       "points": [
         "Open a reading or import your own material, then tap a Chinese word to look it up.",
@@ -99,21 +99,21 @@
         },
         {
           "os": "windows",
-          "label": "Windows PC · x64",
+          "label": "Windows PC \u00b7 x64",
           "slot": "readreveal/windows",
           "status": "testing",
           "note": "Unsigned preview installer. An internet connection is required for the hosted LWL application."
         },
         {
           "os": "mac",
-          "label": "Mac · Intel",
+          "label": "Mac \u00b7 Intel",
           "slot": "readreveal/mac-x64",
           "status": "ok",
           "note": "Signed and notarised for Intel Macs. Drag ReadReveal to Applications. Internet connection required."
         },
         {
           "os": "mac",
-          "label": "Mac · Apple silicon",
+          "label": "Mac \u00b7 Apple silicon",
           "slot": "readreveal/mac-arm64",
           "status": "ok",
           "note": "Signed and notarised for Apple silicon Macs. Drag ReadReveal to Applications. Internet connection required."
@@ -151,8 +151,8 @@
       "id": "pinyin-tiles",
       "app": "tiles",
       "name": "LiANN Pinyin Tiles",
-      "glyph": "拼",
-      "kind": "Game · web and Android",
+      "glyph": "\u62fc",
+      "kind": "Game \u00b7 web and Android",
       "oneLine": "Build the word. Hear the tones. Know what it means.",
       "audience": "Anyone learning Mandarin words and tones, from the first lesson.",
       "points": [
@@ -188,8 +188,8 @@
       "id": "pinyin-puzzle",
       "app": "puzzle",
       "name": "LiANN Pinyin Puzzle",
-      "glyph": "谜",
-      "kind": "Game · web and Android",
+      "glyph": "\u8c1c",
+      "kind": "Game \u00b7 web and Android",
       "oneLine": "Read the clue. Build the Pinyin. Cross every answer.",
       "audience": "Learners who like a crossword, from HSK 1 to 3.",
       "points": [
@@ -225,8 +225,8 @@
       "id": "mahjong-tones",
       "app": "tones",
       "name": "LiANN Pinyin Mahjong Tones",
-      "glyph": "声",
-      "kind": "Game · web and Windows",
+      "glyph": "\u58f0",
+      "kind": "Game \u00b7 web and Windows",
       "oneLine": "Find matching words and meanings. Hear each word. Choose its tones to clear the board.",
       "audience": "Learners from HSK 1 to 3 who want tone practice that feels like a game.",
       "points": [
@@ -263,8 +263,8 @@
       "id": "alongside",
       "app": "dash",
       "name": "AlongSide",
-      "glyph": "伴",
-      "kind": "App · web, Windows PC and Mac",
+      "glyph": "\u4f34",
+      "kind": "App \u00b7 web, Windows PC and Mac",
       "oneLine": "Your words, your reviews and your tutor's classroom in one place.",
       "audience": "Students and tutors of Learning with LiANN.",
       "points": [
@@ -302,14 +302,14 @@
         },
         {
           "os": "mac",
-          "label": "Mac · Apple silicon",
+          "label": "Mac \u00b7 Apple silicon",
           "slot": "alongside/mac-arm64",
           "status": "ok",
           "note": "Signed and notarised for Apple silicon Macs. Drag AlongSide to Applications. Internet connection required."
         },
         {
           "os": "mac",
-          "label": "Mac · Intel",
+          "label": "Mac \u00b7 Intel",
           "slot": "alongside/mac-x64",
           "status": "ok",
           "note": "Signed and notarised for Intel Macs. Drag AlongSide to Applications. Internet connection required."
@@ -332,8 +332,8 @@
       "id": "dual-subs",
       "app": "dual",
       "name": "Dual Subs",
-      "glyph": "字",
-      "kind": "YouTube app · Chrome and Edge on desktop",
+      "glyph": "\u5b57",
+      "kind": "YouTube app \u00b7 Chrome and Edge on desktop",
       "oneLine": "Multiple subtitled languages at once on YouTube.",
       "audience": "Learners who watch YouTube in the language they are learning.",
       "points": [
@@ -375,8 +375,8 @@
       "id": "lyricsync",
       "app": "lyric",
       "name": "LyricSync",
-      "glyph": "歌",
-      "kind": "YouTube app · Chrome and Edge on desktop",
+      "glyph": "\u6b4c",
+      "kind": "YouTube app \u00b7 Chrome and Edge on desktop",
       "oneLine": "Turn any song into a multilingual master.",
       "audience": "Singers, worship teams and learners who work from song lyrics.",
       "points": [
