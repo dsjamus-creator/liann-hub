@@ -41,14 +41,14 @@
         {
           "os": "mac",
           "slot": "polyflow/mac-x64",
-          "status": "testing",
-          "note": "Intel Mac preview; unsigned and not notarised."
+          "status": "ok",
+          "note": "Signed and notarised for Intel Macs. Drag PolyFlow to Applications. Internet connection required."
         },
         {
           "os": "mac",
           "slot": "polyflow/mac-arm64",
-          "status": "testing",
-          "note": "Apple silicon Mac preview; unsigned and not notarised."
+          "status": "ok",
+          "note": "Signed and notarised for Apple silicon Macs. Drag PolyFlow to Applications. Internet connection required."
         }
       ],
       "links": [
@@ -108,15 +108,15 @@
           "os": "mac",
           "label": "Mac \u00b7 Intel",
           "slot": "readreveal/mac-x64",
-          "status": "testing",
-          "note": "Intel Mac preview; unsigned and not notarised. An internet connection is required."
+          "status": "ok",
+          "note": "Signed and notarised for Intel Macs. Drag ReadReveal to Applications. Internet connection required."
         },
         {
           "os": "mac",
           "label": "Mac \u00b7 Apple silicon",
           "slot": "readreveal/mac-arm64",
-          "status": "testing",
-          "note": "Apple silicon Mac preview; unsigned and not notarised. An internet connection is required."
+          "status": "ok",
+          "note": "Signed and notarised for Apple silicon Macs. Drag ReadReveal to Applications. Internet connection required."
         },
         {
           "os": "android",
@@ -304,15 +304,15 @@
           "os": "mac",
           "label": "Mac \u00b7 Apple silicon",
           "slot": "alongside/mac-arm64",
-          "status": "testing",
-          "note": "Preview app for Apple silicon Macs; not notarised. Internet connection required."
+          "status": "ok",
+          "note": "Signed and notarised for Apple silicon Macs. Drag AlongSide to Applications. Internet connection required."
         },
         {
           "os": "mac",
           "label": "Mac \u00b7 Intel",
           "slot": "alongside/mac-x64",
-          "status": "testing",
-          "note": "Preview app for Intel Macs; not notarised. Internet connection required."
+          "status": "ok",
+          "note": "Signed and notarised for Intel Macs. Drag AlongSide to Applications. Internet connection required."
         }
       ],
       "links": [

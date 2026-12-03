@@ -133,7 +133,7 @@ test('the three Pinyin games link the games privacy notice, and every privacy li
 })
 
 
-test('ReadReveal has its own web entry and all three verified desktop previews', () => {
+test('ReadReveal has its own web entry and all three verified desktop downloads', () => {
   const reader = products.find(p => p.id === 'readreveal')
   assert.ok(reader, 'the production ReadReveal product URL must resolve to a product')
   const rows = reader.platforms.map(p => platformModel(p, manifest))
@@ -141,7 +141,8 @@ test('ReadReveal has its own web entry and all three verified desktop previews',
   assert.deepEqual(rows.flatMap(p => p.buttons.filter(b => b.kind === 'file' && !b.disabled).map(b => b.href)).sort(),
     manifest.filter(d => d.product === 'readreveal' && d.available).map(d => d.href).sort())
   assert.equal(rows.flatMap(p => p.buttons.filter(b => b.kind === 'file' && !b.disabled)).length, 3)
-  for (const row of rows.filter(p => ['windows', 'mac'].includes(p.os))) assert.match(row.note, /unsigned/i)
+  for (const row of rows.filter(p => p.os === 'windows')) assert.match(row.note, /unsigned/i)
+  for (const row of rows.filter(p => p.os === 'mac')) assert.match(row.note, /signed and notarised/i)
   const html = productHTML(reader, manifest, 'windows', [])
   assert.match(html, /<h1>ReadReveal<\/h1>/)
   assert.match(html, /readreveal-notebook-20261202\.webp/)
