@@ -1,0 +1,11 @@
+[
+  {"id":"hub","name":"LiANN Hub","url":"https://app.lwliann.com/","bundle":"com.lwliann.hub.ios.qa","icon":"hub"},
+  {"id":"phrasepath","name":"PhrasePath","url":"https://lwl-backend-mhgo.onrender.com/phrasepath","bundle":"com.lwliann.phrasepath.ios.qa","icon":"phrasepath-notes-icon.svg"},
+  {"id":"phrasepath-notes","name":"PhrasePath Notes","url":"https://lwl-backend-mhgo.onrender.com/phrasepath/notes","bundle":"com.lwliann.phrasepath-notes.ios.qa","icon":"phrasepath-notes-icon.svg"},
+  {"id":"readreveal","name":"ReadReveal","url":"https://lwl-backend-mhgo.onrender.com/readreveal","bundle":"com.lwliann.readreveal.ios.qa","icon":"阅"},
+  {"id":"alongside","name":"AlongSide","url":"https://lwl-backend-mhgo.onrender.com/app","bundle":"com.lwliann.alongside.ios.qa","icon":"伴"},
+  {"id":"polyflow","name":"PolyFlow","url":"https://lwl-backend-mhgo.onrender.com/music-app/polyflow/studio.html","bundle":"com.lwliann.polyflow.ios.qa","icon":"polyflow-icon.svg"},
+  {"id":"pinyin-tiles","name":"Pinyin Tiles","url":"https://playtest.lwliann.com/playtest/game/","bundle":"com.lwliann.pinyin-tiles.ios.qa","icon":"拼"},
+  {"id":"pinyin-puzzle","name":"Pinyin Puzzle","url":"https://playtest.lwliann.com/playtest/puzzle/","bundle":"com.lwliann.pinyin-puzzle.ios.qa","icon":"谜"},
+  {"id":"mahjong-tones","name":"Pinyin Mahjong Tones","url":"https://playtest.lwliann.com/playtest/Tones","bundle":"com.lwliann.mahjong-tones.ios.qa","icon":"声"}
+]

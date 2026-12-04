@@ -330,3 +330,4 @@ $('#saveEdit').addEventListener('click',()=>saveEdit().catch(e=>alert(e.message)
 $('#editDialog').addEventListener('click',e=>{if(e.target.id==='editDialog'){$('#editDialog').classList.remove('show');editingId=null}})
 $('#noteFiles').disabled=false
 try { const user=await account.user(); if(user?.email){showSignedIn(user)}else showSignedOut() } catch(e){showSignedOut();authSay(e.message)}
+

@@ -126,6 +126,12 @@ async function page(request, env, url, now) {
 export default {
   async fetch(request, env, ctx, { fetchImpl = fetch, now = Date.now() } = {}) {
     const url = new URL(request.url)
+    if (url.pathname === '/phrasepath' || url.pathname === '/phrasepath/') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } })
+      const destination = new URL('/phrasepath', 'https://lwl-backend-mhgo.onrender.com')
+      destination.search = url.search
+      return new Response(null, { status: 302, headers: { location: destination.href, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } })
+    }
     if (url.pathname === '/comic/sign') return sign(request, env, fetchImpl, now)
     if (url.pathname === '/comic/logout') return logout(request)
     if (url.pathname.startsWith('/comic/')) return page(request, env, url, now)

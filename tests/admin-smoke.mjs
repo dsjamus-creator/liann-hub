@@ -42,6 +42,16 @@ try {
         assert.ok(!r.request().headers().cookie)
         requests.push({ path, method: r.request().method(), body: r.request().postData() })
         if (!permitted) return r.fulfill({ status: 403, json: { error: 'super_admin_only' } })
+        if (path === '/admin/pinyin-outreach') return r.fulfill({ json: { snapshot: {
+          checked_at: '2026-11-27T12:14:00Z',
+          groups: Array.from({ length: 6 }, (_, i) => ({
+            name: 'Outreach group ' + (i + 1), addresses: 5, acknowledgements: 0, replies: 0, bounces: 0,
+            status: 'The institution acknowledged receipt and will respond after speaking to the Mandarin teaching team.',
+            responseWindow: 'Five working days from the initial correspondence.',
+            nextStep: 'Follow up with the school or college after the initial reply deadline has passed.',
+          })),
+        } } })
+        if (path === '/admin/ops/campaigns') return r.fulfill({ json: { campaigns: [{id:'95086d82-24e4-45e3-a9a1-f1207f27dca5', name:'Autumn outreach', starts_on:'2026-09-01'}], contacts: [] } })
         if (path === '/admin/whoami') return r.fulfill({ json: { email: 'owner@example.test', superAdmin: true, permissions: [] } })
         return r.fulfill({ json: { tutors: [], students: [], waitlist: [], intros: [], upcoming: [], recentFlags: [], cases: [], items: [], staff: [], reports: [], audit: [], connected: true, campaign: {}, recipients: [], deliveries: [], permissions: [] } })
       }
@@ -59,8 +69,20 @@ try {
     await page.locator('#admin-frame').waitFor()
     assert.equal(await page.locator('#pick').count(), 0, 'super admin opens automatically without profile selection')
     assert.ok(page.url().endsWith('#admin/overview'))
+    const downloadPage = await context.newPage()
+    downloadPage.on('pageerror', e => errors.push(e.message))
+    await downloadPage.goto(hub + '/#downloads')
+    await downloadPage.getByRole('heading', { name: 'Downloads', exact: true }).waitFor()
+    assert.ok(downloadPage.url().endsWith('#downloads'), 'a fresh Downloads link keeps its destination for a Super Admin')
+    assert.equal(await downloadPage.locator('[data-download-platform="ios"]').count(), 1)
+    assert.equal(await downloadPage.locator('#admin-frame').count(), 0, 'opening Downloads does not create an admin frame')
+    await downloadPage.close()
     const rail = page.getByRole('navigation', { name: 'Super Admin', exact: true })
-    assert.equal(await rail.locator('[data-admin]').count(), 13)
+    assert.equal(await rail.locator('[data-admin]').count(), 14)
+    assert.deepEqual(await rail.locator('[data-admin]').evaluateAll(tabs => tabs.slice(0, 5).map(tab => tab.dataset.admin)),
+      ['overview', 'inbox', 'campaign', 'calendar', 'recruitment'])
+    assert.equal(await rail.getByRole('button', { name: 'Campaigns', exact: true }).count(), 1)
+    assert.equal(await rail.getByRole('button', { name: 'Recruitment', exact: true }).count(), 1)
     const frame = page.frameLocator('#admin-frame')
     const roleSwitch = page.locator('#role-switcher')
     assert.deepEqual(await roleSwitch.locator('option').allTextContents(), ['Tutor', 'Student', 'Super Admin'])
@@ -98,6 +120,16 @@ try {
     assert.ok(bounds.x >= main.x + main.width - 1, 'admin navigation sits to the right of hub content')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways overflow')
     if (process.env.SHOTS) await page.screenshot({ animations: 'disabled', path: `${process.env.SHOTS}/hub-super-admin-${viewport.width}.png` })
+    await page.setViewportSize({ width: viewport.width, height: 560 })
+    await page.locator('[data-admin="campaign"]').click()
+    await page.locator('#admin-frame').waitFor()
+    if (process.env.ADMIN_BACKEND_DIR) await frame.locator('#v-outreach').waitFor({ state: 'visible' })
+    else assert.equal(await frame.locator('#section').textContent(), 'outreach')
+    await page.locator('[data-admin="calendar"]').click()
+    if (process.env.ADMIN_BACKEND_DIR) await frame.locator('#v-calendar').waitFor({ state: 'visible' })
+    else await frame.locator('#section').filter({ hasText: 'calendar' }).waitFor()
+    await page.locator('[data-admin="overview"]').click()
+    await page.locator('#admin-frame').waitFor()
     // Losing server permission removes both the frame and the privileged rail.
     permitted = false
     if (process.env.ADMIN_BACKEND_DIR) await page.locator('[data-admin="staff"]').click()

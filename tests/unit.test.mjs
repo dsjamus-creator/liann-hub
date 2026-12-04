@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { parseManifest, safeFileUrl, formatBytes } from '../src/downloads.js'
+import { parseManifest, safeFileUrl, formatBytes, downloadPlatform, downloadFunction } from '../src/downloads.js'
 import { parseComics, clampPage, spreadsOf, spreadIndexOf, firstPageOf, visiblePages, lensGeometry } from '../src/comics.js'
 import { createAccount } from '../src/account.js'
 import { APPS, appUrl, config, TYPO } from '../src/config.js'
@@ -9,6 +9,40 @@ import { esc, vHub, vWho, statusOf, profileOf, sourceName } from '../src/views.j
 
 const BASE = 'https://app.lwliann.com/data/downloads.json'
 const SHA = 'a'.repeat(64)
+
+test('downloads separate native operating systems, browser tools and resources', () => {
+  for (const [entry, expected] of [
+    [{slot:'app/android'}, 'android'], [{platform:'TestFlight'}, 'ios'],
+    [{slot:'hub/mac-arm64'}, 'mac'], [{href:'https://cdn.example/app.dmg?v=1'}, 'mac'],
+    [{slot:'app/windows'}, 'windows'], [{href:'https://cdn.example/app.exe'}, 'windows'],
+    [{platform:'Chrome/Edge (developer install)'}, 'desktop-tools'],
+    [{platform:'Offline web'}, 'desktop-tools'], [{platform:'A4 PDF'}, 'resources'],
+  ]) assert.equal(downloadPlatform(entry), expected)
+  for (const [product, expected] of Object.entries({
+    'pinyin-tiles':'word-games', 'pinyin-puzzle':'word-games', 'mahjong-tones':'word-games',
+    polyflow:'music', lyricsync:'music', 'dual-subs':'music', readreveal:'reading',
+    phrasepath:'travel', 'alongside-dashboard':'classroom', 'alongside-mobile':'classroom',
+    'liann-hub':'hub', unknown:'other',
+  })) assert.equal(downloadFunction({product}), expected)
+})
+
+test('downloads prioritise each visitor platform, including touch-enabled iPads', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  try {
+    for (const [userAgent, maxTouchPoints, expected] of [
+      ['Windows NT 10.0',0,'windows'], ['Android',5,'android'],
+      ['Macintosh',0,'mac'], ['iPhone',5,'ios'], ['Macintosh',5,'ios'],
+    ]) {
+      Object.defineProperty(globalThis, 'navigator', {configurable:true, value:{userAgent,maxTouchPoints}})
+      const html = vHub({page:'downloads',user:{email:'qa@example.invalid'},theme:{ds:'liann',t:'light'},downloads:[]})
+      assert.equal(html.match(/data-download-platform="([^"]+)"/)[1], expected)
+      assert.match(html, new RegExp(`data-download-jump="${expected}">[^<]*This device`))
+    }
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'navigator', original)
+    else delete globalThis.navigator
+  }
+})
 
 test('the shipped downloads manifest parses, and nothing without a checksum is offered', async () => {
   const raw = JSON.parse(await readFile(new URL('../data/downloads.json', import.meta.url), 'utf8'))
@@ -19,7 +53,7 @@ test('the shipped downloads manifest parses, and nothing without a checksum is o
 
 test('every app that points at Downloads names a slot that exists in the manifest', async () => {
   const slots = new Set(JSON.parse(await readFile(new URL('../data/downloads.json', import.meta.url), 'utf8')).map(d => d.hubSlot))
-  for (const a of APPS.filter(a => a.slot)) assert.ok(slots.has(a.slot), `${a.id} → ${a.slot}`)
+  for (const a of APPS) for (const slot of [a.slot, ...(a.extraInstalls || []).map(item => item.slot)].filter(Boolean)) assert.ok(slots.has(slot), `${a.id} → ${slot}`)
 })
 
 test('a complete entry is downloadable; unsafe or incomplete ones are not', () => {
@@ -289,8 +323,10 @@ test('workspace actions use a constrained one-time pass and reject outside desti
  const account=createAccount({pinyinApi:'https://api.example.test',backend:'https://backend.example.test',storage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},fetchImpl:async(url,options)=>{requests.push({url,options});return Response.json({url:'https://backend.example.test/auth/liann/continue#pass=one-time'})}})
  assert.equal(await account.workspaceLink('/authorboard/'),'https://backend.example.test/auth/liann/continue#pass=one-time')
  assert.equal(requests[0].options.headers.Authorization,'Bearer at');assert.equal(JSON.parse(requests[0].options.body).next,'/authorboard/')
- for(const path of ['https://evil.example','//evil.example','/admin','/authorboard/../admin','/classroom/?lesson=x&role=tutor']) await assert.rejects(()=>account.workspaceLink(path))
- assert.equal(requests.length,1)
+ assert.equal(await account.workspaceLink('/pinyin-challenge/'),'https://backend.example.test/auth/liann/continue#pass=one-time')
+ assert.equal(JSON.parse(requests[1].options.body).next,'/pinyin-challenge/')
+ for(const path of ['https://evil.example','//evil.example','/admin','/authorboard/../admin','/pinyin-challenge/../admin','/pinyin-challenge/?redirect=https://evil.example','/classroom/?lesson=x&role=tutor']) await assert.rejects(()=>account.workspaceLink(path))
+ assert.equal(requests.length,2)
  await assert.rejects(()=>account.workspaceData('admin'))
 })
 
@@ -298,4 +334,21 @@ test('sign-in typo hint catches common email-domain misspellings and never rewri
   for (const [typo, fix] of [['gmial.com', 'gmail.com'], ['gamil.com', 'gmail.com'], ['gmil.com', 'gmail.com'], ['hotmial.com', 'hotmail.com'], ['outlok.com', 'outlook.com']]) assert.equal(TYPO[typo], fix)
   for (const real of ['gmail.com', 'googlemail.com', 'hotmail.com', 'hotmail.co.uk', 'outlook.com', 'yahoo.com', 'yahoo.co.uk', 'icloud.com', 'lwliann.com']) assert.equal(TYPO[real], undefined, `${real} is a real domain`)
   for (const fix of Object.values(TYPO)) assert.equal(TYPO[fix], undefined, `${fix} must not itself be treated as a typo`)
+})
+
+
+test('school challenge entry uses its verified school session without exposing the token in a URL', async t => {
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'sessionStorage')
+ t.after(()=>{if(previous)Object.defineProperty(globalThis,'sessionStorage',previous);else delete globalThis.sessionStorage})
+ const data=new Map([['liann-hub-school-session-v1',JSON.stringify({access_token:'school-token',expires_at:9999999999})]])
+ Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:{getItem:k=>data.get(k),removeItem:k=>data.delete(k)}})
+ const requests=[]
+ const account=createAccount({pinyinApi:'https://api.example.test',backend:'https://backend.example.test',storage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},fetchImpl:async(url,options)=>{requests.push({url,options});return Response.json({url:'https://backend.example.test/auth/liann/continue#pass=one-time'})}})
+ assert.equal(await account.workspaceLink('/pinyin-challenge/'),'https://backend.example.test/auth/liann/continue#pass=one-time')
+ assert.equal(requests[0].url,'https://backend.example.test/api/pinyin-challenge/session-pass')
+ assert.equal(requests[0].options.headers.Authorization,'Bearer school-token')
+ assert.equal(requests[0].options.credentials,'omit')
+ const html=vHub({institutional:true,user:{email:'test@example.invalid'},institutions:[]})
+ assert.match(html,/data-workspace-open="\/pinyin-challenge\/"/)
+ assert(!html.includes('school-token'))
 })

@@ -40,9 +40,9 @@ test('the visitor platform comes from the user agent, and their row goes first',
   assert.equal(detectOS('Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15'), 'mac')
   assert.equal(detectOS(''), 'other')
   const poly = products.find(p => p.id === 'polyflow')
-  assert.deepEqual(orderPlatforms(poly.platforms, 'android').map(p => p.os), ['android', 'web', 'windows'])
-  assert.deepEqual(orderPlatforms(poly.platforms, 'windows').map(p => p.os), ['windows', 'web', 'android'])
-  assert.deepEqual(orderPlatforms(poly.platforms, 'other').map(p => p.os), ['web', 'android', 'windows'])
+  assert.deepEqual(orderPlatforms(poly.platforms, 'android').map(p => p.os), ['android', 'web', 'windows', 'mac', 'mac'])
+  assert.deepEqual(orderPlatforms(poly.platforms, 'windows').map(p => p.os), ['windows', 'web', 'android', 'mac', 'mac'])
+  assert.deepEqual(orderPlatforms(poly.platforms, 'other').map(p => p.os), ['web', 'android', 'windows', 'mac', 'mac'])
   const dual = products.find(p => p.id === 'dual-subs')
   assert.equal(orderPlatforms(dual.platforms, 'mac')[0].os, 'chrome', 'a desktop visitor sees the browser rows first')
 })
@@ -50,10 +50,10 @@ test('the visitor platform comes from the user agent, and their row goes first',
 test('a platform row offers Open, a store badge or a checked file from the same record', async () => {
   const poly = products.find(p => p.id === 'polyflow')
   const windows = platformModel(poly.platforms.find(p => p.os === 'windows'), manifest)
-  assert.equal(windows.status.text, 'Version 0.1.1 · Download')
+  assert.equal(windows.status.text, 'Version 0.1.2 · Download')
   assert.deepEqual(windows.buttons.map(b => [b.kind, b.disabled || false, b.primary || false]), [['store', true, false], ['file', false, true]])
-  assert.match(windows.buttons[1].href, /PolyFlow-Setup-0\.1\.1\.exe$/)
-  assert.match(windows.buttons[1].meta, /Version 0\.1\.1 · 111 MB/)
+  assert.match(windows.buttons[1].href, /PolyFlow-Setup-0\.1\.2\.exe$/)
+  assert.match(windows.buttons[1].meta, /Version 0\.1\.2 · 119 MB/)
   assert.equal(windows.buttons[1].sha256, undefined, 'the checksum stays on the Downloads page')
   const android = platformModel(poly.platforms.find(p => p.os === 'android'), manifest)
   assert.match(android.buttons[1].href, /PolyFlow-Android-0\.1\.1\.apk$/)
@@ -130,4 +130,26 @@ test('the three Pinyin games link the games privacy notice, and every privacy li
     assert.ok(productHTML(p, manifest, 'other', []).includes('href="https://lwliann.com/privacy-pinyin-games.html" target="_blank" rel="noopener">Privacy notice</a>'), `${id} page shows it`)
   }
   for (const p of products) if (p.privacyUrl) assert.match(p.privacyUrl, /^https:\/\/lwliann\.com\/privacy-[a-z-]+\.html$/, `${p.id} privacy link`)
+})
+
+
+test('ReadReveal has its own web entry and all three verified desktop downloads', () => {
+  const reader = products.find(p => p.id === 'readreveal')
+  assert.ok(reader, 'the production ReadReveal product URL must resolve to a product')
+  const rows = reader.platforms.map(p => platformModel(p, manifest))
+  assert.equal(rows.find(p => p.os === 'web').buttons[0].href, 'https://lwl-backend-mhgo.onrender.com/readreveal/desktop.html')
+  assert.deepEqual(rows.flatMap(p => p.buttons.filter(b => b.kind === 'file' && !b.disabled).map(b => b.href)).sort(),
+    manifest.filter(d => d.product === 'readreveal' && d.available).map(d => d.href).sort())
+  assert.equal(rows.flatMap(p => p.buttons.filter(b => b.kind === 'file' && !b.disabled)).length, 3)
+  for (const row of rows.filter(p => p.os === 'windows')) assert.match(row.note, /unsigned/i)
+  for (const row of rows.filter(p => p.os === 'mac')) assert.match(row.note, /signed and notarised/i)
+  const html = productHTML(reader, manifest, 'windows', [])
+  assert.match(html, /<h1>ReadReveal<\/h1>/)
+  assert.match(html, /readreveal-notebook-20261202\.webp/)
+  assert.ok(html.includes('class="pic"'), 'render the supplied notebook graphic')
+  for (const row of rows.filter(p => ['android', 'ios'].includes(p.os))) {
+    assert.ok(row.buttons.every(b => b.disabled), 'unreleased mobile downloads stay disabled')
+    assert.match(row.note, /released|not available/)
+  }
+  assert.match(html, /login\?redirect=%2Freadreveal%2Fdesktop\.html/)
 })

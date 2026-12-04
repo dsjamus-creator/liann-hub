@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "verifiedOn": "2026-11-30",
+  "releases": [
+    {
+      "product": "dual-subs",
+      "version": "0.16.120",
+      "hubSlot": "dualsubs/extension",
+      "sourceProvider": "github",
+      "sourceRepo": "dsjamus-creator/Dual-subs",
+      "sourceRef": "refs/heads/release/hub-0.16.120",
+      "sourceCommit": "d3a4e104a32af6e2b23dd8451180bb0b255bbdff",
+      "manifestPath": "manifest.json"
+    },
+    {
+      "product": "lyricsync",
+      "version": "0.9.31",
+      "hubSlot": "lyricsync/extension",
+      "sourceProvider": "github",
+      "sourceRepo": "dsjamus-creator/lyricsync",
+      "sourceRef": "refs/heads/release/hub-0.9.31",
+      "sourceCommit": "3a3e6f2a293b41ab0770153f3ba4d1d423649f58",
+      "manifestPath": "manifest.json"
+    },
+    {
+      "product": "pinyin-playtest",
+      "version": "134",
+      "publishedUrl": "https://playtest.lwliann.com",
+      "sourceProvider": "sites",
+      "projectId": "appgprj_6a982ae27b9481919fc3c3e026881852",
+      "sourceRepo": "https://git.chatgpt-team.site/62ad4360-2803-4e61-95be-5069897210de/appgprj_6a982ae27b9481919fc3c3e026881852.git",
+      "sourceRef": "refs/heads/main",
+      "sourceCommit": "84aa13057bd1ad912cbe31def7a5a7c61f1de463",
+      "deploymentId": "appgdep_6b0cdff74a788191b28c6d47680267bf",
+      "githubMirror": {
+        "sourceRepo": "dsjamus-creator/pinyin-tiles-playtest",
+        "sourceRef": "refs/heads/release/permanent-playtest",
+        "sourceCommit": "bc55aecde352bd5482b273bee5f00cfa75011ca8",
+        "status": "Historical mirror; not the source of deployed Sites version 134"
+      },
+      "webBuildId": "1276234eeb63a811e6162eef1743fa5d6ccee067"
+    }
+  ]
+}

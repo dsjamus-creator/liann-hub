@@ -2,8 +2,9 @@ import { hskContentPage } from './hsk-content.js'
 import { workspaceRail, workspacePage } from './workspace.js'
 // Pure render functions: state in, HTML string out. Markup and art follow the approved mockup.
 import { config, APPS, NAV, CODE_LENGTH, appUrl } from './config.js'
-import { ADMIN_SECTIONS, adminSection } from './admin.js'
-import { formatBytes } from './downloads.js'
+import { ADMIN_SECTIONS, adminRailSection, canUseAdmin } from './admin.js'
+import { campaigns, selectedCampaign } from './campaigns.js'
+import { formatBytes, downloadPlatform, downloadFunction, DOWNLOAD_FUNCTIONS } from './downloads.js'
 import { clampPage, visiblePages } from './comics.js'
 import { watermarkStyle } from './pages.js'
 
@@ -56,16 +57,17 @@ export function art(id) {
   const img = (src, pos, bg, label, extra = '') => `<div class="cart img" style="background-image:url(assets/${src});background-position:${pos};background-color:${bg};${extra}" role="img" aria-label="${label}"></div>`
   if (id === 'tones') {
     const P = [[4, 50, 'w', '月亮', 'yueliang'], [50, 50, 'm', 'moon'], [96, 50, 'w', '声调', 'shengdiao'], [142, 50, 'm', 'tone'], [188, 50, 'w', '一半', 'yiban'], [27, 12, 'w lit', '一般', 'yiban'], [73, 12, 'm lit', 'ordinary'], [119, 12, 'm', 'half']]
-    return `<div class="cart" style="background:radial-gradient(120% 120% at 30% 20%,#4C6145,#26331F)"><div class="stack">${P.map(([x, y, c, t, py]) => `<span class="mb ${c}" style="left:${x}px;top:${y}px">${c.startsWith('w') ? `<span class="z">${t}</span><span class="p">${py}</span>` : `<span class="e">${t}</span>`}</span>`).join('')}</div><div class="tonepick">${[1, 2, 3, 4, 5].map(n => `<b class="${n === 4 ? 'on' : ''}">${n}</b>`).join('')}</div></div>`
+    return `<div class="cart tones-art" role="img" aria-label="Mahjong word and meaning tiles: 月亮 moon, 声调 tone, 一半 half and 一般 ordinary"><svg viewBox="0 0 238 110" aria-hidden="true" focusable="false"><defs><linearGradient id="mahjong-ivory" x2="1" y2="1"><stop stop-color="#FFF7DF"/><stop offset=".46" stop-color="#FDEFCB"/><stop offset="1" stop-color="#F4E2B8"/></linearGradient></defs>${P.map(([x, y, c, t, py]) => `<g transform="translate(${x} ${y})">${c.includes('lit') ? '<rect x="-2" y="-2" width="46" height="56" rx="9" fill="#F6CD86"/>' : ''}<rect y="3" width="42" height="52" rx="7" fill="#947641"/><rect width="42" height="52" rx="7" fill="url(#mahjong-ivory)" stroke="#CFB996" stroke-width=".7"/>${c.startsWith('w') ? `<path d="M33 .5H35Q41.5 .5 41.5 7V9Z" fill="#C24837"/><text x="21" y="26" class="mahjong-hanzi">${t}</text><text x="21" y="37" class="mahjong-pinyin">${py}</text>` : `<text x="21" y="29" class="mahjong-meaning">${t}</text><path d="M${t.length > 5 ? 1 : 9} 32H${t.length > 5 ? 41 : 33}" stroke="#C24837" stroke-width="2"/>`}</g>`).join('')}</svg></div>`
   }
   if (id === 'tiles') return img('tiles-2.jpg', 'center', '#5A6852', 'A Pinyin Tiles example board with horizontal and vertical words', 'background-size:contain;background-repeat:no-repeat')
   if (id === 'puzzle') return img('puzzle-2.jpg', 'center', '#2E412C', 'A Pinyin Puzzle board with across and down clue lists', 'background-size:contain;background-repeat:no-repeat')
   if (id === 'phrasepath-notes') return img('phrasepath-notes-preview.svg', 'center', '#E8EBE2', 'PhrasePath travel notes and trip map preview')
-  if (id === 'phrasepath') return '<div class="cart" style="display:grid;place-items:center;background:radial-gradient(90% 110% at 20% 20%,#536B4C,#20291F)"><svg viewBox="0 0 280 136" style="width:100%;height:100%" role="img" aria-label="Trip route across a map"><path d="M-10 106 65 58l54 22 77-54 94 28M-8 30l75 28 66-36 62 44 90-15M40 144l48-43 61 20 74-35 70 22" fill="none" stroke="#D9D5BD" stroke-opacity=".3" stroke-width="7"/><path d="M52 92c31-35 74 17 111-8s39-34 69-38" fill="none" stroke="#E8AE46" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10"/><path d="M232 36c0 17-22 39-22 39s-22-22-22-39a22 22 0 1 1 44 0Z" fill="#C24837"/><circle cx="210" cy="36" r="7" fill="#FBF6EE"/></svg></div>'
-  if (id === 'dash') return img('alongside-1.jpg', 'left top', '#1B1C18', 'AlongSide whiteboard with the import menu and saved words panel')
-  if (id === 'poly') return img('polyflow-1.jpg', 'center bottom', '#24211C', 'PolyFlow advancing a lyric line with pinyin and English over a piano keyboard')
-  if (id === 'lyric') return img('lyricsync-1.jpg', 'center', '#D8D2C6', 'LyricSync panels: on-screen subtitles capture and burned-in lyrics OCR')
-  if (id === 'dual') return img('dualsubs-1.jpg', 'center 40%', '#1E1B17', 'Dual Subs on a music video: Chinese, pinyin and English lines')
+  if (id === 'phrasepath') return '<div class="cart phrasepath-art" role="img" aria-label="PhrasePath: Shanghai to Suzhou journey with photo markers and a Chinese travel phrase"><img src="/assets/phrasepath-banner-20261201.webp" alt="" loading="lazy" decoding="async"></div>'
+  if (id === 'dash') return '<div class="cart alongside-art" role="img" aria-label="AlongSide for PC and Mac: HSK curriculum, Import Curriculum below the heading, teaching whiteboard, saved words and class activities"><img src="/assets/alongside-hsk-pc-mac-20261201.webp" alt="" width="1448" height="1086" loading="lazy" decoding="async"></div>'
+  if (id === 'poly') return '<div class="cart polyflow-art" role="img" aria-label="PolyFlow for PC and Mac: multilingual lyrics follow your piano, guitar or singing performance"><img src="/assets/polyflow-pc-mac-20261201.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div>'
+  if (id === 'lyric') return '<div class="cart lyricsync-art" role="img" aria-label="LyricSync for YouTube: yellow selection around embedded Hanzi lyrics and a dark OCR results panel with Hanzi, pinyin and English. Capture and edit lyrics from YouTube. Personal use only"><img src="/assets/lyricsync-card-20261201.webp" alt="" loading="lazy" decoding="async"></div>'
+  if (id === 'dual') return '<div class="cart dual-subs-art" role="img" aria-label="Dual Subs for YouTube: music video with multilingual subtitles, the Dual Subs toolbar and saved words. Real Videos. MultiLingual subtitles. Curated Lyrics. Saved Words. Personal use only"><img src="/assets/dual-subs-card-20261201.webp" alt="" loading="lazy" decoding="async"></div>'
+  if (id === 'readreveal') return '<div class="cart readreveal-art" role="img" aria-label="ReadReveal for PC and Mac: lined exercise notebook with Hanzi, Pinyin and English, word meanings, listening and saved words"><img src="/assets/readreveal-notebook-20261202.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div>'
   if (id === 'read') return img('comic-1.jpg', 'center 35%', '#ddd', 'Bella in the cockpit, from Bella & LiANN')
   if (id === 'comic2') return img('comic-2.jpg', 'center 35%', '#ddd', 'Bella flying over the city, from Bella & LiANN')
   if (id === 'game') return '<div class="cart" style="background:radial-gradient(90% 120% at 50% 100%,#3A2A12,#120E09)"><div class="soon">游</div></div>'
@@ -134,7 +136,7 @@ export function vWho(s) {
   ${s.household?.household?.plan === 'family' && s.household.children.length < s.household.household.limits.children
     ? '<button class="prof" id="addprofile"><div class="add">+</div>Add profile<span class="lock muted">A child under 13</span></button>'
     : '<div class="prof" aria-disabled="true" title="Family profiles arrive with Family plans"><div class="add">+</div>Add profile<span class="lock muted">With Family plans</span></div>'}</div>
-  <div><button class="btn ghost" id="signout">Sign out</button></div></div>`
+  <div><button class="btn ghost" id="open-personal-calendar">My Google calendars</button> <button class="btn ghost" id="signout">Sign out</button></div></div>`
 }
 
 const rItem = page => ([k, l]) => `<button class="ritem" data-nav="${k}" ${page === k ? 'aria-current="page"' : ''} title="${l}"><span class="ic">${ico(k)}</span><span class="lbl">${l}</span></button>`
@@ -150,11 +152,14 @@ export function statusOf(app, downloads) {
 export function appCard(app, s) {
   const st = statusOf(app, s.downloads)
   const url = appUrl(app)
-  const act = app.st === 'ok' ? `${app.slot ? '<button class="btn ghost" data-nav="downloads">Install</button>' : ''}<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-open="${app.id}">Open</a>`
+  const download = Array.isArray(s.downloads) ? s.downloads.find(d => d.slot === app.slot) : null
+  const extraInstalls = (app.extraInstalls || []).map(item => `<button class="btn ghost" data-nav="downloads">${esc(item.label)}</button>`).join('')
+  const approvedCardPage = app.id === 'dual' ? 'dual-subs' : app.id === 'lyric' ? 'lyricsync' : app.id === 'dash' ? 'alongside' : app.id === 'readreveal' ? 'readreveal' : null
+  const act = app.st === 'ok' ? `${app.slot ? `<button class="btn ghost" data-nav="downloads">${esc(app.installLabel || 'Install')}</button>` : ''}${extraInstalls}<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-open="${app.id}">Open</a>`
     : app.st === 'soon' ? '<button class="btn ghost" disabled>Coming soon</button>'
       : `<button class="btn ghost" data-nav="downloads">Get</button>`
-  return `<div class="c app-card" data-app="${app.id}">${app.yt ? `<div class="app-preview" style="position:relative">${art(app.id)}<span class="ytb">▶ YouTube app</span></div>` : `<div class="app-preview">${art(app.id)}</div>`}<div class="h"><div class="tile">${app.icon ? `<img src="${esc(app.icon)}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit">` : app.g}</div><div><div class="t">${esc(app.name)}</div><div class="s">${esc(app.kind)}</div></div></div>
-  <div class="status ${st.cls}">${esc(st.text)}</div><div class="d">${esc(app.desc)}</div><div class="acts">${app.page ? `<a class="btn ghost" href="/${esc(app.page)}" data-page="${esc(app.page)}">Details</a>` : ''}${act}</div></div>`
+  return `<div class="c app-card" data-app="${app.id}">${approvedCardPage ? `<a class="app-preview" href="/${approvedCardPage}" data-page="${approvedCardPage}" aria-label="${esc(app.name)} details">${art(app.id)}</a>` : app.yt ? `<div class="app-preview" style="position:relative">${art(app.id)}<span class="ytb">▶ YouTube app</span></div>` : `<div class="app-preview">${art(app.id)}</div>`}<div class="h"><div class="tile">${app.icon ? `<img src="${esc(app.icon)}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit">` : app.g}</div><div><div class="t">${esc(app.name)}</div><div class="s">${esc(app.kind)}</div></div></div>
+  <div class="status ${st.cls}">${esc(st.text)}</div><div class="d">${esc(app.desc)}</div>${download?.installNote ? `<p class="d">${esc(download.installNote)}</p>` : ''}<div class="acts">${app.page ? `<a class="btn ghost" href="/${esc(app.page)}" data-page="${esc(app.page)}">Details</a>` : ''}${act}</div></div>`
 }
 
 const GAMES = () => APPS.filter(a => a.kind.startsWith('Game'))
@@ -189,10 +194,15 @@ function pHome(s) {
 }
 
 function pApps(s) {
+  const tab=s.appsTab || 'all'
+  const tabs=[['all','All apps'],['updates','Updates'],['school','School management'],...(canUseAdmin(s.admin)?[['releases','Release management']]:[])]
+  const navigation='<nav class="chips" aria-label="Apps & Updates">'+tabs.map(([id,label])=>`<button class="chip" data-apps-tab="${id}" aria-pressed="${tab===id}">${label}</button>`).join('')+'</nav>'
+  if(tab!=='all')return navigation+'<section class="sec" id="apps-updates" aria-live="polite"></section>'
   const f = s.appf || 'All'
   const sec = (t, list) => list.length ? `<section class="sec"><div class="sechead"><h2>${t}</h2></div><div class="grid apps-grid">${list.map(a => appCard(a, s)).join('')}</div></section>` : ''
-  return `<section class="sec"><div class="sechead"><h2>Games &amp; apps</h2></div>
+  return `${navigation}<section class="sec"><div class="sechead"><h2>Games &amp; apps</h2></div>
   <div class="chips" style="justify-content:flex-start">${['All', 'Games', 'Apps'].map(c => `<button class="chip" data-appf="${c}" aria-pressed="${c === f}">${c}</button>`).join('')}</div></section>
+  ${s.install ? `<section class="sec">${installCard(s.install)}</section>` : ''}
   ${f !== 'Apps' ? sec('Games', GAMES()) : ''}${f !== 'Games' ? sec('Apps', TOOLS()) : ''}`
 }
 
@@ -230,9 +240,9 @@ function pLibrary(s) {
   return `${learningProgressPanel(s)}<section class="sec"><div class="sechead"><h2>Library</h2><span class="muted">${whose}</span></div>${body}</section>`
 }
 
-const PRODUCT_GLYPH = { 'dual-subs': '字', lyricsync: '歌', polyflow: '琴', 'mahjong-tones': '声', 'alongside-mobile': '伴', 'alongside-dashboard': '伴', 'pinyin-tiles': '拼', 'pinyin-puzzle': '谜', 'bella-liann': '漫', kids: '小', figures: '偶' }
+const PRODUCT_GLYPH = { readreveal: '阅', 'dual-subs': '字', lyricsync: '歌', polyflow: '琴', phrasepath: '旅', 'mahjong-tones': '声', 'alongside-mobile': '伴', 'alongside-dashboard': '伴', 'pinyin-tiles': '拼', 'pinyin-puzzle': '谜', 'bella-liann': '漫', kids: '小', figures: '偶' }
 
-const DOWNLOAD_ART = { 'dual-subs': 'dual', lyricsync: 'lyric', polyflow: 'poly', 'mahjong-tones': 'tones', 'alongside-mobile': 'dash', 'alongside-dashboard': 'dash', 'pinyin-tiles': 'tiles', 'pinyin-puzzle': 'puzzle', 'bella-liann': 'read', 'kids/colouring/flight': 'kid:cb1', kids: 'kid:sp1' }
+const DOWNLOAD_ART = { readreveal: 'readreveal', 'dual-subs': 'dual', lyricsync: 'lyric', polyflow: 'poly', phrasepath: 'phrasepath', 'mahjong-tones': 'tones', 'alongside-mobile': 'dash', 'alongside-dashboard': 'dash', 'pinyin-tiles': 'tiles', 'pinyin-puzzle': 'puzzle', 'bella-liann': 'read', 'kids/colouring/flight': 'kid:cb1', kids: 'kid:sp1' }
 
 // licenceNotes in the manifest are reviewer notes for whoever publishes the file; they are not shown to learners.
 function downloadCard(d) {
@@ -241,33 +251,65 @@ function downloadCard(d) {
     : '<div class="status" style="color:var(--muted)">Waiting for the latest file</div><div class="d" style="font-size:.78rem">Version, size and checksum appear here when the file arrives.</div>'
   const act = d.available ? `<a class="btn" href="${esc(d.href)}" download rel="noopener">Download</a>` : '<button class="btn ghost" disabled>Download</button>'
   const pic = art(DOWNLOAD_ART[d.slot] || DOWNLOAD_ART[d.product] || '')
-  return `<div class="c" data-slot="${esc(d.slot)}">${d.product === 'dual-subs' || d.product === 'lyricsync' ? `<div style="position:relative">${pic}<span class="ytb">▶ YouTube app</span></div>` : pic}<div class="h"><div class="tile">${esc(PRODUCT_GLYPH[d.product] || d.name.trim()[0])}</div><div><div class="t">${esc(d.name)}</div><div class="s">${esc(d.platform)}</div></div></div>${meta}<div class="acts">${act}</div></div>`
+  return `<div class="c" data-slot="${esc(d.slot)}">${d.product === 'dual-subs' || d.product === 'lyricsync' ? `<div style="position:relative">${pic}<span class="ytb">▶ YouTube app</span></div>` : pic}<div class="h"><div class="tile">${esc(PRODUCT_GLYPH[d.product] || d.name.trim()[0])}</div><div><div class="t">${esc(d.name)}</div><div class="s">${esc(d.platform)}</div></div></div>${meta}${d.installNote ? `<p class="d">${esc(d.installNote)}</p>` : ''}<div class="acts">${act}</div></div>`
 }
 
-function downloadsFor(s, filter) {
+function downloadsFor(s, filter, empty = 'Nothing here yet.') {
   if (s.downloads instanceof Error) return `<div class="empty">${esc(s.downloads.message)}</div>`
   if (!s.downloads) return '<div class="empty">Loading downloads…</div>'
   const list = s.downloads.filter(filter)
-  return list.length ? `<div class="grid">${list.map(downloadCard).join('')}</div>` : '<div class="empty">Nothing here yet.</div>'
+  return list.length ? `<div class="grid">${list.map(downloadCard).join('')}</div>` : `<div class="empty">${esc(empty)}</div>`
 }
 
 // "Install on this device": the hub as an app on Android, tablets, iPhone, iPad, Windows and Mac. Hidden when it already is one.
 const INSTALL_TEXT = {
-  prompt: 'Add the hub to your home screen or desktop. It opens in its own window and always shows the latest version.',
+  prompt: 'Add the Hub to your home screen or desktop. It opens in its own window.',
   ios: 'On iPhone and iPad, tap the Share button, then choose Add to Home Screen.',
-  browser: "In your browser's menu, choose Install app or Add to Home screen. Chrome and Edge also show an install icon in the address bar.",
+  browser: 'Add the Hub to your home screen or desktop. Select Install for the steps for your browser.',
 }
 export function installCard(mode) {
   if (!INSTALL_TEXT[mode]) return ''
-  return `<div class="c" data-install-card="${mode}"><div class="t">Install LiANN HUB on this device</div><div class="s">Android, tablets, iPhone, iPad, Windows and Mac</div>
-  <div class="d">${esc(INSTALL_TEXT[mode])}</div>${mode === 'prompt' ? '<div class="acts"><button class="btn" data-install>Install</button></div>' : ''}</div>`
+  const steps = mode === 'ios'
+    ? '<p>Open the Hub in Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Turn on <strong>Open as Web App</strong> if offered, then tap <strong>Add</strong>.</p>'
+    : '<p><strong>Chrome or Edge:</strong> use the install icon in the address bar, or open the browser menu and choose <strong>Install LiANN HUB</strong>, <strong>Install app</strong> or <strong>Add to Home screen</strong>. Menu wording varies by device.</p><p><strong>Safari on Mac:</strong> choose <strong>File → Add to Dock</strong>, then <strong>Add</strong>. On iPhone or iPad, use <strong>Share → Add to Home Screen</strong>.</p><p>If an install option is unavailable, open the Hub in an up-to-date Chrome, Edge or Safari browser. You can also continue using the Hub in this browser.</p>'
+  return `<article class="c hub-install" data-install-card="${mode}" aria-labelledby="hub-install-title">
+    <header class="hub-install-heading"><h3 id="hub-install-title">Install LiANN Hub</h3><p>Your LiANN apps, together.</p></header>
+    <div class="hub-install-art"><img src="assets/hub-install-devices-20261202.webp" width="1536" height="1024" alt="LiANN Hub on a desktop, tablet and phone, showing the AlongSide and Dual Subs cards and LiANN app icons." decoding="async"></div>
+    <div class="hub-install-footer"><div><p class="hub-install-lead">Add to your home screen or desktop</p><p class="muted">Android &amp; tablets · iPhone &amp; iPad<br>Windows &amp; Mac</p></div><button class="btn hub-install-button" data-install aria-controls="hub-install-help" aria-expanded="false">Install</button></div>
+    <p class="hub-install-note muted">${esc(INSTALL_TEXT[mode])}</p>
+    <div id="hub-install-help" class="hub-install-help" role="region" aria-labelledby="hub-install-help-title" tabindex="-1" hidden><h4 id="hub-install-help-title">Install on this device</h4>${steps}<button class="btn ghost" data-install-close>Close instructions</button></div>
+  </article>`
 }
 
 function pDownloads(s) {
-  return `<section class="sec"><div class="sechead"><h2>Downloads</h2><span class="muted" style="font-size:.85rem">Latest files, checked and signed off</span></div>
-  ${installCard(s.install) ? `<div class="grid">${installCard(s.install)}</div>` : ''}
-  ${downloadsFor(s, d => d.product !== 'figures' && d.product !== 'bella-liann')}
-  <p class="muted" style="margin:0;font-size:.85rem">Each file is listed from a signed-off manifest with its version, size and source. The manifest (<a href="data/downloads.json" style="color:inherit">downloads.json</a>) carries every file's SHA-256 checksum for anyone who wants to verify a download.</p></section>`
+  const visible = d => d.product !== 'figures' && d.product !== 'bella-liann'
+  const platforms = [
+    ['windows', 'Windows PC', 'Windows PCs and Surface tablets.'],
+    ['android', 'Android', 'Android phones, tablets and foldable devices.'],
+    ['mac', 'Mac', 'Check whether your Mac uses Intel or Apple Silicon.'],
+    ['ios', 'iOS · iPhone &amp; iPad', 'App Store and TestFlight links will appear when available.'],
+    ['desktop-tools', 'Desktop browser &amp; web tools', 'Browser extensions and offline web packages; check each card for compatibility.'],
+    ['resources', 'Books, artwork &amp; resources', 'Printable activities, artwork and other files for use across devices.'],
+  ]
+  const nav = globalThis.navigator
+  const ua = nav?.userAgent || ''
+  const current = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && nav?.maxTouchPoints > 1) ? 'ios' : /Windows/i.test(ua) ? 'windows' : /Macintosh|Mac OS/i.test(ua) ? 'mac' : ''
+  const grouped = id => {
+    const match = d => visible(d) && downloadPlatform(d) === id
+    if (!Array.isArray(s.downloads) || id === 'resources') return downloadsFor(s, match)
+    const list = s.downloads.filter(match)
+    if (!list.length) return '<div class="empty">Downloads will appear after their builds are verified.</div>'
+    return DOWNLOAD_FUNCTIONS.map(([key, title]) => {
+      const items = list.filter(d => downloadFunction(d) === key)
+      return items.length ? '<div data-download-function="' + key + '"><h3>' + esc(title) + '</h3><div class="grid">' + items.map(downloadCard).join('') + '</div></div>' : ''
+    }).join('')
+  }
+  const ordered = [...platforms].sort((a,b) => Number(b[0] === current) - Number(a[0] === current))
+  return '<section class="sec"><div class="sechead"><h2>Downloads</h2><span class="muted">Choose your device</span></div><p class="muted">Select your operating system, then find applications by function. Test builds are labelled on each card.</p>' +
+    installCard(s.install) +
+    '<nav aria-label="Download platforms" class="acts" style="display:flex;flex-wrap:wrap;gap:8px">' + platforms.map(([id,title]) => '<a class="btn ghost" href="#downloads" data-download-jump="' + id + '">' + title + (id === current ? ' · This device' : '') + '</a>').join('') + '</nav></section>' +
+    ordered.map(([id,title,description]) => '<section class="sec" data-download-platform="' + id + '" aria-labelledby="downloads-' + id + '"><div class="sechead"><h2 id="downloads-' + id + '">' + title + '</h2></div><p class="muted">' + description + '</p>' + grouped(id) + '</section>').join('') +
+    '<section class="sec"><p class="muted">Verified file downloads include their version, size and SHA-256 checksum in the <a href="data/downloads.json" style="color:inherit">downloads manifest</a>. A prepared build is not an App Store, Google Play or Microsoft Store release.</p></section>'
 }
 
 function pRead(s) {
@@ -472,7 +514,7 @@ function pPlan(s) {
   ${s.household?.household
     ? `<div class="c"><div class="t">${s.household.household.plan === 'family' ? 'Family' : 'Couple'} plan</div><div class="s">${s.household.household.role === 'owner' ? 'Plan holder' : 'Member of a household'}</div><div class="d">Every adult keeps their own LiANN account and SetLists.${s.household.household.plan === 'family' ? ' Children under 13 learn on their own profile.' : ''}</div></div>`
     : '<div class="c"><div class="t">Free</div><div class="s">Learner · no charge</div><div class="d">Pinyin games, Bella &amp; LiANN and your SetLists from every game.</div></div>'}
-  <div class="c"><div class="t">LiANN account</div><div class="s">${esc(s.user.email)}</div><div class="d">You sign in with a code sent to this email. The same account works in every game and in AlongSide.</div><div class="acts"><button class="btn ghost" id="link-school">Link school sign-in</button><button class="btn ghost" id="signout">Sign out</button></div></div>
+  <div class="c"><div class="t">LiANN account</div><div class="s">${esc(s.user.email)}</div><div class="d">You sign in with a code sent to this email. The same account works in every game and in AlongSide.</div><div class="acts"><a class="btn ghost" href="#my-calendar">My Google calendars</a><button class="btn ghost" id="link-school">Link school sign-in</button><button class="btn ghost" id="signout">Sign out</button></div></div>
   ${s.household ? '' : '<div class="c"><div class="t">Profiles</div><div class="s">1 profile</div><div class="d">Separate profiles for each learner arrive with Couple and Family plans.</div></div>'}
   <div class="c"><div class="t">Appearance</div><div class="s">${esc(DS.find(d => d[0] === th.ds)[1])} · ${th.t === 'dark' ? 'Dark' : 'Light'}</div><div class="d">LiANN, Amberline, Steelline, Cadence or Ivoryline, in light or dark.</div><div class="acts"><button class="btn ghost" id="apbtn2">Change</button></div></div></div></section>
   ${s.household ? householdSection(s) : ''}
@@ -510,7 +552,21 @@ export function appearHTML(th) {
 // Phone tab bar: four pages, then More for the rest of the menu.
 const TAB_PAGES = ['home', 'apps', 'library', 'downloads']
 
-export const PAGES = { hskcontent:hskContentPage, home: pHome, apps: pApps, library: pLibrary, read: pRead, figures: pFigures, discover: pDemoscene, kids: pKids, shop: pShop, downloads: pDownloads, plan: pPlan }
+export function pPersonalCalendar(s) {
+  if (s.learner || s.institutional) return '<section class="sec"><h2>My Google calendars</h2><p>Open your own LiANN profile to connect a Google account.</p></section>'
+  return `<section class="sec" id="personal-calendar">
+    <div class="sechead"><h2>My Google calendars</h2></div>
+    <div class="c">
+      <div class="acts"><button class="btn" data-calendar-connect>Connect Google account</button><button class="btn ghost" data-calendar-refresh>Refresh calendars</button></div>
+      <p><label>Google account <select name="googleAccount" disabled></select></label></p>
+      <p><label>Calendar <select name="googleCalendar" disabled></select></label></p>
+      <button class="btn ghost" data-calendar-disconnect disabled>Disconnect selected account</button>
+      <h3>Upcoming events</h3><p role="status"></p><div data-personal-events></div>
+    </div>
+  </section>`
+}
+
+const PAGES = { 'my-calendar':pPersonalCalendar, hskcontent:hskContentPage, home: pHome, apps: pApps, library: pLibrary, read: pRead, figures: pFigures, discover: pDemoscene, kids: pKids, shop: pShop, downloads: pDownloads, plan: pPlan }
 
 function roleOptions(s, current) {
   const roles = [...new Set([...(s.workspaceAccess?.roles || []), ...(s.admin?.superAdmin ? ['super_admin'] : [])])].filter(role => ['student','tutor','guardian','super_admin'].includes(role))
@@ -519,19 +575,44 @@ function roleOptions(s, current) {
   return '<label class="workspace-switch role-switch"><span>Switch role</span><select id="role-switcher" aria-label="Switch role">' + roles.map(role => '<option value="' + role + '" ' + (role === current ? 'selected' : '') + '>' + labels[role] + '</option>').join('') + '</select></label>'
 }
 function adminRail(s) {
-  return `<nav class="admin-rail" aria-label="Super Admin"><div class="admin-rail-label">${ico('shield')}<span>Super Admin</span></div>${roleOptions(s, s.page === 'workspace' ? s.workspaceRole : 'super_admin')}${ADMIN_SECTIONS.map(([id, label, icon]) => `<button class="ritem" data-admin="${id}" title="${label}" aria-label="${label}" ${s.page === 'admin' && adminSection(s.adminSection) === id ? 'aria-current="page"' : ''}><span class="ic">${ico(icon)}</span><span class="lbl">${label}</span></button>`).join('')}</nav>`
+  return `<nav class="admin-rail" aria-label="Super Admin"><div class="admin-rail-label">${ico('shield')}<span>Super Admin</span></div>${roleOptions(s, s.page === 'workspace' ? s.workspaceRole : 'super_admin')}${ADMIN_SECTIONS.filter(([id]) => s.admin?.superAdmin || ['inbox','campaign','calendar'].includes(id)).map(([id, label, icon]) => `<button class="ritem" data-admin="${id}" title="${label}" aria-label="${label}" ${s.page === 'admin' && adminRailSection(s.adminSection) === id ? 'aria-current="page"' : ''}><span class="ic">${ico(icon)}</span><span class="lbl">${label}</span></button>`).join('')}</nav>`
 }
 
 
+const campaignDateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
+
+function campaignPage(s) {
+  const campaign = selectedCampaign(s.campaignId)
+  return `<div>
+    <div class="admin-heading"><h1>Super Admin</h1><span class="muted">Campaigns</span></div>
+    <div class="campaign-toolbar">
+      <label for="campaign-picker">Campaign</label>
+      <select id="campaign-picker">${campaigns.map(option =>
+        `<option value="${esc(option.id)}"${option.id === campaign.id ? ' selected' : ''}>${esc(option.title)}</option>`
+      ).join('')}</select>
+      <span class="muted">Started <time datetime="${esc(campaign.startDate)}">${campaignDateFormat.format(new Date(campaign.startDate))}</time></span>
+      <a class="btn ghost" href="${esc(campaign.correspondenceUrl)}" target="_blank" rel="noopener noreferrer">View campaign emails in Gmail</a>
+      <a class="btn ghost" href="#admin/campaign-work">Manage campaigns and contacts</a>
+    </div>
+  </div>
+  <section class="c outreach-campaign" aria-labelledby="campaign-title" tabindex="0">
+    <h2 id="campaign-title">${esc(campaign.title)}</h2>
+    <p>${esc(campaign.description)}</p>
+    <div id="campaign-tracker" aria-busy="true">
+      <p role="status">Loading outreach tracker…</p>
+    </div>
+  </section>`
+}
+
 function pAdmin(s) {
   if(s.adminSection==='hsk')return hskContentPage(s)
-  const section = ADMIN_SECTIONS.find(([id]) => id === adminSection(s.adminSection))
-  return `<div class="admin-heading"><h1>Super Admin</h1><span class="muted">${esc(section[1])}</span><button class="btn ghost" id="retry-admin">Refresh dashboard</button></div><iframe id="admin-frame" title="AlongSide Super Admin controls" ${s.adminFrameParked ? '' : `src="${esc(new URL('/hub-admin', config.backend).href)}"`} referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox"></iframe>`
+  const section = ADMIN_SECTIONS.find(([id]) => id === adminRailSection(s.adminSection))
+  return `<div class="admin-heading"><h1>${s.admin?.superAdmin ? 'Super Admin' : 'Campaign team'}</h1><span class="muted">${esc(section[1])}</span><button class="btn ghost" id="retry-admin">Refresh dashboard</button></div><iframe id="admin-frame" title="AlongSide Super Admin controls" ${s.adminFrameParked ? '' : `src="${esc(new URL('/hub-admin', config.backend).href)}"`} referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>`
 }
 
 export function vHub(s) {
   if (s.institutional) return vInstitutionHub(s)
-  const isAdmin = s.admin?.superAdmin === true && !s.learner
+  const isAdmin = canUseAdmin(s.admin) && !s.learner
   const hasWorkspace = !s.learner && !!s.workspaceAccess
   const isWorkspace = s.page === 'workspace' && hasWorkspace && s.workspaceAccess.roles?.includes(s.workspaceRole)
   const p = profileOf(s.user), page = isWorkspace ? 'workspace' : s.page === 'admin' && isAdmin ? 'admin' : PAGES[s.page] ? s.page : 'home'
@@ -573,6 +654,9 @@ function vInstitutionHub(s) {
       ${hasApps ? `<section class="sec"><div class="sechead"><h2>Learning apps</h2></div><p class="muted">These apps are assigned to your school by Learning with LiANN. Each app checks its own permissions when you open school materials or class data.</p><div class="grid">${membershipsWithApps.flatMap(m => m.availableApps).filter((a, i, all) => all.findIndex(x => x.id === a.id) === i).map(a => appCard(a, s)).join('')}</div></section>`
         : '<div class="c"><div class="t">No learning apps assigned yet</div><p class="muted">Your school sign-in is active, but an administrator has not assigned app access to your institution.</p></div>'}`
       : `<div class="c"><div class="t">No active school membership found</div><p class="muted">Your Microsoft sign-in succeeded, but it does not grant class access by itself. Ask your school or Learning with LiANN administrator to confirm your membership.</p></div>`}
+    <section class="sec"><h2>London Colleges Pinyin Challenge</h2><p>Register your college, join your approved class or review results using your LiANN school account. The portal checks your assigned permissions.</p><button class="btn" data-workspace-open="/pinyin-challenge/">Open challenge portal</button>${s.workspaceActionError ? `<p class="err" role="alert">${esc(s.workspaceActionError)}</p>` : ''}</section>
     <div style="margin-top:20px"><button class="btn ghost" id="signout">Sign out</button></div>
   </div></div>`
 }
+
+

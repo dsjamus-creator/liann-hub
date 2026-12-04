@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import { readFile } from 'node:fs/promises'
-import { installMode } from '../src/pwa.js'
+import { installMode, initInstall, promptInstall, currentMode } from '../src/pwa.js'
 import { installCard } from '../src/views.js'
 
 const read = p => readFile(new URL(`../${p}`, import.meta.url), 'utf8')
@@ -19,12 +19,37 @@ test('what the Downloads page offers depends on the device', () => {
   assert.equal(installMode({ ua: 'Mozilla/5.0 (Windows NT 10.0) LiANN-HUB/0.1.0 Chrome/130 Electron/44.7.0 Safari/537.36' }), 'installed', 'the Windows and Mac app is already installed')
 })
 
-test('the install card shows a button only when the browser can prompt, and nothing when installed', () => {
-  assert.match(installCard('prompt'), /data-install>Install</)
-  assert.ok(!installCard('ios').includes('data-install>') && installCard('ios').includes('Add to Home Screen'))
-  assert.match(installCard('browser'), /Install app or Add to Home screen/)
+test('the graphic install card offers native install or accessible browser instructions', () => {
+  for (const mode of ['prompt', 'ios', 'browser']) {
+    const html = installCard(mode)
+    assert.match(html, /hub-install-devices-20261202\.webp/)
+    assert.match(html, /<button[^>]*data-install[^>]*>Install<\/button>/)
+    assert.match(html, /aria-controls="hub-install-help" aria-expanded="false"/)
+    assert.match(html, /id="hub-install-help"[^>]*hidden/)
+  }
+  assert.match(installCard('ios'), /Open as Web App/)
+  assert.match(installCard('browser'), /File → Add to Dock/)
   assert.equal(installCard('installed'), '')
   assert.equal(installCard(undefined), '')
+})
+
+test('native install consumes each prompt once and recovers when the browser rejects it', async () => {
+  const handlers = {}, win = { navigator: {}, addEventListener: (name, fn) => { handlers[name] = fn } }
+  initInstall(win)
+  let prompts = 0, prevented = 0
+  handlers.beforeinstallprompt({ preventDefault() { prevented++ }, async prompt() { prompts++ }, userChoice: Promise.resolve({ outcome: 'accepted' }) })
+  assert.equal(currentMode(win), 'prompt')
+  assert.equal(await promptInstall(), 'accepted')
+  assert.equal(prevented, 1)
+  assert.equal(prompts, 1)
+  assert.equal(await promptInstall(), 'unavailable', 'an already consumed browser prompt is never used twice')
+  handlers.beforeinstallprompt({ preventDefault() {}, async prompt() { throw new Error('expired prompt') } })
+  assert.equal(await promptInstall(), 'unavailable', 'a rejected prompt lets the UI offer installation instructions')
+  assert.equal(currentMode(win), 'browser')
+  handlers.beforeinstallprompt({ preventDefault() {}, async prompt() { prompts++ }, userChoice: Promise.resolve({ outcome: 'dismissed' }) })
+  assert.equal(await promptInstall(), 'dismissed')
+  handlers.appinstalled()
+  assert.equal(await promptInstall(), 'unavailable')
 })
 
 test('the web app manifest describes an installable app with real icons', async () => {
