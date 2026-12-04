@@ -1,5 +1,6 @@
 import { config } from '/src/config.js'
 import { createAccount } from '/src/account.js'
+import { mountOneDrive } from '/phrasepath/onedrive.js'
 
 const account = createAccount({ pinyinApi: config.pinyinApi, backend: config.backend })
 const api = new URL('/api/phrasepath', config.backend).href.replace(/\/$/, '')
@@ -172,29 +173,37 @@ async function deleteNote(note) {
   if(!confirm('Move “'+note.title+'” to deleted notes? It will be removed from this library.'))return
   await request('/notes/'+note.id,{method:'DELETE'});await loadNotes()
 }
-async function uploadAttachment(id,file) {
+async function uploadAttachment(id,file,expectedAccountId='',checkAccount=()=>{}) {
+  checkAccount()
   const token=await account.accessToken()
+  checkAccount()
   if(!token)throw Object.assign(new Error('Sign in again to sync your notes.'),{status:401})
   if(file.size>50*1024*1024)throw new Error(file.name+' exceeds the 50 MB attachment limit; note text was saved.')
   if(!file.size)return
   const response=await fetch(api+'/notes/'+id+'/attachment',{method:'POST',cache:'no-store',referrerPolicy:'no-referrer',mode:'cors',credentials:'omit',
-    headers:{Authorization:'Bearer '+token,'Content-Type':file.type||'application/octet-stream','X-PhrasePath-Filename':encodeURIComponent(file.name)},body:file})
+    headers:{Authorization:'Bearer '+token,'Content-Type':file.type||'application/octet-stream','X-PhrasePath-Filename':encodeURIComponent(file.name),...(expectedAccountId?{'X-LWL-Account-ID':expectedAccountId}:{})},body:file})
   if(!response.ok){let d={};try{d=await response.json()}catch{};throw new Error(d.error||'Could not upload the original file.')}
 }
-async function importFiles(inputFiles) {
+async function importFiles(inputFiles,expectedAccountId='',checkAccount=()=>{}) {
   const status=$('#importStatus'), source=$('#noteSource').value
   let items=[]
   for(const file of inputFiles){if(ext(file)==='zip')items.push(...await unzip(file));else items.push(file)}
   if(!items.length){say('No note files were found.');return}
   let saved=0, attachmentFailures=[], skipped=0
   for(let i=0;i<items.length;i++){
-    const file=items[i], extension=ext(file);if(file.phrasePathDriveFileId&&notes.some(n=>n.driveFileId===file.phrasePathDriveFileId)){skipped++;continue}status.textContent='Importing '+(i+1)+' of '+items.length+': '+file.name
-    let title=titleOf(file), body=''
-    try { if(extension==='sdocx'){const parsed=await decodeSdocx(file);title=parsed.title||title;body=parsed.body}else body=await readText(file) }
-    catch(e){console.warn('PhrasePath Samsung Notes extraction failed',e);body='Text preview could not be created; the original file is attached.'}
-    const id=crypto.randomUUID(), folderPath=pathOf(file)
-    await request('/notes/'+id,{method:'PUT',body:JSON.stringify({id,title,body,source,folderPath,createdAt:new Date(file.lastModified||Date.now()).toISOString(),driveFileId:file.phrasePathDriveFileId||null})})
-    try { await uploadAttachment(id,file);saved++ }
+    checkAccount()
+    const file=items[i], extension=ext(file), existing=file.phrasePathDriveFileId?notes.find(n=>!n.deletedAt&&n.driveFileId===file.phrasePathDriveFileId):null
+    if(existing?.attachmentName){skipped++;continue}status.textContent='Importing '+(i+1)+' of '+items.length+': '+file.name
+    const id=existing?.id||crypto.randomUUID()
+    if(!existing){
+      let title=titleOf(file), body=''
+      try { if(extension==='sdocx'){const parsed=await decodeSdocx(file);title=parsed.title||title;body=parsed.body}else body=await readText(file) }
+      catch(e){console.warn('PhrasePath Samsung Notes extraction failed',e);body='Text preview could not be created; the original file is attached.'}
+      checkAccount()
+      const folderPath=pathOf(file)
+      await request('/notes/'+id,{method:'PUT',headers:expectedAccountId?{'X-LWL-Account-ID':expectedAccountId}:{},body:JSON.stringify({id,title,body,source,folderPath,createdAt:new Date(file.lastModified||Date.now()).toISOString(),driveFileId:file.phrasePathDriveFileId||null})})
+    }
+    try { await uploadAttachment(id,file,expectedAccountId,checkAccount);saved++ }
     catch(e){attachmentFailures.push(file.name);say(file.name+': note text saved, but the original file could not be attached.')}
   }
   await loadNotes()
@@ -307,13 +316,16 @@ $('#disconnectDriveFolder').addEventListener('click',async()=>{
   catch(e){$('#driveStatus').textContent=e.message}
 })
 
+const oneDrive = mountOneDrive({ request, account, api, getEmail:()=>currentEmail, importFiles, mimeFor })
+
 function showSignedIn(user) {
   currentEmail=user?.email||''
   $('#signInPanel').classList.add('hidden');$('#library').classList.remove('hidden');$('#signOut').classList.remove('hidden')
   $('#syncState').textContent='Signed in · '+currentEmail
-  loadDriveSettings();loadNotes().catch(e=>{if(e.status===401){showSignedOut();authSay('Your sign-in expired. Sign in again to sync notes.')}else say('Could not load notes: '+e.message)})
+  oneDrive.load();loadDriveSettings();loadNotes().catch(e=>{if(e.status===401){showSignedOut();authSay('Your sign-in expired. Sign in again to sync notes.')}else say('Could not load notes: '+e.message)})
 }
 function showSignedOut() {
+  currentEmail='';oneDrive.reset()
   $('#signInPanel').classList.remove('hidden');$('#library').classList.add('hidden');$('#signOut').classList.add('hidden')
   $('#syncState').textContent='Sign in to your LWL account'
 }
@@ -330,4 +342,5 @@ $('#saveEdit').addEventListener('click',()=>saveEdit().catch(e=>alert(e.message)
 $('#editDialog').addEventListener('click',e=>{if(e.target.id==='editDialog'){$('#editDialog').classList.remove('show');editingId=null}})
 $('#noteFiles').disabled=false
 try { const user=await account.user(); if(user?.email){showSignedIn(user)}else showSignedOut() } catch(e){showSignedOut();authSay(e.message)}
+
 

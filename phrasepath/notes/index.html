@@ -28,11 +28,17 @@
 <div class="actions"><button class="btn primary" id="importDriveFiles" type="button" disabled>Import files from this folder</button><button class="btn hidden" id="disconnectDriveFolder" type="button">Forget folder</button></div>
 <div class="status" id="driveStatus" aria-live="polite"></div>
 </section>
+<section class="card" id="oneDriveCard">
+<div class="row"><div><strong>Your Microsoft OneDrive folder</strong><div class="muted">Select files from your own OneDrive. Imported copies belong to your current LWL account.</div></div><button class="btn" id="connectOneDrive" type="button" disabled>Connect Microsoft OneDrive</button></div>
+<div class="notice" id="oneDriveFolderState">OneDrive import is waiting for its Microsoft read-access setup. No connection is enabled.</div>
+<div class="actions"><button class="btn" id="chooseOneDriveFolder" type="button" disabled>Choose OneDrive folder</button><button class="btn primary" id="importOneDriveFiles" type="button" disabled>Import OneDrive files</button><button class="btn" id="disconnectOneDrive" type="button" hidden>Disconnect OneDrive</button></div>
+<div class="status" id="oneDriveStatus" aria-live="polite"></div>
+</section>
 <section class="card">
 <div class="row"><div><strong>Import a batch</strong><div class="muted">Select exported files, a folder, or a ZIP. Samsung Notes .sdocx files keep their original attachment.</div></div></div>
 <div class="pickers"><label class="filepick">Select files<input id="noteFiles" type="file" multiple accept=".txt,.md,.markdown,.html,.htm,.lrc,.srt,.vtt,.csv,.json,.mid,.midi,.pdf,.doc,.docx,.musicxml,.mxl,.sdocx,.zip,.jpg,.jpeg,.png"></label>
 <label class="filepick">Select a folder<input id="noteFolder" type="file" webkitdirectory directory multiple accept=".txt,.md,.markdown,.html,.htm,.lrc,.srt,.vtt,.csv,.json,.mid,.midi,.pdf,.doc,.docx,.musicxml,.mxl,.sdocx,.zip,.jpg,.jpeg,.png"></label></div>
-<label class="label" for="noteSource">Imported from</label><select class="field" id="noteSource"><option>Samsung Notes</option><option>Apple Notes</option><option>Other notes app</option><option>Google Drive</option><option>PhrasePath</option></select>
+<label class="label" for="noteSource">Imported from</label><select class="field" id="noteSource"><option>Samsung Notes</option><option>Apple Notes</option><option>Other notes app</option><option>Google Drive</option><option>Microsoft OneDrive</option><option>PhrasePath</option></select>
 <div class="notice">Imported note text, folders and originals sync through your LWL account. Typed .sdocx text is shown when it can be decoded; handwriting and page layout remain in the attached original. PDF, DOC and DOCX files are kept as originals. Scanned pages need OCR. Apple Notes: on iPhone or iPad, use Share → Export as Markdown (or PDF), save to Files, then select the exported file above. You can select multiple saved exports for a batch.</div>
 <div class="status" id="importStatus" aria-live="polite"></div>
 </section>
@@ -41,6 +47,13 @@
 <div class="layout"><nav class="folders" id="folderList" aria-label="Note folders"></nav><div class="notes" id="notesList" aria-live="polite"></div></div></section>
 </div>
 </main>
+<dialog id="oneDrivePicker" aria-labelledby="oneDrivePickerTitle" style="width:min(760px,calc(100vw - 24px));max-height:85dvh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--card)">
+<h2 id="oneDrivePickerTitle">Choose OneDrive files</h2><p class="muted">Only the files you select are imported. Maximum 100 files and 40 MB per file.</p>
+<div class="actions"><button class="btn" id="oneDriveRoot" type="button">My files</button><button class="btn" id="oneDriveBack" type="button" disabled>Back</button></div>
+<h3 id="oneDriveCurrentFolder"></h3><div id="oneDriveItems"></div><button class="btn" id="oneDriveMore" type="button" hidden>Load more</button>
+<div class="status" id="oneDrivePickerStatus" aria-live="polite"></div><div class="actions"><button class="btn" id="oneDriveCancel" type="button">Cancel</button><button class="btn primary" id="oneDriveUseFolder" type="button" hidden>Use this folder</button><button class="btn primary" id="oneDriveImportSelected" type="button">Import selected files</button></div>
+</dialog>
 <div class="dialog" id="editDialog" role="dialog" aria-modal="true" aria-labelledby="editTitle"><div class="box"><h2 id="editTitle">Edit note</h2><label class="label" for="editName">Title</label><input class="field" id="editName" maxlength="160"><label class="label" for="editFolder">Folder path</label><input class="field" id="editFolder" maxlength="1000" placeholder="e.g. Travel/China/Shanghai"><label class="label" for="editBody">Content</label><textarea class="field" id="editBody" rows="9" maxlength="100000"></textarea><p class="muted" id="editAttachment"></p><div class="actions"><button class="btn" id="cancelEdit" type="button">Cancel</button><button class="btn primary" id="saveEdit" type="button">Save changes</button></div></div></div>
 <script type="module" src="/phrasepath/notes.js"></script>
 </body></html>
+
