@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(process.env.PHRASEPATH_IMPORT_SOURCE || new URL('../phrasepath/notes.js', import.meta.url), 'utf8');
-const importStart = source.indexOf('async function importFiles(inputFiles)');
+const importStart = source.indexOf('async function importFiles(');
 const importEnd = source.indexOf('async function driveRequest(', importStart);
 assert.ok(importStart >= 0 && importEnd > importStart, 'batch importer exists');
 const importFunction = source.slice(importStart, importEnd);
@@ -45,7 +45,7 @@ test('mixed batch preserves original-upload failures in the final result', async
   assert.doesNotMatch(h.status(), /2 notes imported and synced/);
 });
 test('existing Drive imports are skipped without duplicate writes', async () => {
-  const h = harness({ existing: [{ driveFileId: 'drive-existing' }] });
+  const h = harness({ existing: [{ driveFileId: 'drive-existing', attachmentName: 'duplicate.txt' }] });
   await h.scope.run([{ ...file('duplicate.txt'), phrasePathDriveFileId: 'drive-existing' }, file('new.txt')]);
   assert.equal(h.writes.length, 1);
   assert.equal(h.writes[0].title, 'new.txt');
