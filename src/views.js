@@ -101,7 +101,10 @@ export const profileOf = user => {
 function greeting(hour) { return hour < 12 ? ['Good morning', '早上好'] : hour < 18 ? ['Good afternoon', '下午好'] : ['Good evening', '晚上好'] }
 
 export function vComic(s) { return `<div class="gate fade">${decor()}<div class="card">${LOCKUP}<p class="muted" style="margin:0">Opening the comic…</p></div></div>${s.reader ? readerHTML(s) : ''}` }
-export function vLoading() { return `<div class="gate fade">${decor()}<div class="card">${LOCKUP}<p class="muted" style="margin:0">Loading…</p></div></div>` }
+export function vLoading() { return `<main class="hub-loading" aria-label="LiANN is loading" aria-busy="true">
+  <img class="hub-loading-art" src="/assets/hub-install-devices-20261202.webp" width="1536" height="1024" alt="Your LiANN apps, together, on desktop, tablet and phone" fetchpriority="high">
+  <p class="hub-loading-status" role="status"><span class="hub-loading-spinner" aria-hidden="true"></span>Loading LiANN…</p>
+</main>` }
 
 export function vEmail(s) {
   return `<div class="gate fade">${decor()}<form class="card" id="f1" novalidate>

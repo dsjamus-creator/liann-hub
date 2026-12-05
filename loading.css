@@ -1,0 +1,46 @@
+/* Used before modules arrive and while the account loads. Keep the full artwork visible. */
+.hub-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: #16120f;
+  color: #f8f1e5;
+  font: 600 16px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+.hub-loading-art {
+  display: block;
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1536px;
+  height: auto;
+  object-fit: contain;
+}
+.hub-loading-status {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+}
+.hub-loading-spinner {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #70665c;
+  border-top-color: #ed4438;
+  border-radius: 50%;
+  animation: hub-loading-spin 1s linear infinite;
+}
+@keyframes hub-loading-spin { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) {
+  .hub-loading-spinner { animation: none; }
+}
