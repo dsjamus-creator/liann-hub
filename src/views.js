@@ -113,6 +113,7 @@ export function vEmail(s) {
   <div class="field"><label for="em">Email</label><input id="em" type="email" required placeholder="you@example.com" value="${esc(s.email)}" autocomplete="email"></div>
   <p id="fix" class="note" ${s.fix ? '' : 'hidden'}>${s.fix ? `Did you mean <button type="button" class="link" id="usefix" style="color:var(--accent);padding:0">${esc(s.fix)}</button>? Press the button again to keep what you typed.` : ''}</p>
   ${s.error ? `<p class="note err" role="alert">${esc(s.error)}</p>` : ''}
+  ${s.startupRetry ? '<p class="note">Your saved sign-in has been kept.</p><button class="btn" type="button" id="retry-startup">Try opening LiANN again</button>' : ''}
   <button class="btn" type="submit" ${s.busy ? 'disabled' : ''}>${s.busy ? 'Sending…' : 'Send me a code'}</button>
   <p class="note muted">No password. We email a ${CODE_LENGTH}-digit code each time you sign in. One LiANN account works here, in every game and in AlongSide. For ages 13 and over.</p>
   <div style="display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted);font-size:.8rem"><span style="height:1px;flex:1;background:var(--line)"></span>OR<span style="height:1px;flex:1;background:var(--line)"></span></div>

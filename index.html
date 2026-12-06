@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="/assets/hub-install-devices-20261202.webp" fetchpriority="high">
 <link rel="stylesheet" href="/loading.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Hanken+Grotesk:wght@400;600;700;800&family=Spectral:wght@300;400;600&family=Noto+Sans+SC:wght@700&display=swap">
+<link id="hub-fonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Hanken+Grotesk:wght@400;600;700;800&family=Spectral:wght@300;400;600&family=Noto+Sans+SC:wght@700&display=swap">
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="src/app.js"></script>
 </head>
@@ -26,6 +26,7 @@
   <p class="hub-loading-status" role="status"><span class="hub-loading-spinner" aria-hidden="true"></span>Loading LiANN…</p>
 </main></div>
 <div id="toast" class="toast" role="status" hidden></div>
+<script async src="src/startup-guard.js"></script>
 <noscript><style>.hub-loading{display:none}</style><p style="padding:24px">Learning with LiANN needs JavaScript.</p></noscript>
 </body>
 </html>
