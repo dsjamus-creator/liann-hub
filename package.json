@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "test": "node --test tests/unit.test.mjs tests/protect.test.mjs tests/security.test.mjs tests/product.test.mjs tests/pwa.test.mjs tests/cache-isolation.test.mjs tests/release-sources.test.mjs tests/android.test.mjs tests/desktop-workflow.test.mjs tests/redirects.test.mjs tests/hsk.test.mjs tests/phrasepath-route.test.mjs tests/updates.test.mjs tests/phrasepath-import-results.test.mjs tests/phrasepath-onedrive.test.mjs",
-    "test:smoke": "node tests/smoke.mjs && node tests/admin-smoke.mjs && node tests/workspace-smoke.mjs && node tests/followups-smoke.mjs && node tests/hsk-smoke.mjs && node tests/hsk2-smoke.mjs && node tests/hsk-content-smoke.mjs && node tests/classroom-smoke.mjs && node tests/updates-smoke.mjs",
+    "test": "node --test tests/unit.test.mjs tests/protect.test.mjs tests/security.test.mjs tests/product.test.mjs tests/pwa.test.mjs tests/cache-isolation.test.mjs tests/release-sources.test.mjs tests/android.test.mjs tests/desktop-workflow.test.mjs tests/redirects.test.mjs tests/hsk.test.mjs tests/phrasepath-route.test.mjs tests/updates.test.mjs tests/phrasepath-import-results.test.mjs tests/phrasepath-onedrive.test.mjs tests/startup.test.mjs",
+    "test:smoke": "node tests/smoke.mjs && node tests/admin-smoke.mjs && node tests/workspace-smoke.mjs && node tests/followups-smoke.mjs && node tests/hsk-smoke.mjs && node tests/hsk2-smoke.mjs && node tests/hsk-content-smoke.mjs && node tests/classroom-smoke.mjs && node tests/updates-smoke.mjs && node tests/startup-smoke.mjs",
     "check": "npm test && npm run test:smoke",
     "deploy": "wrangler deploy",
     "deploy:check": "wrangler deploy --dry-run",
@@ -25,7 +25,3 @@
     "node": ">=20"
   }
 }
-
-
-
-

@@ -46,7 +46,7 @@ function openFromHash() {
 }
 function applyTheme() { document.documentElement.dataset.ds = S.theme.ds; document.documentElement.dataset.t = S.theme.t; store.set('liann-hub-theme', S.theme) }
 function toast(text) { const el = $('#toast'); el.textContent = text; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true }, 2200) }
-function go(view, extra = {}) { Object.assign(S, { error: '', busy: false }, extra, { view }); render(); if ((view === 'who' || view === 'hub') && !S.institutional) loadHousehold() }
+function go(view, extra = {}) { Object.assign(S, { error: '', busy: false, startupRetry: false }, extra, { view }); render(); if ((view === 'who' || view === 'hub') && !S.institutional) loadHousehold() }
 
 // Couple and Family plans (One LiANN account C3). null = AlongSide has households switched off; nothing is shown.
 async function loadHousehold() {
@@ -129,12 +129,15 @@ async function enterHub(user, access, workspaceAccess) {
   S.workspaceCalendarEmbedded = false; S.workspaceCalendarLoading = false; S.workspaceCalendarUrl = ''; S.workspaceCalendarError = '';
   S.user = user; S.institutional = false; S.admin = null; S.adminError = ''; S.workspaceAccess = null; S.workspaceData = null; S.workspaceError = '';
   if (!S.learner) {
-    try { const result = access === undefined ? await account.adminAccess() : access; if (S.user !== user) return; S.admin = result }
-    catch (error) { S.adminError = error.message }
-  }
-  if (!S.learner) {
-    try { const result = workspaceAccess === undefined ? await account.workspaceAccess() : workspaceAccess; if (S.user !== user) return; S.workspaceAccess = result?.roles?.length ? result : null }
-    catch (error) { if (S.user !== user) return; S.workspaceError = error.message }
+    const [adminResult, workspaceResult] = await Promise.allSettled([
+      access === undefined ? account.adminAccess() : Promise.resolve(access),
+      workspaceAccess === undefined ? account.workspaceAccess() : Promise.resolve(workspaceAccess),
+    ])
+    if (S.user !== user) return
+    if (adminResult.status === 'fulfilled') S.admin = adminResult.value
+    else S.adminError = adminResult.reason.message
+    if (workspaceResult.status === 'fulfilled') S.workspaceAccess = workspaceResult.value?.roles?.length ? workspaceResult.value : null
+    else S.workspaceError = workspaceResult.reason.message
   }
   if (S.user !== user) return
   const parts = location.hash.slice(1).split('/'), roles = S.workspaceAccess?.roles || [];
@@ -582,6 +585,7 @@ window.addEventListener('resize', () => {
 })
 
 function bind() {
+  const startupRetry = $('#retry-startup'); if (startupRetry) startupRetry.onclick = () => location.reload()
   document.querySelectorAll('[data-download-jump]').forEach(a => { a.onclick = e => {
     e.preventDefault()
     document.getElementById('downloads-' + a.dataset.downloadJump)?.scrollIntoView({block: 'start'})
@@ -829,8 +833,8 @@ async function start() {
     catch (error) { await account.signOut(); schoolError = error.message }
   }
   if (!account.hasSession()) return gate(linkError || schoolError ? { error: linkError || schoolError } : undefined)
-  try { const user = await account.user(); user ? enterHub(user) : gate(linkError || schoolError ? { error: linkError || schoolError } : undefined) }
-  catch (error) { gate({ error: error.message }) }
+  try { const user = await account.user(); user ? await enterHub(user) : gate(linkError || schoolError ? { error: linkError || schoolError } : undefined) }
+  catch (error) { gate({ error: error.message, startupRetry: account.hasSession() }) }
 }
-start()
+start().catch(() => window.dispatchEvent(new Event('liann-hub-startup-failed')))
 
