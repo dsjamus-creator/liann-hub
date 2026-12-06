@@ -41,6 +41,9 @@ async function scenario(name, viewport, run, { signedIn = true, block = '', reje
     await page.clock.install()
     await page.goto(base + '#downloads', { waitUntil: 'commit' })
     await page.waitForFunction(() => document.readyState !== 'loading')
+    // The independent guard is async. Wait for its observable font activation
+    // before advancing virtual time, including when the app module failed first.
+    if (block !== '/css2') await page.waitForFunction(() => document.getElementById('hub-fonts')?.media === 'all')
     await run(page, reachedBlock, () => { block = '' })
     assert.equal(await page.evaluate(() => localStorage.getItem('unrelated-saved-content')), 'keep')
     if (signedIn) assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('liann-hub-session-v1'))), session)
