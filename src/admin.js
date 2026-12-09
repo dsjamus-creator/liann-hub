@@ -58,6 +58,12 @@ export function bindAdminBridge({ account, state, onDenied }) {
     const record = location.hash.split('/')[2]
     frame.contentWindow.postMessage({ type: 'liann-admin:navigate', section: target, theme: s.theme, record }, backendOrigin)
   }
+  document.addEventListener('click', event => {
+    const s = state(), frame = document.querySelector('#admin-frame')
+    if (!frame || s.page !== 'admin' || s.adminSection !== 'inbox' ||
+        !s.admin?.superAdmin || s.learner || frame.contains(event.target)) return
+    frame.contentWindow.postMessage({ type: 'liann-admin:outside-click' }, backendOrigin)
+  }, true)
   window.addEventListener('message', async event => {
     const frame = document.querySelector('#admin-frame'), s = state()
     if (!frame || event.source !== frame.contentWindow || event.origin !== backendOrigin || !canUseAdmin(s.admin) || s.learner) return
