@@ -181,8 +181,8 @@ for (const viewport of [{ width: 1280, height: 860 }, { width: 390, height: 844 
       assert.match(await card.innerText(), /not released/i)
     }
     assert.equal(await page.locator('[data-slot] a[download]').count(), 30, 'the public downloads include the PhrasePath Android and Windows test apps')
-    assert.equal(await page.locator('[data-slot="phrasepath/android-test"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/phrasepath/android/0.1.0-test.4/699b72c3f48c9b486c69a44fb3c11880281c2379/PhrasePath-0.1.0-test.4.apk')
-    assert.match(await page.locator('[data-slot="phrasepath/android-test"]').innerText(), /Samsung device testing is pending/)
+    assert.equal(await page.locator('[data-slot="phrasepath/android-test"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/phrasepath/android/0.1.0-test.8/4fac1404b216f451c0d2b6ab4845ae4fe75caf86/PhrasePath-0.1.0-test.8.apk')
+    assert.match(await page.locator('[data-slot="phrasepath/android-test"]').innerText(), /Installs separately as PhrasePath Recovery Test/)
     assert.match(await page.locator('[data-slot="phrasepath/windows-test"] a[download]').getAttribute('href'), /PhrasePath-Setup-0\.1\.0-test\.2\.exe$/)
     assert.match(await page.locator('[data-slot="phrasepath/windows-test"]').innerText(), /Unsigned test installer; real-device location and microphone testing are pending/)
     assert.equal(await page.locator('[data-slot="lyricsync/extension"] a[download]').getAttribute('href'), 'https://downloads.lwliann.com/lyricsync/chrome-edge/0.9.31/LyricSync-v0.9.31-hub-public-20261021.zip?v=9860fee62532')
