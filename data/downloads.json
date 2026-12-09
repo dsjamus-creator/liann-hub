@@ -32,7 +32,7 @@
     "buildCommand": "GitHub Actions PhrasePath Android run 47573028073: Gradle build, lint, unit, emulator and bundled dictionary/UI checks",
     "licenceNotes": "Native Google Fused Location Provider app; Android debug test certificate. Not a Google Play release.",
     "installNote": "Installs separately as PhrasePath Recovery Test. Keep earlier test apps and their pending observations. Debug-signed test APK; not a Google Play release.",
-    "notes": "Version code 10008; application ID com.lwliann.phrasepath.qa.recovery. Bundles and preloads the canonical dictionary, shows Pinyin/HSK, adds explicit speaking-language selection and repairs conversation restart saving. Public APK size and SHA-256 independently reverified on 9 December 2026. Davinder accepted accurate Mandarin/English recognition, Pinyin/HSK and language labels, both saved directions, app-close/reopen persistence and pause/resume saving on Galaxy Z Fold8 on 9 December 2026.",
+    "notes": "Version code 10008; application ID com.lwliann.phrasepath.qa.recovery. Bundles and preloads the canonical dictionary, shows Pinyin/HSK, adds explicit speaking-language selection and includes conversation-saving safeguards. Public APK size and SHA-256 independently reverified on 9 December 2026. Galaxy Z Fold8 checks confirmed accurate Mandarin/English recognition, Pinyin/HSK, language labels and both saved conversation directions. Later device feedback reported the trip/words missing after reopening; restart persistence remains unresolved and under investigation.",
     "producer": "codex"
   },
   {
