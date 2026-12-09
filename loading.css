@@ -31,6 +31,23 @@
   gap: 10px;
   margin: 0;
 }
+.hub-loading-recovery {
+  flex: 0 0 auto;
+  max-width: 34rem;
+  text-align: center;
+}
+.hub-loading-recovery p { margin: 0 0 12px; }
+.hub-loading-recovery button {
+  min-height: 44px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 12px;
+  background: #ed4438;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.hub-loading-recovery button:focus-visible { outline: 3px solid #f8f1e5; outline-offset: 4px; }
 .hub-loading-spinner {
   box-sizing: border-box;
   width: 18px;

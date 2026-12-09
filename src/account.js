@@ -2,6 +2,7 @@
 // The flow matches public/shared/lwl-account.js in pinyin-tiles-playtest: the Supabase URL and
 // publishable key come from the Pinyin API at run time, and the backend is called with a bearer token.
 // Tokens stay in this origin's localStorage and are never logged.
+import { RequestTimeoutError, withDeadline } from './network.js'
 
 const SESSION_KEY = 'liann-hub-session-v1'
 const SCHOOL_SESSION_KEY = 'liann-hub-school-session-v1'
@@ -11,7 +12,7 @@ export class AccountError extends Error {
   constructor(message, code, status) { super(message); this.code = code; this.status = status }
 }
 
-export function createAccount({ pinyinApi, backend, fetchImpl = (...a) => fetch(...a), storage = globalThis.localStorage, now = () => Date.now(), origin = globalThis.location?.origin }) {
+export function createAccount({ pinyinApi, backend, fetchImpl = (...a) => fetch(...a), storage = globalThis.localStorage, now = () => Date.now(), origin = globalThis.location?.origin, requestTimeoutMs = 15000 }) {
   let authConfig = null
 
   const read = () => { try { return JSON.parse(storage.getItem(SESSION_KEY) || 'null') } catch { return null } }
@@ -24,13 +25,24 @@ export function createAccount({ pinyinApi, backend, fetchImpl = (...a) => fetch(
   const sha256B64Url = async value => { const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)); return btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }
 
   async function json(url, options = {}) {
-    let response
-    try { response = await fetchImpl(url, { cache: 'no-store', referrerPolicy: 'no-referrer', ...options }) }
-    catch { throw new AccountError('Could not reach the server. Check your connection and try again.', 'network') }
-    let body = {}
-    try { body = response.status === 204 ? {} : await response.json() } catch { body = {} }
-    if (!response.ok) throw Object.assign(new AccountError(body.error_description || body.msg || body.error || `HTTP ${response.status}`, body.error_code || body.error || 'http', response.status), { body })
-    return body
+    const { timeoutMs = !options.method || options.method === 'GET' ? requestTimeoutMs : 0, ...requestOptions } = options
+    return deadline(async signal => {
+      let response
+      try { response = await fetchImpl(url, { cache: 'no-store', referrerPolicy: 'no-referrer', ...requestOptions, ...(signal ? { signal } : {}) }) }
+      catch { throw new AccountError('Could not reach the server. Check your connection and try again.', 'network') }
+      let body = {}
+      try { body = response.status === 204 ? {} : await response.json() } catch { body = {} }
+      if (!response.ok) throw Object.assign(new AccountError(body.error_description || body.msg || body.error || `HTTP ${response.status}`, body.error_code || body.error || 'http', response.status), { body })
+      return body
+    }, timeoutMs)
+  }
+
+  async function deadline(run, timeoutMs) {
+    try { return await withDeadline(run, timeoutMs) }
+    catch (error) {
+      if (error instanceof RequestTimeoutError) throw new AccountError('The server took too long to respond. Check your connection and try again.', 'timeout')
+      throw error
+    }
   }
 
   async function settings() {
@@ -100,6 +112,7 @@ export function createAccount({ pinyinApi, backend, fetchImpl = (...a) => fetch(
     const s = await settings()
     try {
       const refreshed = await json(`${s.supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
+        timeoutMs: requestTimeoutMs,
         method: 'POST', headers: { 'content-type': 'application/json', apikey: s.publishableKey },
         body: JSON.stringify({ refresh_token: session.refresh_token }),
       })
@@ -160,7 +173,7 @@ export function createAccount({ pinyinApi, backend, fetchImpl = (...a) => fetch(
     schoolClear()
     if (!pending?.state || !pending?.codeVerifier || state !== pending.state || !code)
       throw new AccountError('School sign-in could not be matched to this browser. Start again.', 'bad_handoff')
-    const session = await json(`${backend}/auth/handoff/exchange`, { method: 'POST', mode: 'cors', credentials: 'omit',
+    const session = await json(`${backend}/auth/handoff/exchange`, { timeoutMs: requestTimeoutMs, method: 'POST', mode: 'cors', credentials: 'omit',
       headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, state, codeVerifier: pending.codeVerifier }) })
     if (!session.accessToken || !session.user?.email) throw new AccountError('School sign-in did not complete.', 'bad_handoff')
     const value = { access_token: session.accessToken, expires_at: Math.floor(now() / 1000) + Number(session.expiresIn || 1200),
@@ -246,18 +259,20 @@ export function createAccount({ pinyinApi, backend, fetchImpl = (...a) => fetch(
       throw new AccountError('Invalid admin request.', 'bad_admin_request')
     const token = await accessToken()
     if (!token) throw new AccountError('Sign in again to use Super Admin.', 'signed_out')
-    let response
-    try {
-      response = await fetchImpl(`${backend}${path === '/me' ? '/admin/whoami' : path}`, {
-        method, body: method === 'GET' ? undefined : body, mode: 'cors', credentials: 'omit',
-        cache: 'no-store', referrerPolicy: 'no-referrer',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      })
-    } catch { throw new AccountError('Could not reach Super Admin. Check your connection and try again.', 'network') }
-    let result = {}
-    try { result = await response.json() } catch { /* non-JSON errors remain errors */ }
-    if (path === '/me') result = { ...result, isAdmin: response.ok && (result.superAdmin === true || result.permissions?.includes('campaign.view')) }
-    return { status: response.status, body: result }
+    return deadline(async signal => {
+      let response
+      try {
+        response = await fetchImpl(`${backend}${path === '/me' ? '/admin/whoami' : path}`, {
+          method, body: method === 'GET' ? undefined : body, mode: 'cors', credentials: 'omit', ...(signal ? { signal } : {}),
+          cache: 'no-store', referrerPolicy: 'no-referrer',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        })
+      } catch { throw new AccountError('Could not reach Super Admin. Check your connection and try again.', 'network') }
+      let result = {}
+      try { result = await response.json() } catch { /* non-JSON errors remain errors */ }
+      if (path === '/me') result = { ...result, isAdmin: response.ok && (result.superAdmin === true || result.permissions?.includes('campaign.view')) }
+      return { status: response.status, body: result }
+    }, method === 'GET' ? requestTimeoutMs : 0)
   }
 
   async function adminAccess() {
