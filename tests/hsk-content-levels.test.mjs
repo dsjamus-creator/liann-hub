@@ -1,0 +1,15 @@
+// The HSK Content workspace lists HSK 1 and HSK 2 sessions separately and opens on HSK 1.
+import assert from 'node:assert/strict'
+import {hskContentPage,sessionTeaching} from '../src/hsk-content.js'
+const card=(id,band,number)=>({id,band,number,title:'T'+id,outcome:'O',status:'tutor_review_pending',pilotCount:0,blockingIssues:0})
+const sessions=[card('hsk1-s01','1',1),card('hsk1-s02','1',2),card('hsk2-u1-s1','2',1)]
+const base={user:'u',hskContent:{status:'ok',owner:'u',sessions,canManage:true}}
+let html=hskContentPage(base)
+assert.ok(html.includes('<h1>HSK 1 Content</h1>'));assert.ok(html.includes('2 session drafts'));assert.ok(html.includes('data-hsk-content-level="2"'));assert.ok(!html.includes('Thsk2-u1-s1'))
+html=hskContentPage({...base,hskContent:{...base.hskContent,level:'2'}})
+assert.ok(html.includes('<h1>HSK 2 Content</h1>'));assert.ok(html.includes('Thsk2-u1-s1'));assert.ok(!html.includes('Thsk1-s01'))
+const only2=hskContentPage({...base,hskContent:{...base.hskContent,sessions:[card('hsk2-u1-s1',undefined,1)]}})
+assert.ok(only2.includes('<h1>HSK 2 Content</h1>'));assert.ok(!only2.includes('data-hsk-content-level'))
+const t=sessionTeaching({band:'1',outcome:'o',stages:{},vocabulary:[],grammar:[{id:'g',title:'x'}],patterns:[{pattern:'是 shì',examples:[{hanzi:'我是学生。',english:"I'm a student."}]}]})
+assert.equal(t.band,'1');assert.deepEqual(t.grammar,[{pattern:'是 shì',explanation:"I'm a student.",example:'我是学生。'}])
+console.log('PASS HSK Content lists HSK 1 and HSK 2 separately, opens on HSK 1, and uses HSK 1 patterns as grammar')
