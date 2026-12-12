@@ -1,4 +1,5 @@
 import {printablePack} from './hsk.js'
+import {keepInView} from './keep-in-view.js'
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const labels={tutor_review_pending:'Tutor review pending',human_audio_pending:'Human audio pending',learner_pilot_pending:'Learner pilot pending',pilot_review_pending:'Pilot evidence awaiting review',changes_requested:'Changes requested',published:'Published'}
 const checkLabels={accuracy:'Language accuracy',naturalness:'Natural Mandarin',pinyin:'Pinyin checked',syllabus:'Syllabus alignment',answerKeys:'Keys and ambiguity checked',workload:'Workload and timing',ageSuitability:'Suitable for teens/adults',scriptMatch:'Recording matches this script',pronunciation:'Pronunciation checked',pace:'Pace is suitable',clarity:'Clear audio without clipping/noise',rights:'Speaker permission checked'}
@@ -98,10 +99,10 @@ export function createHskContentController({state,account,render}){
    h.listen[lv][sid]={revision:d.pack.revision,version:d.state.release.version||0,canDecide:!!(d.manager||d.assigned),canManage:!!d.manager,checks:d.azureChecks||v.checks,scripts:d.pack.audioScripts.map(a=>({...a,assets:d.state.assets.filter(y=>y.script_id===a.id&&y.active!==false).sort((p,q)=>String(p.voice||'').localeCompare(String(q.voice||'')))}))};return true}
   async function decide(assetId,body){
    const sid=sessionOf(assetId);if(!sid||h.listenBusy)return
-   const v=h.listen[lvOf()][sid],c=context();h.listenBusy=assetId;h.error='';render()
+   const v=h.listen[lvOf()][sid],c=context(),sel='[data-hsk-clip="'+CSS.escape(assetId)+'"]';let restore=keepInView(sel);h.listenBusy=assetId;h.error='';render();restore()
    try{await account.hskRequest('/content/sessions/'+sid+'/action',{...body,assetId,revision:v.revision,version:v.version});await refresh(sid,c)}
    catch(err){if(!current(c))return;h.error=errors[err.code]||err.message}
-   h.listenBusy=null;render()
+   restore=keepInView(sel);h.listenBusy=null;render();restore()
   }
   document.querySelectorAll('[data-hsk-listen-approve]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const sid=sessionOf(f.dataset.hskListenApprove);if(!sid)return
    decide(f.dataset.hskListenApprove,{action:'approve_audio',checklist:Object.fromEntries(h.listen[lvOf()][sid].checks.map(k=>[k,!!f.elements[k]?.checked]))})})

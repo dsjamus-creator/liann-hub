@@ -1,3 +1,4 @@
+import { keepInView } from './keep-in-view.js'
 // Stand-alone HSK 1 audio check, opened from a secret review link: /hsk-review#t=<token>.
 // The token stays in the URL fragment (never sent to the Hub) and goes to the backend in a header.
 import { config } from './config.js'
@@ -35,7 +36,7 @@ function clip(c, s, a) {
  const state_ = c.approved_at ? 'Approved' : c.rejected_at ? 'Not approved' : 'To check'
  const busy = state.busy === c.id, voice = c.voice === 'male' ? 'Male voice' : 'Female voice'
  const extra = c.rejected_at ? `${c.rejection_note ? ' — ' + esc(c.rejection_note) : ''}${c.text_fix ? ` <span class="muted">(corrected text: <span lang="zh-CN">${esc(c.text_fix)}</span>)</span>` : ''}` : ''
- return `<div class="hsk-clip"><p><b>${voice}</b> · ${state_}${extra}</p>
+ return `<div class="hsk-clip" data-hsk-clip="${esc(c.id)}"><p><b>${voice}</b> · ${state_}${extra}</p>
 <button class="btn ghost" data-play="${esc(c.id)}" aria-label="Play ${esc(c.voice)} voice, ${esc(purposeLabel[a.purpose])}, lesson ${Number(s.number)}">Play</button><div data-player="${esc(c.id)}"></div>
 <form data-approve="${esc(c.id)}"><fieldset><legend class="muted">Checked</legend>${state.data.checks.map(k => `<label class="hsk-choice"><input type="checkbox" name="${esc(k)}" ${c.approved_at ? 'checked' : ''}> ${esc(checkLabels[k] || k)}</label>`).join('')}</fieldset>
 <div class="workspace-actions"><button class="btn" ${busy ? 'disabled' : ''}>${c.approved_at ? 'Approved ✓' : 'Approve'}</button><button type="button" class="btn ghost" data-reject="${esc(c.id)}" ${busy ? 'disabled' : ''}>Not approved…</button></div></form></div>`
@@ -58,10 +59,11 @@ function render() {
 
 const find = id => { for (const s of state.data.sessions) for (const a of s.scripts) for (const c of a.clips) if (c.id === id) return { s, a, c } }
 async function decide(id, body) {
- if (state.busy) return; state.busy = id; state.error = ''; render()
+ const sel = '[data-hsk-clip="' + CSS.escape(id) + '"]'
+ if (state.busy) return; state.busy = id; state.error = ''; let restore = keepInView(sel); render(); restore()
  try { await api('/decision', { assetId: id, ...body }); state.data = await api('') }
  catch (e) { state.error = e.message; if (e.code === 'clip_changed_reload') state.data = await api('').catch(() => state.data) }
- state.busy = null; render()
+ restore = keepInView(sel); state.busy = null; render(); restore()
 }
 function bind() {
  document.getElementById('pending-only')?.addEventListener('change', e => { state.pendingOnly = e.target.checked; render() })
