@@ -30,5 +30,8 @@ console.log('PASS header Listen button')
  const page=hskContentPage({...base,hskContent:{...base.hskContent,tab:'audio',detail:d}})
  assert.ok(page.includes('Approve female voice for learners'));assert.ok(!page.includes('Approve male voice for learners'),'approved clip has no form')
  assert.ok(page.includes('Male voice · Azure clip · approved for learners'))
- console.log('PASS reviewers approve each Azure voice separately')
+ const asManager={...d,assigned:false,manager:true};asManager.state={...d.state,assets:[...d.state.assets,{id:'h1',script_id:sid,source:'human',speaker:'Tutor',active:true}]}
+ const mp=hskContentPage({...base,hskContent:{...base.hskContent,tab:'audio',detail:asManager}})
+ assert.ok(mp.includes('Approve female voice for learners'),'content manager approves Azure clips');assert.ok(!mp.includes('Approve human recording'),'human recordings stay with the assigned reviewer')
+ console.log('PASS reviewers approve each Azure voice separately; content managers approve Azure clips')
 }
