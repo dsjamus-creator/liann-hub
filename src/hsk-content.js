@@ -44,7 +44,7 @@ function listenView(h,level,shown){
   const loaded=shown.filter(x=>data[x.id]),pend=x=>data[x.id].scripts.some(a=>(a.assets||[]).some(y=>y.voice&&!y.approved_at&&!y.rejected_at))
   if(!loaded.length)return ''
   const want=h.listenAt?.[level],cur=loaded.find(x=>x.id===want)||loaded.find(pend)||loaded[0],i=loaded.indexOf(cur)
-  h.listenAt={...(h.listenAt||{}),[level]:cur.id} // stay on this session after decisions until the reviewer moves on
+  if(loaded.length===shown.length)h.listenAt={...(h.listenAt||{}),[level]:cur.id} // once every session has loaded, stay on this one after decisions until the reviewer moves on
   const nextPend=loaded.slice(i+1).find(pend)||loaded.slice(0,i).find(pend)
   const pager=where=>`<nav class="workspace-actions hsk-listen-pager" aria-label="Choose session (${where})"><button class="btn ghost" data-hsk-listen-go="${esc(loaded[i-1]?.id||'')}" ${i?'':'disabled'}>‹ Previous</button><select data-hsk-listen-pick aria-label="Session">${loaded.map(x=>`<option value="${esc(x.id)}" ${x===cur?'selected':''}>Session ${Number(x.number)}${pend(x)?'':' ✓'} · ${esc(x.title)}</option>`).join('')}</select><button class="btn ghost" data-hsk-listen-go="${esc(loaded[i+1]?.id||'')}" ${loaded[i+1]?'':'disabled'}>Next ›</button>${nextPend?`<button class="btn" data-hsk-listen-go="${esc(nextPend.id)}">Next awaiting: Session ${Number(nextPend.number)}</button>`:''}</nav>`
   const x=cur,v=pendingOnly?{...data[x.id],scripts:data[x.id].scripts.map(a=>({...a,assets:(a.assets||[]).filter(y=>y.voice&&!y.approved_at&&!y.rejected_at)})).filter(a=>a.assets.length)}:data[x.id]

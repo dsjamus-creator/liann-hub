@@ -27,4 +27,18 @@ try{const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.p
  await page.getByRole('button',{name:'Remake 1 not-approved clip'}).click();await page.getByText(/1 clip remade/).waitFor()
  const remade=(await page.evaluate(()=>window.actions)).at(-1);assert.equal(remade.action,'remake_audio')
  await page.getByRole('button',{name:'HSK 2'}).click();await page.getByRole('heading',{name:'Listen to HSK 2 audio'}).waitFor();await page.getByRole('heading',{name:'Session 1 · S1'}).waitFor()
+
+ // Sessions load one by one: a fully decided Session 1 must not pin the view; it opens on the first session awaiting a decision.
+ {const page2=await browser.newPage();await page2.goto(origin+'/#hskcontent/listen/1');const page_=page;{const page=page2;
+ await page.evaluate(async fixture=>{const {hskContentPage,createHskContentController}=await import('/src/hsk-content.js')
+  const state={user:{email:'r@example.test'},page:'hskcontent',workspaceRole:'tutor'};let c
+  const mk=(id,band,n)=>({...fixture.pack,id,band,number:n,title:'S'+n,status:'tutor_review_pending',pilotCount:0,blockingIssues:0})
+  const sessions=[mk('hsk1-s01','1',1),mk('hsk1-s02','1',2),mk('hsk2-u1-s1','2',1)]
+  const detail=id=>{const d=structuredClone(fixture);d.pack={...d.pack,id,band:id.startsWith('hsk1')?'1':'2'};d.pack.audioScripts=d.pack.audioScripts.map((a,i)=>i?a:{...a,pinyin:'Nǐ hǎo.',english:'Hello ('+id+').'});d.state.assets=['female','male'].map(v=>({id:'asset-'+v+'-'+id,script_id:d.pack.audioScripts[0].id,source:'synthetic',voice:v,active:true}));return d}
+  const render=()=>{document.body.innerHTML='<main>'+hskContentPage(state)+'</main>';c.bind()}
+  const decided={'asset-female-hsk1-s01':{approved_at:'now'},'asset-male-hsk1-s01':{approved_at:'now'}};window.actions=[]
+  const detail2=id=>{const d=detail(id);d.manager=true;d.azureChecks=['scriptMatch','pronunciation','pace','clarity'];d.state.assets=d.state.assets.map(a=>({...a,...decided[a.id]}));return d}
+  c=createHskContentController({state,render,account:{hskRequest:async(p,body)=>{if(body){window.actions.push(body);decided[body.assetId]=body.action==='approve_audio'?{approved_at:'now',rejected_at:null}:body.action==='remake_audio'?{rejected_at:null,approved_at:null,rejection_note:null,remake_options:null}:{rejected_at:'now',approved_at:null,rejection_note:body.note,remake_options:body.remake};return {ok:true}}return p==='/content'?{canManage:true,sessions}:p.startsWith('/content/audio/')?{url:'https://example.test/a.mp3'}:new Promise(r=>setTimeout(()=>r(detail2(p.split('/').pop())),60))}}});render()},fixture)
+ await page.getByRole('heading',{name:'Session 2 · S2'}).waitFor({timeout:10000});await page.getByText(/Loading sessions/).waitFor({state:'detached'})
+ await page.waitForTimeout(300);assert.equal(await page.getByRole('heading',{name:'Session 2 · S2'}).count(),1)}}
  console.log('PASS listen link opens HSK 1 listen view; loads every session; approve, not-approved notes dialog, pending filter and remake are submitted and shown; level switch works')}finally{await browser.close();server.close()}
