@@ -224,12 +224,12 @@ export function createAccount({ pinyinApi, backend, fetchImpl = (...a) => fetch(
     return body===undefined?backendGet('/learning/followups'+path):backendCall('POST','/learning/followups'+path,body)
   }
   async function hskRequest(path='',body) {
-    if (!/^(?:\?role=(?:tutor|student|guardian)|\/plans\/[a-f0-9-]{36}(?:\/(?:start|withdraw|teaching))?|\/attempts\/[a-f0-9-]{36}\/(?:submit|review)|\/content(?:\/access|\/audio\/[a-f0-9-]{36}|\/sessions\/hsk2-u[1-6]-s[1-6](?:\/(?:action|audio|pilots))?)?|\/audio\/[a-f0-9-]{36}\?lessonId=[a-f0-9-]{36}(?:&attemptId=[a-f0-9-]{36})?|\/pilots\/[a-f0-9-]{36}\/consent)?$/.test(path))
+    if (!/^(?:\?role=(?:tutor|student|guardian)|\/plans\/[a-f0-9-]{36}(?:\/(?:start|withdraw|teaching))?|\/attempts\/[a-f0-9-]{36}\/(?:submit|review)|\/content(?:\/access|\/audio\/[a-f0-9-]{36}|\/review-links(?:\/[a-f0-9-]{36}\/revoke)?|\/sessions\/(?:hsk2-u[1-6]-s[1-6]|hsk1-s(?:0[1-9]|[12]\d|3[0-6]))(?:\/(?:action|audio|pilots))?)?|\/audio\/[a-f0-9-]{36}\?lessonId=[a-f0-9-]{36}(?:&attemptId=[a-f0-9-]{36})?|\/pilots\/[a-f0-9-]{36}\/consent)?$/.test(path))
       throw new AccountError('Unknown HSK workspace action.', 'bad_hsk_path')
     return body===undefined?backendGet('/learning/hsk'+path):backendCall('POST','/learning/hsk'+path,body)
   }
   async function hskUpload(path,file,meta){
-    if(!/^\/content\/sessions\/hsk2-u[1-6]-s[1-6]\/audio$/.test(path))throw new AccountError('Unknown audio upload.','bad_hsk_path')
+    if(!/^\/content\/sessions\/(?:hsk2-u[1-6]-s[1-6]|hsk1-s(?:0[1-9]|[12]\d|3[0-6]))\/audio$/.test(path))throw new AccountError('Unknown audio upload.','bad_hsk_path')
     const token=await accessToken();if(!token)throw new AccountError('Sign in again.','signed_out')
     const mime=/\.wav$/i.test(file.name)?'audio/wav':/\.mp3$/i.test(file.name)?'audio/mpeg':file.type
     return json(`${backend}/learning/hsk${path}`,{method:'POST',mode:'cors',credentials:'omit',headers:{Authorization:`Bearer ${token}`,'Content-Type':mime,'X-HSK-Audio':encodeURIComponent(JSON.stringify(meta))},body:file})
