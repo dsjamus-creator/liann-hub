@@ -71,6 +71,7 @@ button{cursor:pointer}
 .admin-rail-label{display:grid;justify-items:center;gap:5px;color:var(--accent);font-size:11px;font-weight:800;text-align:center;margin-bottom:8px}
 .admin-main{min-width:0;min-height:0;display:flex;padding:20px}
 .wrap.admin-wrap{width:100%;max-width:none;min-height:0;grid-template-rows:auto minmax(0,1fr);gap:12px}
+.admin-hsk{grid-row:1/-1;min-height:0;overflow:auto;display:grid;grid-auto-rows:max-content;gap:34px;align-content:start;-webkit-overflow-scrolling:touch}
 .admin-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:16px}
 .admin-heading h1{margin:0}
 .admin-heading .btn{margin-left:auto;font-size:12px;padding:6px 10px}

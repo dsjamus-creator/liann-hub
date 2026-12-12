@@ -609,7 +609,8 @@ function campaignPage(s) {
 }
 
 function pAdmin(s) {
-  if(s.adminSection==='hsk')return hskContentPage(s)
+  // The admin layout is a two-row grid sized to the screen; HSK content gets its own scrolling column so its cards are not squashed.
+  if(s.adminSection==='hsk')return `<div class="admin-hsk">${hskContentPage(s)}</div>`
   const section = ADMIN_SECTIONS.find(([id]) => id === adminRailSection(s.adminSection))
   return `<div class="admin-heading"><h1>${s.admin?.superAdmin ? 'Super Admin' : 'Campaign team'}</h1><span class="muted">${esc(section[1])}</span><button class="btn ghost" id="retry-admin">Refresh dashboard</button></div><iframe id="admin-frame" title="AlongSide Super Admin controls" ${s.adminFrameParked ? '' : `src="${esc(new URL('/hub-admin', config.backend).href)}"`} referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>`
 }
