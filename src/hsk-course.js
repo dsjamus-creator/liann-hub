@@ -30,7 +30,7 @@ export function coursePage(s){
 function sessionCards(h,unit,teacher){
  const sessions=(h.catalogue.course.sessions||[]).filter(s=>s.unitId===unit.id)
  if(unit.band!=='2')return ''
- return `<section class="c"><h3>Approved session materials</h3><p>Full drafts for all 36 sessions are in the staff review workspace. Learner materials open after tutor/audio approval and pilot consent; wider release follows pilot review.</p>${teacher?'<a class="btn ghost" href="#workspace/tutor/content">Open HSK Reviews</a>':''}${sessions.map(s=>`<article class="c"><h4>Session ${Number(s.number)} · ${esc(s.title)}</h4><p>${esc(s.outcome)} · ${esc(s.status.replaceAll('_',' '))}</p>${teacher?`<button class="btn" data-hsk-apply-session="${esc(s.id)}">Prepare this session</button>`:'<p>Open the practice your tutor shares in HSK Practice.</p>'}</article>`).join('')}</section>`
+ return `<section class="c"><h3>Approved session materials</h3><p>Full session drafts for this level are in the staff review workspace. Learner materials open after tutor/audio approval and pilot consent; wider release follows pilot review.</p>${teacher?'<a class="btn ghost" href="#workspace/tutor/content">Open HSK Reviews</a>':''}${sessions.map(s=>`<article class="c"><h4>Session ${Number(s.number)} · ${esc(s.title)}</h4><p>${esc(s.outcome)} · ${esc(s.status.replaceAll('_',' '))}</p>${teacher?`<button class="btn" data-hsk-apply-session="${esc(s.id)}">Prepare this session</button>`:'<p>Open the practice your tutor shares in HSK Practice.</p>'}</article>`).join('')}</section>`
 }
 export function reviewSchedule(s){
  const h=s.hsk,items=(h?.reviews||[]).filter(r=>!r.review_status||r.review_status==='started')
