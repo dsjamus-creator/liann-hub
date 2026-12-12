@@ -39,7 +39,18 @@ function listenView(h,level,shown){
  const all=Object.values(data).flatMap(x=>x.scripts.flatMap(a=>(a.assets||[]).filter(y=>y.voice))),approved=all.filter(y=>y.approved_at).length,rejected=all.filter(y=>y.rejected_at).length,clips=Object.values(data).reduce((n,x)=>n+x.scripts.filter(a=>a.assets?.length).length,0),total=Object.values(data).reduce((n,x)=>n+x.scripts.length,0)
  const canRemake=Object.values(data).some(x=>x.canManage),pendingOnly=!!h.listenPendingOnly
  return (h.error?`<p class="err" role="alert">${esc(h.error)}</p>`:'')+(h.canManage&&level==='1'?reviewLinksPanel(h):'')+`<section class="c"><h2>Listen to HSK ${esc(level)} audio</h2><p>${clips} of ${total} scripts have a preview or recording so far.${all.length?` Azure clips: ${approved} approved · ${rejected} not approved · ${all.length-approved-rejected} awaiting your decision.`:''} Synthetic previews are for staff checking only and are not approved audio.</p>${status}<div class="workspace-actions"><label class="hsk-choice"><input type="checkbox" data-hsk-listen-pending ${pendingOnly?'checked':''}> Show only awaiting my decision</label>${canRemake&&rejected?`<button class="btn" data-hsk-listen-remake ${h.listenBusy?'disabled':''}>Remake ${rejected} not-approved clip${rejected===1?'':'s'}</button>`:''}</div>${h.listenProgress?`<p role="status">${esc(h.listenProgress)}</p>`:''}</section>`+
-  shown.filter(x=>data[x.id]).map(x=>{const v=pendingOnly?{...data[x.id],scripts:data[x.id].scripts.map(a=>({...a,assets:(a.assets||[]).filter(y=>y.voice&&!y.approved_at&&!y.rejected_at)})).filter(a=>a.assets.length)}:data[x.id];if(pendingOnly&&!v.scripts.length)return '';return `<section class="c"><h3>Session ${Number(x.number)} · ${esc(x.title)}</h3>${v.scripts.map(a=>`<div class="hsk-listen-item"><p class="hsk-eyebrow">${esc(purposeLabel[a.purpose]||a.purpose)}</p><p lang="zh-CN" class="hsk-passage">${esc(a.text).replaceAll('\n','<br>')}</p>${a.pinyin?`<p class="muted">${esc(a.pinyin).replaceAll('\n','<br>')}</p>`:''}${a.english?`<p class="muted" lang="en">${esc(a.english).replaceAll('\n','<br>')}</p>`:''}${(a.assets||[]).map(x=>clipRow(x,a,v,h)).join('')||'<p class="muted">Not generated yet.</p>'}</div>`).join('')}</section>`}).join('')
+  (()=>{
+  // One session at a time keeps the page light on phones and lets the reviewer move forward session by session.
+  const loaded=shown.filter(x=>data[x.id]),pend=x=>data[x.id].scripts.some(a=>(a.assets||[]).some(y=>y.voice&&!y.approved_at&&!y.rejected_at))
+  if(!loaded.length)return ''
+  const want=h.listenAt?.[level],cur=loaded.find(x=>x.id===want)||loaded.find(pend)||loaded[0],i=loaded.indexOf(cur)
+  h.listenAt={...(h.listenAt||{}),[level]:cur.id} // stay on this session after decisions until the reviewer moves on
+  const nextPend=loaded.slice(i+1).find(pend)||loaded.slice(0,i).find(pend)
+  const pager=where=>`<nav class="workspace-actions hsk-listen-pager" aria-label="Choose session (${where})"><button class="btn ghost" data-hsk-listen-go="${esc(loaded[i-1]?.id||'')}" ${i?'':'disabled'}>‹ Previous</button><select data-hsk-listen-pick aria-label="Session">${loaded.map(x=>`<option value="${esc(x.id)}" ${x===cur?'selected':''}>Session ${Number(x.number)}${pend(x)?'':' ✓'} · ${esc(x.title)}</option>`).join('')}</select><button class="btn ghost" data-hsk-listen-go="${esc(loaded[i+1]?.id||'')}" ${loaded[i+1]?'':'disabled'}>Next ›</button>${nextPend?`<button class="btn" data-hsk-listen-go="${esc(nextPend.id)}">Next awaiting: Session ${Number(nextPend.number)}</button>`:''}</nav>`
+  const x=cur,v=pendingOnly?{...data[x.id],scripts:data[x.id].scripts.map(a=>({...a,assets:(a.assets||[]).filter(y=>y.voice&&!y.approved_at&&!y.rejected_at)})).filter(a=>a.assets.length)}:data[x.id]
+  const body=pendingOnly&&!v.scripts.length?'<p class="muted">Nothing awaiting your decision in this session.</p>':v.scripts.map(a=>`<div class="hsk-listen-item"><p class="hsk-eyebrow">${esc(purposeLabel[a.purpose]||a.purpose)}</p><p lang="zh-CN" class="hsk-passage">${esc(a.text).replaceAll('\n','<br>')}</p>${a.pinyin?`<p class="muted">${esc(a.pinyin).replaceAll('\n','<br>')}</p>`:''}${a.english?`<p class="muted" lang="en">${esc(a.english).replaceAll('\n','<br>')}</p>`:''}${(a.assets||[]).map(y=>clipRow(y,a,v,h)).join('')||'<p class="muted">Not generated yet.</p>'}</div>`).join('')
+  return `<section class="c" id="hsk-listen-session">${pager('top')}<h3>Session ${Number(x.number)} · ${esc(x.title)}</h3>${body}${pager('bottom')}</section>`
+  })()
 }
 export function hskContentPage(s){
  if(s.learner||s.institutional)return '<section class="c">Staff review is unavailable in this learner profile.</section>'
@@ -104,6 +115,9 @@ export function createHskContentController({state,account,render}){
    catch(err){if(!current(c))return;h.error=errors[err.code]||err.message}
    restore=keepInView(sel);h.listenBusy=null;render();restore()
   }
+  const go=id=>{if(!id)return;h.listenAt={...(h.listenAt||{}),[lvOf()]:id};render();document.getElementById('hsk-listen-session')?.scrollIntoView({block:'start'})}
+  document.querySelectorAll('[data-hsk-listen-go]').forEach(b=>b.onclick=()=>go(b.dataset.hskListenGo))
+  document.querySelectorAll('[data-hsk-listen-pick]').forEach(sel=>sel.onchange=()=>go(sel.value))
   document.querySelectorAll('[data-hsk-listen-approve]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const sid=sessionOf(f.dataset.hskListenApprove);if(!sid)return
    decide(f.dataset.hskListenApprove,{action:'approve_audio',checklist:Object.fromEntries(h.listen[lvOf()][sid].checks.map(k=>[k,!!f.elements[k]?.checked]))})})
   // "Not approved…" opens a dialog for the note and how the clip should be remade.

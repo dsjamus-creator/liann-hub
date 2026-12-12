@@ -12,8 +12,8 @@ try{const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.p
   const detail2=id=>{const d=detail(id);d.manager=true;d.azureChecks=['scriptMatch','pronunciation','pace','clarity'];d.state.assets=d.state.assets.map(a=>({...a,...decided[a.id]}));return d}
   c=createHskContentController({state,render,account:{hskRequest:async(p,body)=>{if(body){window.actions.push(body);decided[body.assetId]=body.action==='approve_audio'?{approved_at:'now',rejected_at:null}:body.action==='remake_audio'?{rejected_at:null,approved_at:null,rejection_note:null,remake_options:null}:{rejected_at:'now',approved_at:null,rejection_note:body.note,remake_options:body.remake};return {ok:true}}return p==='/content'?{canManage:true,sessions}:p.startsWith('/content/audio/')?{url:'https://example.test/a.mp3'}:detail2(p.split('/').pop())}}});render()},fixture)
  await page.getByRole('heading',{name:'Listen to HSK 1 audio'}).waitFor({timeout:10000})
- await page.getByText('Session 2 · S2').waitFor()
- assert.equal(await page.getByRole('button',{name:/^Play /}).count(),4);assert.equal(await page.getByText('Nǐ hǎo.').count(),2);assert.ok(await page.getByText(/^Hello \(hsk1-/).count());assert.equal(errors.length,0,errors.join())
+ await page.getByRole('heading',{name:'Session 1 · S1'}).waitFor()
+ assert.equal(await page.getByRole('button',{name:/^Play /}).count(),2,'one session at a time');assert.equal(await page.getByText('Nǐ hǎo.').count(),1);assert.ok(await page.getByText(/^Hello \(hsk1-/).count());assert.equal(errors.length,0,errors.join())
  const clip=page.locator('[data-hsk-clip]').first();for(const box of await clip.getByRole('checkbox').all())await box.check()
  await clip.getByRole('button',{name:/^Approve /}).click();await page.getByText('Approved',{exact:true}).first().waitFor()
  const second=page.locator('[data-hsk-clip]').nth(1);await second.getByRole('button',{name:/^Not approved/}).click()
@@ -22,7 +22,9 @@ try{const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.p
  const sent=await page.evaluate(()=>window.actions);assert.equal(sent[0].action,'approve_audio');assert.deepEqual(Object.keys(sent[0].checklist).sort(),['clarity','pace','pronunciation','scriptMatch']);assert.equal(sent[1].action,'reject_audio');assert.equal(sent[1].note,'Tone on 好 is wrong');assert.deepEqual(sent[1].remake,{slower:true,alternate:false})
  assert.ok(await page.getByText(/1 approved · 1 not approved/).count())
  const before=await page.locator('[data-hsk-clip]').count();await page.getByLabel('Show only awaiting my decision').check();const pendingCount=await page.locator('[data-hsk-clip]').count();assert.equal(pendingCount,before-2,'decided clips are hidden');await page.getByLabel('Show only awaiting my decision').uncheck()
+ await page.getByRole('button',{name:'Next ›'}).first().click();await page.getByRole('heading',{name:'Session 2 · S2'}).waitFor();assert.equal(await page.getByRole('heading',{name:'Session 1 · S1'}).count(),0)
+ await page.getByRole('combobox',{name:'Session'}).first().selectOption({index:0});await page.getByRole('heading',{name:'Session 1 · S1'}).waitFor()
  await page.getByRole('button',{name:'Remake 1 not-approved clip'}).click();await page.getByText(/1 clip remade/).waitFor()
  const remade=(await page.evaluate(()=>window.actions)).at(-1);assert.equal(remade.action,'remake_audio')
- await page.getByRole('button',{name:'HSK 2'}).click();await page.getByRole('heading',{name:'Listen to HSK 2 audio'}).waitFor();await page.getByText('Session 1 · S1').waitFor()
+ await page.getByRole('button',{name:'HSK 2'}).click();await page.getByRole('heading',{name:'Listen to HSK 2 audio'}).waitFor();await page.getByRole('heading',{name:'Session 1 · S1'}).waitFor()
  console.log('PASS listen link opens HSK 1 listen view; loads every session; approve, not-approved notes dialog, pending filter and remake are submitted and shown; level switch works')}finally{await browser.close();server.close()}
