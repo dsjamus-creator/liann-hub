@@ -11,7 +11,7 @@
     "check": "npm test && npm run test:smoke",
     "deploy": "wrangler deploy",
     "deploy:check": "wrangler deploy --dry-run",
-    "test:hsk": "node tests/hsk.test.mjs && node tests/hsk-smoke.mjs && node tests/hsk2-smoke.mjs && node tests/hsk-content-smoke.mjs && node tests/hsk-listen-smoke.mjs"
+    "test:hsk": "node tests/hsk.test.mjs && node tests/hsk-smoke.mjs && node tests/hsk2-smoke.mjs && node tests/hsk-content-smoke.mjs && node tests/hsk-listen-smoke.mjs && node tests/hsk-review-smoke.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.56.1",
