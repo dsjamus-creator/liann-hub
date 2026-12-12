@@ -22,3 +22,13 @@ console.log('PASS HSK Content lists HSK 1 and HSK 2 separately, opens on HSK 1, 
 }
 assert.ok(hskContentPage(base).includes('>Listen to HSK audio</button>'),'header has a Listen button')
 console.log('PASS header Listen button')
+// Audio tab: each voiced Azure clip gets its own approval form for the assigned reviewer.
+{
+ const {readFileSync}=await import('node:fs'),fixture=JSON.parse(readFileSync(new URL('./fixtures/hsk-content.json',import.meta.url)))
+ const d=structuredClone(fixture);d.assigned=true;const sid=d.pack.audioScripts[0].id
+ d.state.assets=[{id:'f1',script_id:sid,source:'synthetic',voice:'female',speaker:'Azure',active:true},{id:'m1',script_id:sid,source:'synthetic',voice:'male',speaker:'Azure',active:true,approved_at:'2026-12-12'}]
+ const page=hskContentPage({...base,hskContent:{...base.hskContent,tab:'audio',detail:d}})
+ assert.ok(page.includes('Approve female voice for learners'));assert.ok(!page.includes('Approve male voice for learners'),'approved clip has no form')
+ assert.ok(page.includes('Male voice · Azure clip · approved for learners'))
+ console.log('PASS reviewers approve each Azure voice separately')
+}
