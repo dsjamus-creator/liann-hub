@@ -8,9 +8,17 @@ try{const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.p
   const sessions=[mk('hsk1-s01','1',1),mk('hsk1-s02','1',2),mk('hsk2-u1-s1','2',1)]
   const detail=id=>{const d=structuredClone(fixture);d.pack={...d.pack,id,band:id.startsWith('hsk1')?'1':'2'};d.state.assets=['female','male'].map(v=>({id:'asset-'+v+'-'+id,script_id:d.pack.audioScripts[0].id,source:'synthetic',voice:v,active:true}));return d}
   const render=()=>{document.body.innerHTML='<main>'+hskContentPage(state)+'</main>';c.bind()}
-  c=createHskContentController({state,render,account:{hskRequest:async p=>p==='/content'?{canManage:true,sessions}:p.startsWith('/content/audio/')?{url:'https://example.test/a.mp3'}:detail(p.split('/').pop())}});render()},fixture)
+  const decided={};window.actions=[]
+  const detail2=id=>{const d=detail(id);d.manager=true;d.azureChecks=['scriptMatch','pronunciation','pace','clarity'];d.state.assets=d.state.assets.map(a=>({...a,...decided[a.id]}));return d}
+  c=createHskContentController({state,render,account:{hskRequest:async(p,body)=>{if(body){window.actions.push(body);decided[body.assetId]=body.action==='approve_audio'?{approved_at:'now',rejected_at:null}:{rejected_at:'now',approved_at:null,rejection_note:body.note};return {ok:true}}return p==='/content'?{canManage:true,sessions}:p.startsWith('/content/audio/')?{url:'https://example.test/a.mp3'}:detail2(p.split('/').pop())}}});render()},fixture)
  await page.getByRole('heading',{name:'Listen to HSK 1 audio'}).waitFor({timeout:10000})
  await page.getByText('Session 2 · S2').waitFor()
  assert.equal(await page.getByRole('button',{name:/^Play /}).count(),4);assert.equal(errors.length,0,errors.join())
+ const clip=page.locator('[data-hsk-clip]').first();for(const box of await clip.getByRole('checkbox').all())await box.check()
+ await clip.getByRole('button',{name:/^Approve /}).click();await page.getByText('Approved',{exact:true}).first().waitFor()
+ const second=page.locator('[data-hsk-clip]').nth(1);await second.getByLabel("What's wrong (optional)").fill('Tone on 好 is wrong');await second.getByRole('button',{name:/^Not approved/}).click()
+ await page.getByText('Tone on 好 is wrong').first().waitFor()
+ const sent=await page.evaluate(()=>window.actions);assert.equal(sent[0].action,'approve_audio');assert.deepEqual(Object.keys(sent[0].checklist).sort(),['clarity','pace','pronunciation','scriptMatch']);assert.equal(sent[1].action,'reject_audio');assert.equal(sent[1].note,'Tone on 好 is wrong')
+ assert.ok(await page.getByText(/1 approved · 1 not approved/).count())
  await page.getByRole('button',{name:'HSK 2'}).click();await page.getByRole('heading',{name:'Listen to HSK 2 audio'}).waitFor();await page.getByText('Session 1 · S1').waitFor()
- console.log('PASS listen link opens HSK 1 listen view; loads every session; level switch works')}finally{await browser.close();server.close()}
+ console.log('PASS listen link opens HSK 1 listen view; loads every session; approve and not-approved decisions are submitted and shown; level switch works')}finally{await browser.close();server.close()}
