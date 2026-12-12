@@ -22,9 +22,9 @@ const purposeLabel={model_dialogue:'Model dialogue',practice_listening:'Practice
 function listenView(h,level,shown){
  const data=h.listen?.[level]||{},done=shown.filter(x=>data[x.id]).length
  const status=done<shown.length?`<p role="status">Loading sessions… ${done} of ${shown.length}</p>`:''
- const clips=Object.values(data).reduce((n,x)=>n+x.scripts.filter(a=>a.asset).length,0),total=Object.values(data).reduce((n,x)=>n+x.scripts.length,0)
+ const clips=Object.values(data).reduce((n,x)=>n+x.scripts.filter(a=>a.assets?.length).length,0),total=Object.values(data).reduce((n,x)=>n+x.scripts.length,0)
  return `<section class="c"><h2>Listen to HSK ${esc(level)} audio</h2><p>${clips} of ${total} scripts have a preview or recording so far. Synthetic previews are for staff checking only and are not approved audio.</p>${status}</section>`+
-  shown.filter(x=>data[x.id]).map(x=>{const v=data[x.id];return `<section class="c"><h3>Session ${Number(x.number)} · ${esc(x.title)}</h3>${v.scripts.map(a=>`<div class="hsk-listen-item"><p class="hsk-eyebrow">${esc(purposeLabel[a.purpose]||a.purpose)}${a.asset?' · '+(a.asset.source==='synthetic'?'synthetic preview':a.asset.approved_at?'approved human recording':'human recording awaiting approval'):''}</p><p lang="zh-CN" class="hsk-passage">${esc(a.text).replaceAll('\n','<br>')}</p>${a.pinyin?`<p class="muted">${esc(a.pinyin).replaceAll('\n','<br>')}</p>`:''}${a.asset?`<button class="btn ghost" data-hsk-content-audio="${esc(a.asset.id)}">Play</button><div data-hsk-content-player="${esc(a.asset.id)}"></div>`:'<p class="muted">Not generated yet.</p>'}</div>`).join('')}</section>`}).join('')
+  shown.filter(x=>data[x.id]).map(x=>{const v=data[x.id];return `<section class="c"><h3>Session ${Number(x.number)} · ${esc(x.title)}</h3>${v.scripts.map(a=>`<div class="hsk-listen-item"><p class="hsk-eyebrow">${esc(purposeLabel[a.purpose]||a.purpose)}</p><p lang="zh-CN" class="hsk-passage">${esc(a.text).replaceAll('\n','<br>')}</p>${a.pinyin?`<p class="muted">${esc(a.pinyin).replaceAll('\n','<br>')}</p>`:''}${(a.assets||[]).map(x=>`<p>${x.source==='synthetic'?(x.voice==='male'?'Male voice':x.voice==='female'?'Female voice':'Synthetic')+' · synthetic preview':x.approved_at?'Approved human recording':'Human recording awaiting approval'}</p><button class="btn ghost" data-hsk-content-audio="${esc(x.id)}" aria-label="Play ${esc(x.voice||x.source)} ${esc(purposeLabel[a.purpose]||a.purpose)}">Play</button><div data-hsk-content-player="${esc(x.id)}"></div>`).join('')||'<p class="muted">Not generated yet.</p>'}</div>`).join('')}</section>`}).join('')
 }
 export function hskContentPage(s){
  if(s.learner||s.institutional)return '<section class="c">Staff review is unavailable in this learner profile.</section>'
@@ -62,7 +62,7 @@ export function createHskContentController({state,account,render}){
   for(const x of h.sessions.filter(x=>String(x.band||'2')===level)){
    if(h.listen[level][x.id])continue
    try{const d=await account.hskRequest('/content/sessions/'+x.id);if(!current(c)||state.hskContent!==h)return
-    h.listen[level][x.id]={scripts:d.pack.audioScripts.map(a=>({...a,asset:d.state.assets.find(y=>y.script_id===a.id&&y.active!==false)}))};render()}
+    h.listen[level][x.id]={scripts:d.pack.audioScripts.map(a=>({...a,assets:d.state.assets.filter(y=>y.script_id===a.id&&y.active!==false).sort((p,q)=>String(p.voice||'').localeCompare(String(q.voice||'')))}))};render()}
    catch(e){if(!current(c))return;h.error=errors[e.code]||e.message;render();return}
   }
  }
