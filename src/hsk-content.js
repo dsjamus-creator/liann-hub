@@ -15,6 +15,17 @@ export function sessionPackHTML(d,teacher=true){
  const html=printablePack({catalogue,detail:{lesson:{student:d.state?.published?'Approved session revision':d.state?.pilotReady?'Approved for consenting pilot learners':'Session draft — qualified review and pilot required'},plan}},teacher)
  return html.replace('</h1>','</h1><p>Session '+Number(d.pack.number)+' · source revision '+esc(d.pack.revision)+'</p>')
 }
+const levelsOf=h=>[...new Set((h.sessions||[]).map(bandOf))].sort()
+const currentLevel=h=>{const l=levelsOf(h);return l.includes(h.level)?h.level:l.includes('1')?'1':(l[0]||'2')}
+const purposeLabel={model_dialogue:'Model dialogue',practice_listening:'Practice listening',review_listening:'Review listening'}
+// Every audio script of one level on a single page, with whatever preview or recording each has.
+function listenView(h,level,shown){
+ const data=h.listen?.[level]||{},done=shown.filter(x=>data[x.id]).length
+ const status=done<shown.length?`<p role="status">Loading sessions… ${done} of ${shown.length}</p>`:''
+ const clips=Object.values(data).reduce((n,x)=>n+x.scripts.filter(a=>a.asset).length,0),total=Object.values(data).reduce((n,x)=>n+x.scripts.length,0)
+ return `<section class="c"><h2>Listen to HSK ${esc(level)} audio</h2><p>${clips} of ${total} scripts have a preview or recording so far. Synthetic previews are for staff checking only and are not approved audio.</p>${status}</section>`+
+  shown.filter(x=>data[x.id]).map(x=>{const v=data[x.id];return `<section class="c"><h3>Session ${Number(x.number)} · ${esc(x.title)}</h3>${v.scripts.map(a=>`<div class="hsk-listen-item"><p class="hsk-eyebrow">${esc(purposeLabel[a.purpose]||a.purpose)}${a.asset?' · '+(a.asset.source==='synthetic'?'synthetic preview':a.asset.approved_at?'approved human recording':'human recording awaiting approval'):''}</p><p lang="zh-CN" class="hsk-passage">${esc(a.text).replaceAll('\n','<br>')}</p>${a.pinyin?`<p class="muted">${esc(a.pinyin).replaceAll('\n','<br>')}</p>`:''}${a.asset?`<button class="btn ghost" data-hsk-content-audio="${esc(a.asset.id)}">Play</button><div data-hsk-content-player="${esc(a.asset.id)}"></div>`:'<p class="muted">Not generated yet.</p>'}</div>`).join('')}</section>`}).join('')
+}
 export function hskContentPage(s){
  if(s.learner||s.institutional)return '<section class="c">Staff review is unavailable in this learner profile.</section>'
  const h=s.hskContent
@@ -22,10 +33,11 @@ export function hskContentPage(s){
  if(!h||h.status==='loading')return '<section class="c" role="status"><h1>HSK Content</h1><p>Loading your review workspace…</p></section>'
  if(h.status==='error')return `<section class="c"><h1>HSK Content</h1><p role="alert">${esc(h.error)}</p><button class="btn ghost" id="hsk-content-reload">Reload</button></section>`
  const d=h.detail,pack=d?.pack,tab=h.tab||'sessions'
- const levels=[...new Set((h.sessions||[]).map(bandOf))].sort(),level=d?bandOf(pack):levels.includes(h.level)?h.level:levels.includes('1')?'1':(levels[0]||'2')
+ const levels=levelsOf(h),level=d?bandOf(pack):currentLevel(h)
  const shown=(h.sessions||[]).filter(x=>bandOf(x)===level)
  const levelNav=levels.length>1&&!d?`<nav class="workspace-actions" aria-label="HSK levels">${levels.map(b=>`<button class="btn ${b===level?'':'ghost'}" data-hsk-content-level="${esc(b)}" aria-pressed="${b===level}">HSK ${esc(b)}</button>`).join('')}</nav>`:''
- const header=`<div class="sechead"><h1>HSK ${esc(level)} Content</h1><button class="btn ghost" id="hsk-content-reload">Refresh</button></div>${levelNav}<p>${shown.length} session drafts for teens and adults. Qualified tutor review, approved human audio and three learner pilots with seven-day reviews are required before wider release.</p>${h.error?`<p class="err" role="alert">${esc(h.error)}</p>`:''}${h.busy?'<p role="status">Saving…</p>':''}<nav class="workspace-actions" aria-label="HSK content views">${['sessions','reviews','audio','pilots'].map(t=>`<button class="btn ${tab===t?'':'ghost'}" data-hsk-content-tab="${t}" aria-pressed="${tab===t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</nav>`
+ const header=`<div class="sechead"><h1>HSK ${esc(level)} Content</h1><button class="btn ghost" id="hsk-content-reload">Refresh</button></div>${levelNav}<p>${shown.length} session drafts for teens and adults. Qualified tutor review, approved human audio and three learner pilots with seven-day reviews are required before wider release.</p>${h.error?`<p class="err" role="alert">${esc(h.error)}</p>`:''}${h.busy?'<p role="status">Saving…</p>':''}<nav class="workspace-actions" aria-label="HSK content views">${['sessions','listen','reviews','audio','pilots'].map(t=>`<button class="btn ${tab===t?'':'ghost'}" data-hsk-content-tab="${t}" aria-pressed="${tab===t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</nav>`
+ if(!d&&tab==='listen')return header+listenView(h,level,shown)
  if(!d)return header+`<div class="grid">${shown.filter(x=>tab==='sessions'||tab==='reviews'&&(h.canManage||x.assigned)||tab==='audio'||tab==='pilots'&&x.pilotReady).map(x=>`<article class="c"><p class="hsk-eyebrow">Session ${Number(x.number)} · ${esc(labels[x.status]||x.status)}</p><h2>${esc(x.title)}</h2><p>${esc(x.outcome)}</p><p>${Number(x.pilotCount)} of 3 learner pilots complete · ${Number(x.blockingIssues)} blocking issues</p><button class="btn ghost" data-hsk-content-session="${esc(x.id)}">Open session</button></article>`).join('')||'<p class="muted">No sessions in this view. Use Sessions to inspect your available materials.</p>'}</div>`
  const identity=`<button class="btn ghost" id="hsk-content-back">Back to sessions</button><section class="c"><p class="hsk-eyebrow">HSK ${esc(bandOf(pack))} · Session ${Number(pack.number)} · ${esc(labels[d.state.status])}</p><h2>${esc(pack.title)}</h2><p>${esc(pack.outcome)}</p><p>${Number(d.state.pilotCount)} of 3 different learners have completed reviewed practice and seven-day review. Revision ${esc(pack.revision.slice(0,12))}.</p></section>`
  let body=''
@@ -44,6 +56,16 @@ export function createHskContentController({state,account,render}){
  function reset(){request++;players.forEach(a=>a.pause());players=[];state.hskContent=null}
  async function load(id){const c=context(),old=state.hskContent;state.hskContent={...old,status:old?.sessions?'ok':'loading',busy:true,error:'',owner:state.user};render();try{const list=await account.hskRequest('/content');let detail=id?await account.hskRequest('/content/sessions/'+id):null;if(!current(c))return;state.hskContent={...list,status:'ok',owner:state.user,detail,tab:old?.tab||'sessions',level:old?.level,drafts:{}}}catch(e){if(!current(c))return;state.hskContent={status:'error',error:errors[e.code]||e.message,owner:state.user}}render()}
  async function save(path,body,upload){const h=state.hskContent,c=context();h.busy=true;h.error='';render();try{if(upload)await account.hskUpload(path,upload.file,upload.meta);else await account.hskRequest(path,body);if(!current(c))return;await load(h.detail?.pack.id)}catch(e){if(!current(c))return;h.busy=false;h.error=errors[e.code]||e.message;render()}}
+ async function loadListen(level){
+  const h=state.hskContent,c=context();if(!h?.sessions)return
+  h.listen||={};h.listen[level]||={}
+  for(const x of h.sessions.filter(x=>String(x.band||'2')===level)){
+   if(h.listen[level][x.id])continue
+   try{const d=await account.hskRequest('/content/sessions/'+x.id);if(!current(c)||state.hskContent!==h)return
+    h.listen[level][x.id]={scripts:d.pack.audioScripts.map(a=>({...a,asset:d.state.assets.find(y=>y.script_id===a.id&&y.active!==false)}))};render()}
+   catch(e){if(!current(c))return;h.error=errors[e.code]||e.message;render();return}
+  }
+ }
  function bind(){
   if(!active()){if(state.learner&&state.hskContent)reset();return}
   if(state.hskContent?.owner!==state.user){state.hskContent=null}
@@ -51,9 +73,14 @@ export function createHskContentController({state,account,render}){
   const h=state.hskContent,$=id=>document.getElementById(id),d=h.detail
   if($('hsk-content-reload'))$('hsk-content-reload').onclick=()=>load(d?.pack.id)
   if($('hsk-content-back'))$('hsk-content-back').onclick=()=>load()
+  // #hskcontent/listen/1 opens straight on the Listen view for that level.
+  const entry=/^#hskcontent\/listen(?:\/(\d))?/.exec(location.hash)
+  if(entry&&!h.listenEntered&&h.status==='ok'&&!d){h.listenEntered=true;h.tab='listen';if(entry[1])h.level=entry[1];queueMicrotask(()=>render())}
   document.querySelectorAll('[data-hsk-content-tab]').forEach(b=>b.onclick=()=>{h.tab=b.dataset.hskContentTab;render()})
+  if(h.tab==='listen'&&!d&&h.status==='ok'){const lv=currentLevel(h);if(!h.listenLoading?.[lv]){(h.listenLoading||={})[lv]=true;queueMicrotask(()=>loadListen(lv))}}
   document.querySelectorAll('[data-hsk-content-level]').forEach(b=>b.onclick=()=>{h.level=b.dataset.hskContentLevel;render()})
   document.querySelectorAll('[data-hsk-content-session]').forEach(b=>b.onclick=()=>load(b.dataset.hskContentSession))
+  document.querySelectorAll('[data-hsk-content-audio]').forEach(b=>b.onclick=async()=>{const user=state.user;try{const a=await account.hskRequest('/content/audio/'+b.dataset.hskContentAudio);if(user!==state.user||state.learner)return;const u=new URL(a.url);if(u.protocol!=='https:')throw Error('Invalid audio address');const target=document.querySelector(`[data-hsk-content-player="${b.dataset.hskContentAudio}"]`);if(target){const audio=document.createElement('audio');audio.controls=true;audio.src=u.href;players.push(audio);target.replaceChildren(audio);audio.play().catch(()=>{})}}catch(e){h.error=e.message;render()}})
   if(!d)return
   const base=()=>({revision:d.pack.revision,version:d.state.release.version||0})
   document.querySelectorAll('[data-hsk-content-form]').forEach(f=>{
@@ -73,7 +100,6 @@ export function createHskContentController({state,account,render}){
   document.querySelectorAll('[data-hsk-content-unassign]').forEach(b=>b.onclick=()=>save('/content/sessions/'+d.pack.id+'/action',{...base(),action:'unassign',tutorId:b.dataset.hskContentUnassign}))
   if($('hsk-content-withdraw'))$('hsk-content-withdraw').onclick=()=>save('/content/sessions/'+d.pack.id+'/action',{...base(),action:'withdraw'})
   document.querySelectorAll('[data-hsk-content-print]').forEach(b=>b.onclick=()=>{const w=window.open('','_blank');if(w){w.document.write(sessionPackHTML(d,b.dataset.hskContentPrint==='tutor'));w.document.close();w.print()}})
-  document.querySelectorAll('[data-hsk-content-audio]').forEach(b=>b.onclick=async()=>{const user=state.user;try{const a=await account.hskRequest('/content/audio/'+b.dataset.hskContentAudio);if(user!==state.user||state.learner)return;const u=new URL(a.url);if(u.protocol!=='https:')throw Error('Invalid audio address');const target=document.querySelector(`[data-hsk-content-player="${b.dataset.hskContentAudio}"]`);if(target){const audio=document.createElement('audio');audio.controls=true;audio.src=u.href;players.push(audio);target.replaceChildren(audio);audio.play().catch(()=>{})}}catch(e){h.error=e.message;render()}})
  }
  return {bind,load,reset}
 }

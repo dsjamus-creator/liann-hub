@@ -13,3 +13,10 @@ assert.ok(only2.includes('<h1>HSK 2 Content</h1>'));assert.ok(!only2.includes('d
 const t=sessionTeaching({band:'1',outcome:'o',stages:{},vocabulary:[],grammar:[{id:'g',title:'x'}],patterns:[{pattern:'是 shì',examples:[{hanzi:'我是学生。',english:"I'm a student."}]}]})
 assert.equal(t.band,'1');assert.deepEqual(t.grammar,[{pattern:'是 shì',explanation:"I'm a student.",example:'我是学生。'}])
 console.log('PASS HSK Content lists HSK 1 and HSK 2 separately, opens on HSK 1, and uses HSK 1 patterns as grammar')
+// Listen view: every script of the level, with a Play button where a preview exists.
+{
+ const listen={'1':{'hsk1-s01':{scripts:[{id:'a',purpose:'model_dialogue',text:'甲：你好！',pinyin:'Jiǎ: Nǐ hǎo!',asset:{id:'x1',source:'synthetic'}},{id:'b',purpose:'practice_listening',text:'我是安娜。',pinyin:'Wǒ shì Ānnà.'}]}}}
+ const page=hskContentPage({...base,hskContent:{...base.hskContent,tab:'listen',listen}})
+ assert.ok(page.includes('Listen to HSK 1 audio'));assert.ok(page.includes('1 of 2 scripts have a preview'));assert.ok(page.includes('data-hsk-content-audio="x1"'));assert.ok(page.includes('Not generated yet'));assert.ok(page.includes('Nǐ hǎo'));assert.ok(page.includes('Loading sessions… 1 of 2'))
+ console.log('PASS Listen view lists every HSK 1 script with its preview')
+}
