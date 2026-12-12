@@ -520,3 +520,5 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .hsk-notes-dialog textarea{width:100%;box-sizing:border-box;font:inherit;margin-top:6px}
 .hsk-notes-dialog fieldset{border:0;padding:0;margin:12px 0}
 .hsk-clip{border-top:1px solid var(--line,#e5e5e5);padding-top:8px;margin-top:8px}
+
+.hsk-checklist ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.hsk-checklist li.done span[aria-hidden]{color:var(--accent)}.hsk-checklist summary{font-weight:700}
