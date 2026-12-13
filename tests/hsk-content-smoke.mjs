@@ -5,10 +5,11 @@ try{for(const width of [1280,390]){
  await page.evaluate(async fixture=>{
   const {hskContentPage,createHskContentController}=await import('/src/hsk-content.js');
   const state={user:{email:'reviewer@example.test'},page:'hskcontent',workspaceRole:'tutor'},detail=structuredClone(fixture);let c;window.requests=[];
-  const index=()=>({canManage:true,sessions:[{...fixture.pack,status:detail.state.status,version:detail.state.release.version,pilotCount:0,blockingIssues:0,assigned:true,pilotReady:false,published:false}]});
+  const index=()=>({canManage:true,sessions:[{...fixture.pack,status:detail.state.status,version:detail.state.release.version,pilotCount:0,blockingIssues:0,assigned:true,checklist:[{step:'tutor_review',label:'Qualified tutor review',who:'A qualified tutor',done:false},{step:'audio',label:'Audio approved (3 of 3 scripts)',who:'Content manager',done:true}],pilotReady:false,published:false}]});
   const render=()=>{document.body.innerHTML='<main style="max-width:1000px;margin:auto;padding:20px">'+hskContentPage(state)+'</main>';c.bind()};
   c=createHskContentController({state,render,account:{hskRequest:async(path,body)=>{window.requests.push({path,body});if(body){if(body.action==='approve_tutor'){detail.state.tutorApproved=true;detail.state.status='human_audio_pending'}detail.state.release.version++;return {ok:true}}return path==='/content'?index():structuredClone(detail)},hskUpload:async(path,file,meta)=>{window.upload={path,name:file.name,meta};detail.state.release.version++;return {id:'new'}}}});window.renderReview=render;window.reviewState=state;render();
  },fixture);
+ await page.getByText('Release steps: 1 of 2 done').click();await page.getByText('— A qualified tutor').waitFor();
  await page.getByRole('button',{name:'Open session',exact:true}).click();await page.getByRole('heading',{name:fixture.pack.title,exact:true}).waitFor();
  await page.getByRole('button',{name:'Reviews',exact:true}).click();await page.getByLabel('Active tutor email',{exact:true}).fill('other@example.test');await page.getByLabel('Relevant Mandarin teaching qualifications and HSK experience',{exact:true}).fill('Qualified Mandarin tutor; HSK 3.0 teaching experience.');
  await page.getByRole('button',{name:'Sessions',exact:true}).click();await page.getByRole('button',{name:'Reviews',exact:true}).click();assert.equal(await page.getByLabel('Active tutor email',{exact:true}).inputValue(),'other@example.test');
